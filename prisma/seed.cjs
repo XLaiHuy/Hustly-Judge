@@ -150,6 +150,7 @@ async function seed() {
       });
   }
   await require("./discovery.cjs")(db);
+  await require("./seed-judge.cjs")(db);
   console.log("Competitions:", await db.competition.count());
 }
 seed()

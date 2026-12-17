@@ -10,6 +10,12 @@ COPY . .
 RUN npm run build
 
 FROM base AS runner
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+COPY --from=build /app/node_modules/playwright-core ./node_modules/playwright-core
+COPY --from=build /app/node_modules/playwright ./node_modules/playwright
+RUN node node_modules/playwright/cli.js install-deps chromium && rm -rf /var/lib/apt/lists/*
+RUN node node_modules/playwright/cli.js install chromium --only-shell \
+    && chmod -R a+rX /ms-playwright
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static

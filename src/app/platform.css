@@ -1,3 +1,6 @@
+.platform-header:has(~ main .judge .header) {
+  display: none;
+}
 body {
   font-size: var(--size, 14px);
 }

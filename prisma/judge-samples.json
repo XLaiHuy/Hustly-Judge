@@ -1,0 +1,163 @@
+[
+  {
+    "id": "sub_01",
+    "team": "Team Nova",
+    "title": "Hustly Mentor Clinic",
+    "probe": {
+      "ok": true,
+      "isStatic": false,
+      "url": "https://nova-clinic.vercel.app",
+      "tag": "200 OK · 9 nút bấm thật",
+      "desc": "Mở được form đặt lịch và luồng chọn mentor."
+    },
+    "pages": [
+      {
+        "page": 1,
+        "chunks": [
+          {
+            "id": "p1_1",
+            "text": "Gắn vào tab /pool qua 2 API REST, đội 2 người làm được trong 6 tuần."
+          },
+          {
+            "id": "p1_2",
+            "text": "Hỏi 12 bạn sinh viên thì 9 bạn từng bỏ thi vòng 1 vì không biết bài mình thiếu gì."
+          }
+        ]
+      },
+      {
+        "page": 2,
+        "chunks": [
+          {
+            "id": "p2_1",
+            "text": "[Chưa thấy đoạn nào nói rõ ai trả tiền để giữ mentor hoạt động sau giải.]"
+          }
+        ]
+      }
+    ],
+    "scores": [4, 4, 2, 4, 4],
+    "feedback": "Số liệu hỏi 9/12 sinh viên khá thuyết phục, demo chạy được thật. Nhóm nên bổ sung thêm ai sẽ trả phí để giữ mentor sau giải.",
+    "decision": "pending",
+    "optIn": true,
+    "critChunks": ["p1_1", "p1_2", "p2_1", "p1_1", "p1_1"],
+    "critNotes": [
+      "Trang 1 · Rõ lộ trình 6 tuần",
+      "Trang 1 · Khảo sát 9/12 sinh viên",
+      "Trang 2 · Chưa rõ ai trả tiền",
+      "Trang 1 · Gắn đúng lúc ghép đội",
+      "Link demo · 200 OK, bấm được 9 nút"
+    ]
+  },
+  {
+    "id": "sub_02",
+    "team": "Team Pixel",
+    "title": "Hustly Auto-FAQ Bot",
+    "probe": {
+      "ok": true,
+      "isStatic": true,
+      "url": "https://pixel-bot.example.com",
+      "tag": "Ảnh tĩnh",
+      "desc": "Mở ra chỉ có 1 tấm ảnh mockup, chưa bấm được."
+    },
+    "pages": [
+      {
+        "page": 1,
+        "chunks": [
+          {
+            "id": "px_1",
+            "text": "Gắn chatbot hỏi đáp luật thi ở góc phải màn hình dựa trên Booklet PDF."
+          },
+          {
+            "id": "px_2",
+            "text": "Link prototype: https://pixel-bot.example.com"
+          }
+        ]
+      }
+    ],
+    "scores": [3, 2, 2, 1, 1],
+    "feedback": "Ý tưởng chatbot hỏi đáp chưa đủ khác biệt với lưu ý của giải, link demo hiện chưa bấm được.",
+    "decision": "pending",
+    "optIn": false,
+    "critChunks": ["px_1", "px_1", "px_1", "px_1", "px_2"],
+    "critNotes": [
+      "Trang 1 · Dễ làm",
+      "Trang 1 · Chưa có số liệu hỏi user",
+      "Trang 1 · Chưa rõ đường dài",
+      "Trang 1 · Trùng lối mòn chatbot",
+      "Link demo · Mới là ảnh tĩnh"
+    ]
+  },
+  {
+    "id": "sub_03",
+    "team": "Team Atlas",
+    "title": "Hustly Rubric Radar",
+    "probe": {
+      "ok": false,
+      "isStatic": true,
+      "url": "https://atlas-app.example.com",
+      "tag": "Lỗi 404",
+      "desc": "Không mở được link demo."
+    },
+    "pages": [
+      {
+        "page": 1,
+        "chunks": [
+          {
+            "id": "pa_1",
+            "text": "Hỏi 4 chủ nhiệm CLB thì đều mất 12–18 tiếng mỗi vòng để lọc file PDF lộn xộn."
+          },
+          {
+            "id": "pa_2",
+            "text": "Hệ thống tự động vào Google Drive cá nhân của toàn bộ thí sinh để lấy bài."
+          }
+        ]
+      }
+    ],
+    "scores": [2, 5, 3, 4, 1],
+    "feedback": "Insight từ 4 chủ nhiệm CLB rất thật. Nhóm bỏ phần đọc Drive cá nhân và kiểm tra lại link 404 nhé.",
+    "decision": "pending",
+    "optIn": true,
+    "critChunks": ["pa_2", "pa_1", "pa_1", "pa_1", "pa_2"],
+    "critNotes": [
+      "Trang 1 · Vướng quyền Drive",
+      "Trang 1 · Phỏng vấn 4 chủ nhiệm CLB",
+      "Trang 1 · Rõ nhu cầu CLB",
+      "Trang 1 · Góc nhìn mới",
+      "Link demo · Lỗi 404"
+    ]
+  },
+  {
+    "id": "sub_04",
+    "team": "Team Delta",
+    "title": "Hustly Helper Chat",
+    "probe": {
+      "ok": true,
+      "isStatic": false,
+      "url": "https://delta-chat.example.com",
+      "tag": "200 OK · 4 nút thật",
+      "desc": "Chat chạy ổn định."
+    },
+    "pages": [
+      {
+        "page": 1,
+        "chunks": [
+          {
+            "id": "pd_1",
+            "text": "Chatbot trả lời câu hỏi thể lệ 24/7 từ PDF."
+          }
+        ]
+      }
+    ],
+    "scores": [4, 2, 3, 2, 3],
+    "feedback": "Demo chạy mượt nhưng hướng giải quyết đang trùng với nhiều đội khác.",
+    "decision": "not_selected",
+    "optIn": false,
+    "critChunks": ["pd_1", "pd_1", "pd_1", "pd_1", "pd_1"],
+    "critNotes": [
+      "Trang 1 · Chạy ổn",
+      "Trang 1 · Chưa có khảo sát",
+      "Trang 1 · Mức trung bình",
+      "Trang 1 · Trùng Team Pixel",
+      "Link demo · 200 OK"
+    ]
+  }
+]

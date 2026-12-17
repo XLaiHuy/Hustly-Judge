@@ -113,7 +113,7 @@ export function Shell({
     <Language.Provider value={vi}>
       <Demo.Provider value={{ vi, role, user, demo, t }}>
         <div className={path === "/" ? "wash" : ""}>
-          <header>
+          <header className="platform-header">
             <Link className="logo row" href="/">
               <svg
                 viewBox="0 0 48 36"
@@ -211,7 +211,12 @@ export function Shell({
                     {vi ? "Hoạt động của bạn" : "Your Activities"}
                   </a>
                   {canManage && (
-                    <a href="/organizer">{t("Organizer Dashboard")}</a>
+                    <>
+                      <a href="/organizer">{t("Organizer Dashboard")}</a>
+                      <a href="/organizer/judge-desk">
+                        Bàn chấm thi (Judge Desk)
+                      </a>
+                    </>
                   )}
                   <button
                     onClick={() => {
@@ -362,7 +367,6 @@ export function Shell({
               ["/projects", "Projects"],
               ["/your-activities", "Your Activities"],
               ["/create-competition", "Post a competition"],
-              ["/feature-demo", "Feature demo"],
             ].map(([path, x]) => (
               <a key={path} href={path}>
                 {t(x)}

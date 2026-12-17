@@ -1,4 +1,5 @@
 import { T } from "@/ui/i18n";
+import { judge } from "@/features/registry";
 import { db, withStatus, include } from "@/lib/db";
 import { current } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -18,6 +19,9 @@ export default async function Page() {
       <h1>
         <T s={"Organizer Dashboard"} />
       </h1>
+      <a className="btn alt" href={judge.route}>
+        Judge Desk →
+      </a>
       {u.role === "ORGANIZER" && (
         <a className="btn" href="/create-competition">
           <T s={"Post a competition"} />

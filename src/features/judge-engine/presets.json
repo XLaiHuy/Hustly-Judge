@@ -1,0 +1,92 @@
+{
+  "Hackathon": {
+    "rubric": [
+      {
+        "name": "Thực tế",
+        "weight": 25
+      },
+      {
+        "name": "Insight",
+        "weight": 20
+      },
+      {
+        "name": "Tầm nhìn",
+        "weight": 20
+      },
+      {
+        "name": "Sáng tạo",
+        "weight": 15
+      },
+      {
+        "name": "Prototype",
+        "weight": 20
+      }
+    ],
+    "quickPicks": [
+      {
+        "label": "Đừng chỉ làm chatbot hỏi đáp PDF",
+        "selected": true
+      },
+      {
+        "label": "Link demo phải bấm đi hết luồng chính",
+        "selected": true
+      },
+      {
+        "label": "Không đòi quyền đọc Drive cá nhân",
+        "selected": false
+      }
+    ]
+  },
+  "Case": {
+    "rubric": [
+      {
+        "name": "Insight",
+        "weight": 30
+      },
+      {
+        "name": "Chiến lược",
+        "weight": 30
+      },
+      {
+        "name": "Tài chính",
+        "weight": 25
+      },
+      {
+        "name": "Bằng chứng",
+        "weight": 15
+      }
+    ],
+    "quickPicks": [
+      {
+        "label": "Tránh đề xuất chỉ giảm giá để kéo số",
+        "selected": true
+      },
+      {
+        "label": "Ghi rõ ngân sách & kênh chạy",
+        "selected": true
+      }
+    ]
+  },
+  "Custom": {
+    "rubric": [
+      {
+        "name": "Kịch bản",
+        "weight": 40
+      },
+      {
+        "name": "Hình ảnh",
+        "weight": 35
+      },
+      {
+        "name": "Sản xuất",
+        "weight": 25
+      }
+    ],
+    "quickPicks": [
+      {
+        "label": "Ghi rõ nguồn nhạc bản quyền",
+        "selected": true
+      }
+    ]
+  }
+}

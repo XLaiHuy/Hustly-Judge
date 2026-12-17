@@ -3,6 +3,7 @@ import { T } from "@/ui/i18n";
 
 import { useState, useEffect } from "react";
 import { Tabs } from "./shell";
+import { judge } from "@/features/registry";
 import { useForm, send } from "./fields";
 function csv(rows: any[]) {
   const data = [
@@ -79,6 +80,14 @@ export default function Dashboard({ c, role }: any) {
       </a>
       <h1>{c.title}</h1>
       <div className="row">
+        {role === "OWNER" && (
+          <a
+            className="btn"
+            href={judge.route + "?competitionId=" + encodeURIComponent(c.id)}
+          >
+            Chấm bài (Judge Desk)
+          </a>
+        )}
         <a href={"/c/" + c.id}>
           <T s={"Event page"} />
         </a>

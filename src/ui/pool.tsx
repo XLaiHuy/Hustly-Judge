@@ -3,7 +3,8 @@ import { T } from "@/ui/i18n";
 
 import { useState, useEffect } from "react";
 import { useDemo, Tabs } from "./shell";
-import { features } from "@/features/registry";
+import { judge } from "@/features/registry";
+import { useSearchParams } from "next/navigation";
 import { Modal, send, useForm } from "./fields";
 import { skills } from "@/lib/options";
 import { Upload } from "./apply";
@@ -36,7 +37,10 @@ export default function Pool({
   const mine = teams.find((t: any) =>
     t.members.some((m: any) => m.userId === user?.id),
   );
-  const [tab, set] = useState(0),
+  const requestedTab = useSearchParams().get("tab");
+  const initialTab =
+    requestedTab === "rounds" || requestedTab === "judge-stress-test" ? 1 : 0;
+  const [tab, set] = useState(initialTab),
     [modal, open] = useState("");
   const { v, change, run, alert, field, multi } = useForm({
     ...user?.profile,
@@ -45,6 +49,20 @@ export default function Pool({
     sort: "Recommended",
     category: "Rules Q&A",
   });
+  const [showcaseCount, setShowcaseCount] = useState(0);
+  useEffect(() => {
+    if (tab !== 1) return;
+    const controller = new AbortController();
+    fetch(
+      "/api/judge/submissions?showcase=1&competitionId=" +
+        encodeURIComponent(c.id),
+      { signal: controller.signal },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setShowcaseCount(data?.items?.length ?? 0))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [tab, c.id]);
   const path = "competitions/" + c.id + "/teams";
   const act = (action: string, data: any = {}) =>
     run(async () => {
@@ -56,7 +74,16 @@ export default function Pool({
       location.hash = String(tab);
       location.reload();
     });
-  useEffect(() => set(Number(location.hash.slice(1)) || 0), []);
+  useEffect(() => {
+    function syncTab() {
+      const hash = location.hash.slice(1);
+      // Older library links used #5 before the demo tab was removed.
+      set(hash === "5" ? 4 : /^[0-4]$/.test(hash) ? Number(hash) : initialTab);
+    }
+    syncTab();
+    window.addEventListener("hashchange", syncTab);
+    return () => window.removeEventListener("hashchange", syncTab);
+  }, [initialTab]);
   const filtered = teams
     .filter(
       (t: any) =>
@@ -91,26 +118,31 @@ export default function Pool({
         ? "Upcoming"
         : "Ongoing";
   const unread = news.filter((n: any) => !n.readers.includes(user?.id)).length;
-  return (
-    <main className="wrap stack">
+  const names = [
+    "Teams",
+    "Rounds & submit",
+    "Announcements",
+    "Discussion",
+    "Thư viện bài làm",
+  ];
+  const poolTabs = [
+    "Tìm đội",
+    "Rounds & submit",
+    "Thông báo",
+    "Thảo luận",
+    "Thư viện bài làm",
+  ];
+  const switchTab = (i: number) => {
+    set(i);
+    location.hash = String(i);
+  };
+  const content = (
+    <div className={"wrap stack " + (tab === 1 || tab === 4 ? "wide" : "")}>
       <a href={"/c/" + c.id}>
         <T s={"← Event page"} />
       </a>
       <h1>{c.title}</h1>
-      <Tabs
-        index={tab}
-        onChange={(i) => {
-          set(i);
-          location.hash = String(i);
-        }}
-        names={[
-          "Teams",
-          "Rounds & submit",
-          "Announcements",
-          "Discussion",
-          ...features.map((f) => f.label),
-        ]}
-      />
+      {tab !== 1 && <Tabs index={tab} onChange={switchTab} names={names} />}
       {!modal && alert}
       {tab === 0 && (
         <>
@@ -431,13 +463,33 @@ export default function Pool({
             ))}
         </>
       )}
-      {features.map((f, i) =>
-        tab === 4 + i ? (
-          <f.Tab key={f.key} competitionId={c.id} />
-        ) : (
-          <f.Banner key={f.key} competitionId={c.id} />
-        ),
+      {tab === 4 && <judge.Tab competitionId={c.id} />}
+    </div>
+  );
+  return (
+    <main>
+      {tab === 1 && (
+        <judge.PreFlight competitionId={c.id}>
+          <div className="pool-tabs">
+            {poolTabs.map((name, i) => (
+              <button
+                key={name}
+                className={"pool-tab" + (i === tab ? " active" : "")}
+                aria-current={i === tab ? "page" : undefined}
+                onClick={() => switchTab(i)}
+              >
+                {name}
+                {i === 4 && (
+                  <span className="tab-count" id="libCountBadge">
+                    {showcaseCount}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </judge.PreFlight>
       )}
+      {content}
     </main>
   );
 }
