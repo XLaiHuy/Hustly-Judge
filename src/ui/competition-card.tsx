@@ -2,7 +2,6 @@
 import { CalendarDays, Globe, Users } from "lucide-react";
 import { useDemo } from "./shell";
 import { Poster, date, days } from "./poster";
-import { features } from "@/features/registry";
 import type { Item } from "@/lib/db";
 export function Remaining({ item }: { item: Item }) {
   const { vi } = useDemo(),
@@ -103,11 +102,6 @@ export function CompetitionCard({
           {children}
         </div>
       </a>
-      <div className="card-links">
-        {features.map((f) => (
-          <f.Banner key={f.key} competitionId={item.id} />
-        ))}
-      </div>
     </article>
   );
 }

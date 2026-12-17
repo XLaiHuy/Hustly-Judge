@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useDemo } from "./shell";
 import { useState } from "react";
 import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
-import { features } from "@/features/registry";
+import { judge } from "@/features/registry";
 import type { Item } from "@/lib/db";
 import { Tabs } from "./shell";
 import { Poster, date } from "./poster";
@@ -101,9 +101,7 @@ export default function Detail({ item }: { item: Item }) {
         <T s={item.location} /> · <T s={item.audience} />
       </div>
       {actions}
-      {features.map((f) => (
-        <f.Banner key={f.key} competitionId={item.id} />
-      ))}
+      <judge.Banner competitionId={item.id} />
       <Tabs
         names={["Overview", "Rounds", "Prizes", "Organizers", "Updates"]}
         index={tab}

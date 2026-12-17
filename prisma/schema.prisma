@@ -291,3 +291,92 @@ model ProjectFollow {
   @@id([projectId, userId])
   @@index([userId])
 }
+
+model JudgeRound {
+  id String @id @default(cuid())
+  competitionId String?
+  name String
+  categoryType String
+  allowedInputs String[] @default(["pdf_text"])
+  topN Int @default(8)
+  rubricJson Json
+  personasJson Json @default("[]")
+  quickPicksJson Json @default("[]")
+  quickPickToken String @unique
+  createdAt DateTime @default(now())
+  submissions JudgeSubmission[]
+  stressRuns StressTestRun[]
+  themeClusters ThemeClusterStat[]
+}
+
+model JudgeSubmission {
+  id String @id @default(cuid())
+  roundId String
+  round JudgeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  teamName String
+  title String
+  sourceType String @default("synthetic")
+  rawText String
+  demoUrl String?
+  repoUrl String?
+  webProbeJson Json?
+  repoInspectJson Json?
+  embeddingJson Json?
+  extractionStatus String @default("ok")
+  missingCriteria String[] @default([])
+  similarRefsJson Json @default("[]")
+  triageReasons String[] @default([])
+  triagePriority Int @default(0)
+  createdAt DateTime @default(now())
+  chunks EvidenceChunk[]
+  review JudgeReview?
+}
+
+model EvidenceChunk {
+  id String @id @default(cuid())
+  submissionId String
+  submission JudgeSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  pageNumber Int
+  chunkIndex Int
+  chunkKey String
+  content String
+  embeddingJson Json?
+}
+
+model JudgeReview {
+  id String @id @default(cuid())
+  submissionId String @unique
+  submission JudgeSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  aiScoresJson Json
+  humanScoresJson Json?
+  totalScore Float
+  aiFeedback String
+  humanFeedback String?
+  decision String @default("pending")
+  optInShowcase Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model StressTestRun {
+  id String @id @default(cuid())
+  roundId String
+  round JudgeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  teamDraftText String
+  demoUrl String?
+  repoUrl String?
+  poolCountSnapshot Int
+  verdictJson Json
+  historyJson Json
+  createdAt DateTime @default(now())
+}
+
+model ThemeClusterStat {
+  id String @id @default(cuid())
+  roundId String
+  round JudgeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  criterionName String
+  issueSummary String
+  affectedCount Int
+  totalChecked Int
+  updatedAt DateTime @updatedAt
+}

@@ -1,23 +1,17 @@
-import type { ComponentType } from "react";
-import { Banner, Panel, Tab } from "./feature-slot";
+import { featureSlot } from "./feature-slot";
+import { JudgeBanner, JudgePanel } from "./judge-engine/components/Slots";
+import { PreFlight, Library } from "./judge-engine/components/Student";
+import { Desk } from "./judge-engine/components/JudgeDesk";
 export type Context = { competitionId: string };
-export interface Feature {
-  key: string;
-  label: string;
-  route: string;
-  api: string;
-  Banner: ComponentType<Context>;
-  Tab: ComponentType<Context>;
-  Panel: ComponentType<{ title: string }>;
-}
-export const features: Feature[] = [
-  {
-    key: "feature-slot",
-    label: "Feature demo",
-    route: "/feature-demo",
-    api: "/api/feature/health",
-    Banner,
-    Panel,
-    Tab,
-  },
-];
+export const judge = {
+  key: "judge-engine",
+  label: "Judge Desk",
+  route: "/organizer/judge-desk",
+  api: "/api/judge/rounds",
+  Banner: JudgeBanner,
+  Panel: JudgePanel,
+  Tab: Library,
+  PreFlight,
+  Desk,
+};
+export const features = [featureSlot, judge];

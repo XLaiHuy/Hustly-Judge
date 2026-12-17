@@ -13,7 +13,7 @@ import {
   templates,
   model,
 } from "@/lib/catalog";
-import { features } from "@/features/registry";
+import { judge } from "@/features/registry";
 const empty = {
   rounds: [],
   contacts: [],
@@ -250,9 +250,7 @@ export default function Wizard({ drafts, id }: any) {
             />
             <T s={mode} />
           </label>
-          {features.map((f) => (
-            <f.Panel key={f.key} title={v.title} />
-          ))}
+          <judge.Panel />
           <section className="panel stack">
             <Upload
               label="Banner (1:1)"

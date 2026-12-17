@@ -30,7 +30,7 @@ export default async function Page({ params }: Params) {
     orderBy: { createdAt: "desc" },
   });
   const news = await db.announcement.findMany({
-    where: { competitionId },
+    where: { competitionId, NOT: { round: { startsWith: "judge-draft/" } } },
     orderBy: { createdAt: "desc" },
   });
   const matches = await db.match.findMany({

@@ -1,56 +1,117 @@
-# Hustly Shell
+# Hustly Judge Engine — HACK@HUSTLY 2026
 
-Bản demo clean-room cho HACK@HUSTLY. Next.js App Router, TypeScript, Tailwind, Prisma 6 và PostgreSQL. Chỉ dùng dữ liệu giả lập. Xem [hệ thống giao diện](docs/DESIGN_SYSTEM.md).
+> **If you were hustlyspace's founder tomorrow, what would you build next?**  
+> Một lõi thẩm định & soi bài đa ngành (**Enhance + Expand**) giúp **Ban Tổ Chức (BTC)** rà soát, chấm điểm và trả feedback có dẫn chứng cho 100% đội thi — đồng thời giúp **Thí sinh** tự kiểm tra bài nháp theo đúng thang điểm trước giờ nộp, không phụ thuộc quyền Google Drive cá nhân hay giả định cuộc thi phải có source code.
 
-## 1. Chạy local
+---
 
-Dùng Node 24, npm và một database PostgreSQL riêng đã tạo. Mở terminal trong hustly-shell. Đặt DATABASE_URL trong môi trường terminal hoặc tự sao chép .env.example thành .env cục bộ rồi điền chuỗi kết nối. Không đưa .env lên Git.
+## 1. Bài toán & Giải pháp (1 Lõi Chung — 2 Mặt Trải Nghiệm)
 
-```sh
-npm ci
-npx prisma generate
-npx prisma migrate deploy
-npm run seed
-npm run dev
+Qua khảo sát trực tiếp `hustlyspace.com`, **68.4%** cuộc thi trên nền tảng là phi-lập-trình (Case Competition, Pitch/Startup, Research, Debate, Marketing) và khâu nộp bài/chấm điểm thường phân mảnh ra ngoài (PDF, Slide, link demo rời rạc). **Hustly Judge Engine** tích hợp trực tiếp vào các luồng tự nhiên của HustlySpace:
+
+| Vai trò | Điểm vào trên web | Chức năng chính |
+|---|---|---|
+| **Ban Tổ Chức (BTC)** | `/organizer/judge-desk` (từ Avatar menu & `/organizer`, hoặc nút **Chấm bài (Judge Desk)** tại `/organizer/competitions/[id]`) | • Hàng đợi phân loại (**Triage Queue**): thiếu dẫn chứng, link demo chết/ảnh tĩnh, sát ngưỡng Top N, ý tưởng tương tự.<br>• **Playwright Web Probe** (chặn SSRF): mở URL thật, đếm phần tử tương tác, chụp screenshot & đánh giá Vision.<br>• **Đọc bài PDF/DOCX theo trang & đoạn** (`Trang X, Đoạn Y`) kèm trích dẫn click nhảy thẳng tới bằng chứng.<br>• Chấm điểm rời rạc `1–5`, viết nhận xét, bật **Opt-in Project library**, cấu hình **Thang điểm & Lưu ý công khai (15s Quick-Pick)** và xem **Lỗi hay gặp cả giải** ẩn danh. |
+| **Thí sinh** | Tab **Rounds & submit** tại `/competition/[id]/pool` (hoặc nút **Soi bài trước khi nộp →** trên `/c/[id]`) | • Nhập/nạp bản nháp bài giải, link demo & GitHub.<br>• **SSE Streaming** rà soát trước giờ nộp theo đúng thang điểm & lưu ý của BTC.<br>• Cảnh báo rủi ro dữ liệu riêng tư (VD: đòi đọc Google Drive cá nhân), link ảnh tĩnh/404, và độ trùng lặp ý tưởng (chỉ mở tỷ lệ % khi `k >= 5` đội để bảo vệ quyền riêng tư).<br>• Gợi ý chỉnh nhanh 1 chạm ngay trên bài nháp & tab **Thư viện bài làm** cho các bài BTC/đội đồng ý opt-in. |
+| **Agent / MCP Inspector** | Drawer **Nhật ký quét & MCP** trên Judge Desk & `POST /api/mcp` | • Chuẩn **JSON-RPC 2.0** (`initialize`, `tools/list`, `tools/call`) cho 3 server tools: `extract_rubric_evidence`, `probe_web_prototype`, `stress_test_draft`. |
+
+---
+
+## 2. Kiến trúc & Tech Stack
+
+```mermaid
+flowchart LR
+    U_BTC["BTC Judge Desk\n(/organizer/judge-desk)"] --> API["Next.js Route Handlers\n/api/judge/* & /api/mcp"]
+    U_STU["Student Pre-Flight\n(/competition/[id]/pool)"] --> API
+    API --> EVID["Evidence Engine\npdf-parse · mammoth · Cosine / TF-IDF"]
+    API --> PROBE["Playwright Web Probe\nMax 2 tabs · 12s timeout · SSRF Guard"]
+    API --> AI["Multi-Model AI Router\nNVIDIA NIM -> Gemini Fallback -> Manual"]
+    EVID --> DB[("PostgreSQL 17\nPrisma 6.19")]
+    API --> DB
 ```
 
-Đặt `JWT_SECRET` ngẫu nhiên trong .env trước khi khởi động. Có thể tạo bằng `node -p "require('crypto').randomBytes(48).toString('hex')"`. Chỉ bật `DEMO_LOGIN=true` trên bản demo cục bộ. Hai nút ở `/auth/login` cấp phiên cho tài khoản mẫu Student và Organizer. Seed dùng mật khẩu ngẫu nhiên đã băm, tạo sáu cuộc thi cùng một nháp. Với HTTPS đặt `SECURE_COOKIE=true`.
+| Tầng | Công nghệ sử dụng |
+|---|---|
+| **Frontend & UI** | Next.js `16.5.2` (App Router), React `19.2`, TypeScript `5`, Tailwind CSS `3.4`, font `Inter Variable` + `JetBrains Mono` |
+| **Backend & Auth** | Next.js Route Handlers, `jose` (JWT HTTP-only session), `bcryptjs`, `zod` v4 |
+| **Database** | Prisma `6.19` + PostgreSQL `17` (giữ nguyên các bảng nền tảng HustlySpace + 6 model cô lập cho Judge Engine) |
+| **AI Multi-Model Router** | `openai` SDK v6 trỏ tới **NVIDIA NIM** (`meta/llama-3.3-70b-instruct`, `meta/llama-3.2-11b-vision-instruct`, `baai/bge-m3`), tự động fallback **Gemini** (`gemini-2.5-flash`) và chế độ **`mode: "manual"`** (TF-IDF + rule-based) khi thiếu key/mất mạng |
+| **Document & Web Probe** | `pdf-parse`, `mammoth`, **Playwright Chromium** (tối đa 2 tab đồng thời, timeout 12s/URL, chặn SSRF dải IP nội bộ & loopback/metadata), GitHub Public REST API |
+| **MCP Server** | JSON-RPC 2.0 tại `POST /api/mcp` (0 dependency ngoài) |
+| **Hạ tầng triển khai** | VPS **Docker Compose** (`postgres:17-bookworm` + Next.js standalone kèm Chromium Headless Shell) |
 
-Mở `http://127.0.0.1:3000`. Để dùng cổng 3217 chạy `npm run dev -- --hostname 127.0.0.1 --port 3217`. Dừng server trước khi build lại trên Windows nếu DLL của Prisma đang được sử dụng.
+Xem thiết kế chi tiết tại [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRD.md](docs/PRD.md), [docs/SPEC.md](docs/SPEC.md) và [prototypes/ai-ui-preview.html](prototypes/ai-ui-preview.html).
 
-- Dùng `/welcome` và `/` để xem cuộc thi, `/competition/demo-1/apply` để đăng ký và `/competition/demo-1/pool` để tìm đội, thảo luận và gửi bài. File lưu trong PostgreSQL dưới dạng data URL, tối đa 5 MB mỗi file. Cấu hình giới hạn request phù hợp ở proxy.
-- Vào `/create-competition` bằng tài khoản Organizer. Auto-fill mặc định trích xuất PDF văn bản, DOCX và TXT, nhận ngày YYYY-MM-DD. Khi cấu hình `GEMINI_API_KEY` hoặc `OPENAI_API_KEY`, nội dung tài liệu hoặc ảnh sẽ được gửi đến nhà cung cấp đã chọn. Chỉ sử dụng dữ liệu giả lập. Ngày trong wizard dùng UTC+7.
-- `/organizer` liệt kê sự kiện sở hữu và được chia sẻ. Chỉ chủ sở hữu có thể tùy biến sự kiện và cấp quyền cho tài khoản đã đăng ký. ADMIN vận hành sự kiện, JUDGE chấm bài, VIEWER chỉ đọc. Xem dự án tại `/projects`, theo dõi đơn và chứng nhận qua `/your-activities` và Profile.
-- Chạy `npm run notifications` theo lịch để tạo lời nhắc hạn và xử lý hàng đợi email. Giờ yên lặng dùng múi giờ của tài khoản. Khi có cả `MAIL_WEBHOOK_URL` HTTPS và `MAIL_WEBHOOK_TOKEN`, worker POST JSON gồm to, message, href đến dịch vụ gửi thư với Bearer token và Idempotency-Key. Dịch vụ cần xử lý khóa chống trùng và ghép đường dẫn tương đối với URL ứng dụng. Địa chỉ .test được bỏ qua. Không cần webhook cho chuông trong web.
-- Kiểm tra bằng `npm run lint`, `npm run typecheck`, `npm run build`. Smoke dùng `BASE_URL` trỏ đến server đang chạy, mặc định ở cổng 3000. `npm run smoke` cũng gọi AI smoke nếu đã cấu hình NVIDIA. Với E2E, đặt biến môi trường DATABASE_URL trỏ tới cơ sở dữ liệu riêng tên platform_test, chạy migrate deploy và seed trên đó, bật demo, cài Chrome và chạy `npm run e2e` sau khi build. Script tự chạy server cổng 3229, tạo dữ liệu giả và giữ lại trong DB thử nghiệm. Dùng seed mới có demo-1 còn mở.
+---
 
-### Dữ liệu và kiểm thử giao diện EN/VI
+## 3. Chạy thử nhanh (Local & Docker VPS)
 
-`npm run seed` nạp thêm bốn dự án, các tài khoản giả lập, phiên ghép đội và thông báo. Các bản ghi mẫu dùng ID ổn định. Chạy lại seed giữ nguyên trạng thái đã đọc, đơn ứng tuyển và hồ sơ đã chỉnh sửa. Có thể chuyển ngôn ngữ trên thanh điều hướng hoặc trong Cài đặt. Các lựa chọn lưu bằng mã gốc để không đổi bộ lọc khi chuyển ngôn ngữ. Văn bản do người dùng tạo và tên riêng được giữ nguyên.
+### Cách A — Chạy Local (Node 24 + PostgreSQL)
 
-Thẻ cuộc thi dùng chung ở trang chủ và Hoạt động. Bảng xếp hạng cộng 100 điểm cho mỗi hồ sơ tìm đội và 1 điểm cho mỗi lượt xem. Dự án xếp theo số người theo dõi. Số vai trò mở tính theo loại vai trò còn chỗ. Tiến độ thành viên tính cả người tạo và các đơn đã được nhận. Mức hoàn thiện hồ sơ tính theo 12 mục trong src/lib/options.ts, gồm dự án và cuộc thi tự đồng bộ.
+1. Sao chép file biến môi trường mẫu và điền thông tin kết nối cục bộ (**không commit `.env`**):
+   ```sh
+   cp .env.example .env
+   ```
+   Tạo `JWT_SECRET` ngẫu nhiên:
+   ```sh
+   node -p "require('crypto').randomBytes(48).toString('hex')"
+   ```
+   *(Khuyến nghị bật `DEMO_LOGIN=true` ở môi trường local để hiện nút đăng nhập nhanh Student / Organizer tại `/auth/login`; các biến `NVIDIA_API_KEY` / `GEMINI_API_KEY` là tùy chọn — nếu bỏ trống, hệ thống tự chạy ở `mode: "manual"` không bị crash.)*
 
-Để kiểm tra thay đổi giao diện bằng Chrome, dùng database PostgreSQL thử nghiệm riêng tên `discovery_qa`, bật DEMO_LOGIN và đặt DATABASE_URL trong môi trường terminal. Chạy migrate deploy, seed, build rồi `node scripts/discovery-check.mjs`. Script khởi động server cổng 3230 và đặt lại trạng thái thông báo, ứng tuyển và theo dõi của Student trên database thử nghiệm. Không dùng dữ liệu thật. Kịch bản hồi quy toàn hệ thống vẫn dùng platform_test như hướng dẫn trên.
+2. Cài đặt, migrate, seed dữ liệu giả lập và chạy dev server:
+   ```sh
+   npm ci
+   npx prisma generate
+   npx prisma migrate deploy
+   npm run seed
+   npm run dev -- --hostname 127.0.0.1 --port 3217
+   ```
+   Mở `http://127.0.0.1:3217`:
+   - Tài khoản **Organizer demo**: mở menu Avatar → **Bàn chấm thi (Judge Desk)** (`/organizer/judge-desk`).
+   - Tài khoản **Student demo**: mở `/c/demo-1` → **Soi bài trước khi nộp →** (`/competition/demo-1/pool?tab=rounds`).
 
-Đề xuất ở trang chủ lưu vào bảng CompetitionRequest. Người quản trị cần xử lý các đề xuất để đáp ứng mốc 24 giờ hiển thị trên banner.
+### Cách B — Chạy bằng Docker Compose (VPS Production / Chromium Headless)
 
-## 2. Vercel + Supabase
-
-1. Tạo Supabase project riêng. Dùng chuỗi PostgreSQL trực tiếp hoặc Session pooler hỗ trợ migration, SSL và mật khẩu đã URL-encode. Đặt DATABASE_URL trong terminal quản trị, chạy các bước cài đặt, generate, migrate deploy và seed ở trên. Không dùng transaction pooler để migrate.
-2. Import repo vào Vercel, chọn root hustly-shell nếu dùng monorepo, chọn Next.js, Node 24 và build command `npm run build`. Đặt DATABASE_URL và JWT_SECRET phía server. Với transaction pooler thêm pgbouncer=true và connection_limit=1 vào query. Không dùng tiền tố NEXT_PUBLIC_ cho biến bí mật.
-3. Có thể đặt NVIDIA_API_KEY và NVIDIA_MODEL (mặc định meta/llama-3.3-70b-instruct). Trước khi công khai hãy giới hạn tần suất POST và bảo vệ endpoint smoke ở lớp proxy. Dùng DB riêng cho demo và hạn chế quyền truy cập trực tiếp các bảng qua Supabase Data API.
-4. Deploy, đặt BASE_URL bằng URL deployment và chạy smoke. Kiểm tra lại trang chủ, đăng ký và health trước khi nộp bài. Giữ deployment và DB hoạt động đến hết 20/12.
-
-## 3. VPS Docker Compose
-
-Trên VPS có Docker Engine và Compose v2+, đặt JWT_SECRET và POSTGRES_PASSWORD bằng chuỗi hex ngẫu nhiên dài, lưu trong trình quản lý bí mật của VPS và tái sử dụng cho volume này. NVIDIA_API_KEY và NVIDIA_MODEL là tùy chọn. Compose tạo DATABASE_URL nội bộ.
-
+Đặt `POSTGRES_PASSWORD`, `JWT_SECRET` (và các khóa AI tùy chọn) trong môi trường hoặc `.env`, sau đó khởi chạy:
 ```sh
 docker compose up -d --build
 ```
+Service `setup` sẽ tự chạy `prisma migrate deploy` và `npm run seed` khi PostgreSQL 17 sẵn sàng, sau đó `web` chạy bản Next.js standalone kèm Playwright Chromium tại `127.0.0.1:3000`. Kiểm tra health:
+```sh
+curl http://127.0.0.1:3000/api/health
+curl http://127.0.0.1:3000/api/feature/health
+```
 
-PostgreSQL dùng named volume pgdata. Khi DB healthy, setup chạy migration và seed rồi thoát, sau đó web chạy Next standalone tại 127.0.0.1:3000. Dùng reverse proxy HTTPS phía trước. Kiểm tra bằng `docker compose ps -a`, `docker compose logs setup web` và `curl http://127.0.0.1:3000/api/health`. Dừng bằng `docker compose down` để giữ volume. DB VPS độc lập với Supabase, không tự đồng bộ.
+---
 
-## Gắn module
+## 4. Kiểm thử & Chất lượng (QA)
 
-Tạo thư mục trong src/features, triển khai Feature ở registry.ts và đăng ký một entry. Banner và Tab nhận competitionId, Panel nhận tiêu đề bản nháp. Tạo page và route handler App Router tương ứng với route/api đã khai báo. Mẫu feature-slot mở /feature-demo và /api/feature/health. FeatureSession có code duy nhất, type, competitionId, payloadJson, status và createdAt. Module mới tự kiểm tra payload và quyền truy cập. Khung chưa chọn tính năng chính.
+Các lệnh kiểm thử trong repo (xem log chạy thực tế và phạm vi từng phép thử tại [docs/VERIFICATION.md](docs/VERIFICATION.md)):
+
+```sh
+npm run typecheck          # Kiểm tra TypeScript (tsc --noEmit)
+npm run lint               # Kiểm tra ESLint
+npm run build              # Prisma generate + Next.js production build
+npm run smoke              # Smoke test API nền tảng & fallback
+npm run e2e                # E2E Playwright luồng nền tảng
+node scripts/judge-check.mjs    # Kiểm thử Judge Desk, PDF/DOCX chunking, Pre-Flight & MCP
+node scripts/judge-privacy.mjs  # Kiểm thử ngưỡng bảo vệ k >= 5 & quyền Quick-Pick
+node scripts/judge-probe.mjs    # Kiểm thử Playwright Web Probe (200 tĩnh / tương tác / 404)
+node scripts/judge-redirect.mjs # Kiểm thử chặn SSRF qua redirect 302
+node scripts/judge-ai.mjs       # Kiểm thử Multi-Model Router (NVIDIA -> Gemini -> Manual)
+node scripts/judge-ui.mjs       # Đối chiếu giao diện với prototypes/ai-ui-preview.html
+```
+
+---
+
+## 5. Quy tắc dữ liệu & Bảo mật
+
+- **100% Dữ liệu giả lập & công khai:** Toàn bộ thí sinh, đội thi, bài nộp PDF/DOCX và URL mẫu trong `prisma/seed.cjs` và `prisma/judge-samples.json` là dữ liệu tổng hợp (synthetic) hoặc tài nguyên công khai — **không sử dụng dữ liệu cá nhân thật của người dùng HustlySpace**.
+- **Chống SSRF & giới hạn tài nguyên:** Web Probe cấm truy cập `localhost`, `127.0.0.1`, `::1`, IPv4-mapped IPv6, dải IP nội bộ (`10/8`, `172.16/12`, `192.168/16`, `169.254/16`), giao thức ngoài `http(s)` và kiểm tra lại đích chuyển hướng.
+- **Human-in-the-loop:** AI không tự động loại bài hay công bố kết quả; mọi quyết định Top N và chia sẻ Opt-in đều do con người xác nhận.
+
+---
+
+## Giấy phép
+
+Phát hành theo [MIT License](LICENSE).

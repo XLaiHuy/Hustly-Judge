@@ -88,14 +88,25 @@ try {
   await click("Discussion");
   await field("New topic", team + " topic");
   await click("Post topic");
-  await see(team + " topic");
+  await page
+    .getByRole("heading", { name: team + " topic", exact: true })
+    .waitFor();
   await click("Rounds & submit");
   await field("Submission link", "https://example.org/work");
   await field("Summary", team + " revision");
+  const revision = page
+    .locator("section .panel")
+    .getByText(team + " revision", { exact: true });
+  const submitted = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/competitions/demo-1/teams") &&
+      response.request().method() === "POST",
+  );
   await click("Submit revision");
-  await see(team + " revision");
+  assert.ok((await submitted).ok());
+  await revision.waitFor();
   await page.reload();
-  await see(team + " revision");
+  await revision.waitFor();
   console.log("Phase 2 OK");
   const org = await browser.newPage({ baseURL: url });
   org.setDefaultTimeout(8000);
@@ -183,7 +194,7 @@ try {
   await go("/competition/demo-1/pool#1");
   await see("Score 93");
   await see("Advancing");
-  await click("Announcements");
+  await click("Thông báo");
   await see(team + " notice");
   await click("Notifications");
   await see("Orbit AI Challenge 2026 · Finalist");
@@ -288,22 +299,26 @@ try {
     );
   }
   await guest.goto("/feature-demo");
-  await guest.getByText("Extension slots").waitFor();
-  for (const [route, selector] of [
-    ["/", ".card-links"],
-    ["/?c=demo-1", "dialog"],
-    ["/c/demo-1", "main"],
-    ["/competition/demo-1/pool", "main"],
+  await guest.waitForURL("**/competition/demo-1/pool?tab=rounds");
+  await guest.locator(".stu-split").waitFor();
+  for (const route of [
+    "/",
+    "/?c=demo-1",
+    "/c/demo-1",
+    "/competition/demo-1/pool",
   ]) {
     await guest.goto(route);
-    await guest
-      .locator(selector + " a[href='/feature-demo?id=demo-1']")
-      .first()
-      .click();
-    await guest.waitForURL("**/feature-demo?id=demo-1");
-    await guest.getByText(/feature-slot.*demo-1/).waitFor();
-    console.log("Extension link OK", route);
+    assert.equal(
+      await guest
+        .locator('a[href^="/feature-demo"], a[href="/api/feature/health"]')
+        .count(),
+      0,
+    );
   }
+  await guest.goto("/c/demo-1");
+  await guest.getByRole("link", { name: "Soi bài trước khi nộp →" }).click();
+  await guest.waitForURL("**/competition/demo-1/pool?tab=rounds");
+  await guest.locator(".stu-split").waitFor();
   const health = await api(guest, "feature/health", undefined, "GET");
   assert.ok(health.ok && health.modules.includes("feature-slot"));
   await guest.goto("/c/demo-1");
