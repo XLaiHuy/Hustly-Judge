@@ -1,0 +1,293 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Competition {
+  id                 String                    @id @default(cuid())
+  ownerId            String?
+  owner              User?                     @relation(fields: [ownerId], references: [id])
+  registrationSchema Json                      @default("[]")
+  themeConfig        Json                      @default("{}")
+  info               Json                      @default("{}")
+  prizes             Prize[]
+  contacts           CompetitionContact[]
+  access             CompetitionMemberAccess[]
+  announcements      Announcement[]
+  topics             DiscussionTopic[]
+  matches            Match[]
+  title              String
+  host               String
+  hostType           String
+  category           String
+  type               String
+  audience           String
+  location           String
+  status             String                    @default("Open")
+  description        String
+  deadline           DateTime
+  prize              String
+  questions          String[]                  @default([])
+  views              Int                       @default(0)
+  createdAt          DateTime                  @default(now())
+  rounds             Round[]
+  teams              Team[]
+  sessions           FeatureSession[]
+}
+
+model Round {
+  id            String       @id @default(cuid())
+  start         DateTime?
+  description   String       @default("")
+  rules         String       @default("Submit original work before the deadline.")
+  submissions   Submission[]
+  name          String
+  deadline      DateTime
+  competitionId String
+  competition   Competition  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+}
+
+model DemoUser {
+  id    String @id
+  teams Team[]
+}
+
+model Team {
+  id            String        @id @default(cuid())
+  name          String
+  competitionId String
+  competition   Competition   @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          DemoUser      @relation(fields: [userId], references: [id])
+  slogan        String        @default("")
+  cover         String        @default("")
+  openSpots     Int           @default(0)
+  skills        String[]
+  members       TeamMember[]
+  requests      JoinRequest[]
+  application   Application?
+  submissions   Submission[]
+  answers       String[]      @default([])
+
+  @@unique([competitionId, name])
+  @@unique([competitionId, userId])
+}
+
+model FeatureSession {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  type          String
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  payloadJson   Json
+  status        String      @default("draft")
+  createdAt     DateTime    @default(now())
+
+  @@index([competitionId, type])
+}
+
+model User {
+  following     ProjectFollow[]
+  suggestions   CompetitionRequest[]
+  id            String                    @id @default(cuid())
+  email         String                    @unique
+  password      String
+  name          String
+  role          String
+  profile       Json                      @default("{}")
+  settings      Json                      @default("{}")
+  notifications Notification[]
+  hosted        Competition[]
+  teams         TeamMember[]
+  projects      Project[]
+  applications  ProjectApplication[]
+  matches       Match[]
+  access        CompetitionMemberAccess[]
+}
+
+model Notification {
+  kind         String    @default("Competition")
+  dedupe       String?   @unique
+  inApp        Boolean   @default(true)
+  emailPending Boolean   @default(false)
+  emailSent    DateTime?
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  message      String
+  href         String
+  read         Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+}
+
+model Prize {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  title         String
+  description   String
+}
+
+model CompetitionContact {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  name          String
+  avatar        String
+  role          String
+  socialUrl     String
+}
+
+model CompetitionMemberAccess {
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  role          String
+
+  @@id([competitionId, userId])
+}
+
+model Match {
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  info          Json
+
+  @@id([competitionId, userId])
+}
+
+model TeamMember {
+  teamId        String
+  team          Team   @relation(fields: [teamId], references: [id])
+  competitionId String
+  userId        String
+  user          User   @relation(fields: [userId], references: [id])
+
+  @@id([competitionId, userId])
+}
+
+model JoinRequest {
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id])
+  userId String
+  status String @default("Pending")
+
+  @@id([teamId, userId])
+}
+
+model Application {
+  id        String   @id @default(cuid())
+  teamId    String   @unique
+  team      Team     @relation(fields: [teamId], references: [id])
+  responses Json
+  status    String   @default("Pending")
+  award     String?
+  createdAt DateTime @default(now())
+}
+
+model Submission {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id])
+  roundId   String
+  round     Round    @relation(fields: [roundId], references: [id])
+  link      String
+  file      String
+  notes     String
+  score     Int?
+  feedback  String?
+  advancing Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  round         String
+  message       String
+  readers       String[]
+  createdAt     DateTime    @default(now())
+}
+
+model DiscussionTopic {
+  id            String            @id @default(cuid())
+  competitionId String
+  competition   Competition       @relation(fields: [competitionId], references: [id])
+  category      String
+  author        String
+  body          String
+  votes         String[]
+  replies       DiscussionReply[]
+  createdAt     DateTime          @default(now())
+}
+
+model DiscussionReply {
+  id        String          @id @default(cuid())
+  topicId   String
+  topic     DiscussionTopic @relation(fields: [topicId], references: [id])
+  author    String
+  body      String
+  createdAt DateTime        @default(now())
+}
+
+model Project {
+  followers   ProjectFollow[]
+  id          String          @id @default(cuid())
+  ownerId     String
+  owner       User            @relation(fields: [ownerId], references: [id])
+  title       String
+  description String
+  info        Json
+  roles       ProjectRole[]
+  status      String          @default("Active")
+  createdAt   DateTime        @default(now())
+}
+
+model ProjectRole {
+  id           String               @id @default(cuid())
+  projectId    String
+  project      Project              @relation(fields: [projectId], references: [id])
+  title        String
+  needed       Int
+  skills       String
+  description  String
+  applications ProjectApplication[]
+}
+
+model ProjectApplication {
+  id      String      @id @default(cuid())
+  userId  String
+  user    User        @relation(fields: [userId], references: [id])
+  roleId  String
+  role    ProjectRole @relation(fields: [roleId], references: [id])
+  message String
+  status  String      @default("PENDING")
+
+  @@unique([userId, roleId])
+}
+
+model CompetitionRequest {
+  id        String   @id @default(cuid())
+  content   String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model ProjectFollow {
+  projectId String
+  userId    String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([projectId, userId])
+  @@index([userId])
+}

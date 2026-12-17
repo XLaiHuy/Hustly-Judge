@@ -1,0 +1,14 @@
+ALTER TABLE "Notification" ADD COLUMN "kind" TEXT NOT NULL DEFAULT 'Competition';
+UPDATE "Notification" SET kind='Project' WHERE href LIKE '/projects/%';
+CREATE TABLE "CompetitionRequest" (
+ id TEXT PRIMARY KEY, content TEXT NOT NULL,
+ "userId" TEXT REFERENCES "User"(id) ON DELETE SET NULL ON UPDATE CASCADE,
+ "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE "ProjectFollow" (
+ "projectId" TEXT NOT NULL REFERENCES "Project"(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ "userId" TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY ("projectId","userId")
+);
+CREATE INDEX "ProjectFollow_userId_idx" ON "ProjectFollow"("userId");

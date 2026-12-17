@@ -1,0 +1,391 @@
+body {
+  font-size: var(--size, 14px);
+}
+header {
+  background: var(--head, transparent);
+  height: auto;
+  min-height: 68px;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 15;
+}
+header nav {
+  position: static;
+  transform: none;
+}
+.controls,
+.tabs {
+  flex-wrap: wrap;
+}
+.controls {
+  font-size: 13px;
+}
+.narrow {
+  max-width: 490px !important;
+}
+.popover,
+.sheet {
+  box-shadow: 0 15px 70px #0005;
+  background: var(--card);
+  overflow: auto;
+  max-height: 80dvh;
+}
+.popover {
+  position: absolute;
+  right: 16px;
+  top: 100%;
+  width: min(330px, 92vw);
+  z-index: 50;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #060811ad;
+  display: grid;
+  place-items: center;
+  z-index: 90;
+}
+.sheet {
+  width: min(760px, 95vw);
+  max-height: 94dvh;
+}
+.chip {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  margin: 3px;
+  border-radius: 24px;
+}
+.chosen,
+.btn:not(.alt) {
+  background: var(--accent, #adcbff);
+  color: #0a1122;
+}
+[role="alert"] {
+  color: #f77878;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 18px;
+}
+.pairs > * {
+  min-width: 0;
+}
+.cover {
+  background: linear-gradient(125deg, #13497b, #715ad9, #f9a282) center/cover;
+  min-height: 200px;
+  border-radius: 22px;
+}
+label {
+  display: block;
+  font-weight: 500;
+}
+label input:not([type="checkbox"]),
+label textarea,
+label select {
+  margin-top: 6px;
+}
+input[type="color"] {
+  height: 48px;
+}
+.light {
+  color-scheme: light;
+  --card: #fff;
+  --line: #d8dfec;
+  --muted: #505c72;
+}
+.light body,
+.light .wash {
+  background: #f3f6fc;
+  color: #182239;
+}
+.light header {
+  background: var(--head, #fff);
+  color: white;
+}
+.light nav:not(header nav) > *,
+.light .panel,
+.light input,
+.light textarea,
+.light select {
+  color: #182239;
+  border-color: var(--line);
+}
+.light .panel {
+  background: var(--card);
+}
+.light .popover {
+  color: #182239;
+}
+.reduce * {
+  animation: none !important;
+  transition: none !important;
+}
+.dense .panel {
+  padding: 10px;
+}
+.hide-tags .tags {
+  display: none;
+}
+@media (max-width: 800px) {
+  header {
+    padding: 12px;
+  }
+  .controls {
+    gap: 7px;
+  }
+  header nav {
+    overflow: auto;
+    max-width: 100%;
+  }
+}
+footer {
+  max-width: 1400px;
+  margin: 48px auto 0;
+  padding: 30px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+footer a {
+  padding: 4px 8px;
+}
+footer a:hover {
+  text-decoration: underline;
+}
+.feed-card {
+  margin-bottom: 16px;
+}
+.feed-card .card {
+  margin: 0;
+  border-radius: 16px 16px 0 0;
+}
+.card-links .panel {
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  font-size: 12px;
+  padding: 9px 20px;
+  color: var(--muted);
+}
+.subs {
+  margin: 0 0 0 20px;
+  border: 0;
+}
+.subs summary {
+  font-size: 10px;
+  padding: 0 0 4px;
+}
+.light :is(.meta, summary, .filters button, .count) {
+  color: #485976;
+}
+.light :is(.tags span, .buddy, .filters small) {
+  color: #344267;
+  background: #ecf1ff;
+  border-color: #d3def6;
+}
+.light .rail a:hover,
+.light a.panel:hover {
+  background: #eff4fc;
+}
+.light header {
+  color: #17243c;
+}
+.light header nav > * {
+  color: inherit;
+}
+.light .lang {
+  color: white;
+}
+.light dialog,
+.light dialog > div {
+  background: #f6f8ff;
+  color: #13203a;
+}
+.light input[type="checkbox"] {
+  border: 1px solid #8493aa;
+  background: #eef2ff;
+}
+.light progress {
+  accent-color: #2356a1;
+}
+input[type="checkbox"]:checked {
+  appearance: auto;
+}
+.tabs {
+  gap: 4px;
+}
+.tabs button {
+  padding: 10px 12px;
+}
+.intro {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  min-height: 560px;
+  padding: 65px 14px;
+  background:
+    radial-gradient(ellipse at 50% 130%, #5149a5, transparent 65%), #0b0c18;
+  color: #f3f4ff;
+}
+.intro h1 {
+  font-size: clamp(42px, 7.7vw, 114px);
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+.intro em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #e9ccff;
+}
+.intro p {
+  color: #d1d2ee;
+  font-size: 17px;
+}
+.intro p:first-child {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+}
+.intro .btn {
+  padding: 15px 24px;
+  margin-top: 14px;
+}
+.orbits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.45;
+}
+.orbits i {
+  position: absolute;
+  border: 1px solid #a897ff66;
+  width: 115vw;
+  height: 440px;
+  border-radius: 50%;
+}
+.metrics {
+  display: flex;
+  justify-content: space-evenly;
+  text-align: center;
+  padding-bottom: 44px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+.metrics h1 {
+  font-size: clamp(24px, 4vw, 46px);
+}
+.landing .pairs .panel {
+  padding: 26px;
+  gap: 22px;
+}
+.landing .poster {
+  width: 100%;
+  aspect-ratio: 1.75;
+}
+.landing .poster strong {
+  font-size: clamp(24px, 3vw, 44px);
+}
+.landing .poster svg {
+  top: -25%;
+}
+.logos {
+  overflow: hidden;
+  margin: 34px 0;
+  mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent);
+}
+.logos > div {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+.logos strong {
+  padding: 16px 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+}
+.logos b {
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 12px;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 800px) {
+  .search {
+    flex-wrap: wrap;
+  }
+  .search input {
+    flex-basis: 100%;
+  }
+  .controls .btn {
+    padding: 8px;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+  }
+  header nav {
+    order: 3;
+  }
+  .metrics {
+    gap: 12px;
+  }
+  .metrics p {
+    font-size: 12px;
+  }
+}
+.light .detail {
+  background: white;
+  color: #17243c;
+}
+header,
+.light header {
+  color: var(--headText, inherit);
+}
+header nav > * {
+  color: inherit;
+}
+html.light header {
+  background: var(--head, #fff);
+}
+html.light .popover {
+  color: #17243c;
+}
+.dark .popover {
+  color: #f6f7fe;
+}
+@media (max-width: 540px) {
+  .detail {
+    padding: 14px;
+  }
+  .detail .row {
+    flex-wrap: wrap;
+  }
+  .detail h1 {
+    font-size: 22px;
+  }
+  .sheet {
+    max-width: 96vw;
+  }
+  header nav {
+    justify-content: flex-start;
+  }
+  .controls {
+    max-width: 100%;
+  }
+  .controls .chip {
+    font-size: 11px;
+  }
+}

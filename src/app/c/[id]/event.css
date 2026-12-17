@@ -1,0 +1,93 @@
+.event {
+  --tint: color-mix(in srgb, var(--accent) 24%, transparent);
+  padding: 24px 0;
+  min-height: 90vh;
+}
+.event h1,
+.event h2 {
+  font-family: var(--heading), sans-serif;
+  overflow-wrap: anywhere;
+}
+.event h1 {
+  border-left: 5px solid var(--accent);
+  padding-left: 14px;
+}
+.fx1 {
+  background:
+    radial-gradient(ellipse at 15% 10%, var(--tint), transparent 55%),
+    radial-gradient(ellipse at 85% 50%, #6848af66, transparent 42%);
+}
+.fx2 {
+  background: repeating-conic-gradient(
+    from 30deg at 50% 0%,
+    var(--tint),
+    transparent 6deg
+  );
+}
+.fx3 {
+  background:
+    linear-gradient(var(--tint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tint) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.fx4 {
+  background: radial-gradient(circle, var(--tint), transparent 50%) 0 0/220px
+    220px;
+}
+.fx5 {
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 39px,
+    var(--tint) 40px 41px
+  );
+}
+.fx6 {
+  background: conic-gradient(
+    from 60deg,
+    var(--tint),
+    transparent,
+    #8f52be55,
+    var(--tint)
+  );
+}
+.fx7 {
+  box-shadow: inset 0 0 200px var(--tint);
+}
+.fx8 {
+  background:
+    radial-gradient(var(--accent) 1px, transparent 2px) 0 0/93px 87px,
+    radial-gradient(var(--tint) 1px, transparent 3px) 20px 5px/43px 41px;
+}
+.fx9 {
+  background: repeating-radial-gradient(
+    ellipse at 0 100%,
+    var(--tint),
+    transparent 8%
+  );
+}
+.motion1 {
+  animation: enter 0.7s;
+}
+.motion2 {
+  animation:
+    enter 0.8s,
+    drift 0.8s;
+}
+.motion3 {
+  animation: pulseIn 0.8s;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(38px);
+  }
+}
+@keyframes pulseIn {
+  50% {
+    transform: scale(0.98);
+  }
+}

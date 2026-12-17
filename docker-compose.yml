@@ -1,0 +1,45 @@
+x-database: &database
+  DATABASE_URL: postgresql://hustly:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/hustly
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hustly
+      POSTGRES_DB: hustly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hustly -d hustly"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  setup:
+    build:
+      context: .
+      target: build
+    environment: *database
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh","-c","npx prisma migrate deploy && npm run seed"]
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      <<: *database
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SECURE_COOKIE: ${SECURE_COOKIE:-false}
+      DEMO_LOGIN: ${DEMO_LOGIN:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      NVIDIA_MODEL: ${NVIDIA_MODEL:-meta/llama-3.3-70b-instruct}
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  pgdata:

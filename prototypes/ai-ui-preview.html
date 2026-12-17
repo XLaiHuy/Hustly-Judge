@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hustly space · Judge Desk &amp; Soi bài trước giờ nộp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      /* FinCopilot Warm Charcoal + Dual-Tone Palette */
+      --bg: #131317;
+      --surface-1: rgba(22, 23, 31, 0.56);
+      --surface-2: rgba(30, 31, 40, 0.68);
+      --surface-3: rgba(42, 43, 55, 0.82);
+      --hairline: rgba(255, 255, 255, 0.09);
+      --hairline-mid: rgba(255, 255, 255, 0.14);
+      --hairline-strong: rgba(255, 255, 255, 0.24);
+      --text: #f3f2f0;
+      --muted: #b0aeb8;
+      --dim: #777582;
+
+      /* Brand & Semantic */
+      --brand: #d48266;
+      --brand-hover: #c57458;
+      --brand-soft: rgba(212, 130, 102, 0.15);
+      --brand-border: rgba(212, 130, 102, 0.38);
+      --blue: #7aa2f7;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+
+      --r-sm: 8px;
+      --r-md: 11px;
+      --r-lg: 14px;
+      --r-pill: 9999px;
+
+      --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+      --ease-swift: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      --font-mono: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    ::selection { background: rgba(212, 130, 102, 0.28); color: var(--text); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--hairline-mid); border-radius: 99px; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #131317;
+      background-image:
+        radial-gradient(ellipse 68% 72% at 6% 48%, rgba(154, 78, 52, 0.34), transparent 68%),
+        radial-gradient(ellipse 64% 78% at 94% 58%, rgba(44, 68, 140, 0.38), transparent 70%),
+        radial-gradient(ellipse 50% 45% at 50% 0%, rgba(112, 68, 92, 0.14), transparent 65%);
+      background-attachment: fixed;
+      color: var(--text);
+      font: 14px/1.55 var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .brand, .score-num, .lib-monogram { font-family: var(--font-display); letter-spacing: -0.02em; }
+    strong { font-family: var(--font-sans); letter-spacing: -0.01em; }
+    code, .mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+    pre.json { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      height: 58px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(18, 18, 23, 0.52);
+      backdrop-filter: blur(20px);
+    }
+    .header-inner {
+      max-width: 1460px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; }
+    .nav { display: flex; align-items: center; gap: 22px; }
+    .nav-link {
+      position: relative;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--dim);
+      background: none;
+      border: none;
+      padding: 18px 0;
+      cursor: pointer;
+      transition: color 150ms var(--ease-snappy);
+    }
+    .nav-link:hover { color: var(--muted); }
+    .nav-link.active { color: var(--text); }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--brand);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(20, 21, 27, 0.65);
+      border: 1px solid var(--hairline-mid);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-snappy), color 150ms var(--ease-snappy);
+    }
+    .seg-btn.active { background: var(--brand-soft); color: var(--brand); }
+
+    /* Controls (Larger, cleaner touch targets) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--hairline-mid);
+      background: rgba(30, 31, 40, 0.68);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-snappy), border-color 150ms var(--ease-snappy), transform 120ms var(--ease-snappy);
+    }
+    .btn:hover { background: rgba(42, 43, 55, 0.82); border-color: var(--hairline-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 13px; }
+    .btn-primary {
+      background: var(--text);
+      color: #121216;
+      border-color: var(--text);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #e3e1de; border-color: #e3e1de; }
+    .btn-brand {
+      background: var(--brand);
+      color: #121216;
+      border-color: var(--brand);
+      font-weight: 600;
+    }
+    .btn-brand:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); border-color: transparent; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      background: rgba(18, 19, 25, 0.68);
+      border: 1px solid var(--hairline-mid);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13.5px;
+      transition: border-color 150ms var(--ease-snappy);
+    }
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+    textarea { resize: vertical; line-height: 1.55; }
+    #fbInput { min-height: 96px; padding: 10px 12px; font-size: 13.5px; }
+
+    .optin-label {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .optin-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    /* Layout Helpers */
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+    .xs { font-size: 13px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge-brand { color: var(--brand); background: var(--brand-soft); border-color: var(--brand-border); }
+    .badge-ok { color: var(--green); background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.28); }
+    .badge-warn { color: var(--amber); background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.28); }
+    .badge-err { color: var(--red); background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.28); }
+    .badge-blue { color: var(--blue); background: rgba(122, 162, 247, 0.12); border-color: rgba(122, 162, 247, 0.28); }
+
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 20px 24px 48px; }
+
+    .view-enter { animation: view-in 180ms var(--ease-reveal); }
+    @keyframes view-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       BTC VIEW (LINEAR SPLIT-PANE + GRADESCOPE 1-5 + VERCEL PROBE)
+       ============================================================ */
+    .desk-split {
+      display: grid;
+      grid-template-columns: 288px minmax(0, 1.25fr) 392px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: var(--r-lg);
+      background: rgba(20, 20, 26, 0.48);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      min-height: 640px;
+    }
+
+    .rail-left {
+      border-right: 1px solid var(--hairline);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background: rgba(28, 22, 24, 0.30);
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    #queueFilterPills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    #queueFilterPills .f-pill {
+      border: 1px solid var(--hairline);
+      background: rgba(18, 18, 22, 0.55);
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    #queueFilterPills .f-pill.active {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+    .f-pill {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--dim);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 140ms var(--ease-snappy);
+    }
+    .f-pill:hover { color: var(--text); background: var(--surface-2); }
+    .f-pill.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand-border); }
+
+    .q-row {
+      position: relative;
+      padding: 11px 12px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-snappy);
+    }
+    .q-row:hover { background: var(--surface-2); }
+    .q-row.active { background: var(--surface-2); }
+    .q-row.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 7px;
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--brand);
+    }
+
+    .canvas-center {
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: rgba(16, 17, 23, 0.28);
+    }
+    .probe-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+    }
+    .doc-sheet {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .page-block {
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+    .page-head {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-label {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+    .page-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .passage {
+      position: relative;
+      padding: 13px 16px;
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--hairline-mid);
+      border-radius: 10px;
+      background: rgba(15, 16, 22, 0.48);
+      color: #dcdbe2;
+      font-size: 15px;
+      line-height: 1.75;
+      letter-spacing: -0.005em;
+      transition: background-color 180ms var(--ease-snappy), border-color 180ms var(--ease-snappy), color 180ms;
+    }
+    .passage.cited {
+      border-color: var(--brand-border);
+      border-left-color: var(--brand);
+      background: rgba(212, 130, 102, 0.11);
+      color: var(--text);
+      font-weight: 500;
+      animation: cite-pulse 320ms var(--ease-reveal);
+    }
+    .passage.missing-ev {
+      border-left-color: var(--amber);
+      background: rgba(251, 191, 36, 0.06);
+      color: #f3dfb0;
+    }
+    .passage.missing-ev.cited {
+      border-color: rgba(251, 191, 36, 0.42);
+      border-left-color: var(--amber);
+      background: rgba(251, 191, 36, 0.11);
+      color: #fdf1d1;
+    }
+    @keyframes cite-pulse {
+      from { background: rgba(212, 130, 102, 0.24); transform: translateX(3px); }
+      to { background: rgba(212, 130, 102, 0.11); transform: translateX(0); }
+    }
+    .cite-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(212, 130, 102, 0.2);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .missing-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--amber);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .rail-right {
+      border-left: 1px solid var(--hairline);
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      background: rgba(20, 23, 34, 0.38);
+    }
+    .score-summary { display: flex; align-items: baseline; justify-content: space-between; }
+    .score-num {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      transition: color 200ms;
+    }
+    .score-pop { animation: score-pop 200ms var(--ease-swift); }
+    @keyframes score-pop {
+      0% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .weighted-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-3);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+    .weighted-seg { height: 100%; transition: width 260ms var(--ease-snappy); }
+
+    .crit-card {
+      padding: 12px 13px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--hairline);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease-snappy), background-color 140ms;
+    }
+    .crit-card:hover { border-color: var(--hairline-mid); }
+    .crit-card.active { border-color: var(--brand-border); background: rgba(212, 130, 102, 0.06); }
+
+    .seg-15 {
+      display: inline-flex;
+      border: 1px solid var(--hairline-mid);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--surface-1);
+    }
+    .seg-15 button {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-right: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--dim);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 120ms, color 120ms;
+    }
+    .seg-15 button:last-child { border-right: none; }
+    .seg-15 button:hover { background: var(--surface-3); color: var(--text); }
+    .seg-15 button.active { background: var(--brand); color: #121216; font-weight: 700; }
+
+    /* ============================================================
+       STUDENT VIEW: SEPARATED TABS (LIVE RUBRIC vs. HISTORY/Q&A)
+       ============================================================ */
+    .pool-tabs {
+      display: flex;
+      gap: 22px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+    .pool-tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 0;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--dim);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 150ms var(--ease-snappy), border-color 150ms var(--ease-snappy);
+    }
+    .pool-tab:hover { color: var(--muted); }
+    .pool-tab:focus { outline: none; }
+    .pool-tab:focus-visible { outline: 1px solid var(--brand-border); outline-offset: 3px; border-radius: 4px; }
+    .pool-tab.active { color: var(--text); border-bottom-color: var(--brand); font-weight: 600; }
+
+    /* Surface Cards & Vercel-Templates Project Library */
+    .surface-card {
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      padding: 16px 18px;
+    }
+    .lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .lib-card {
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 150ms var(--ease-snappy), transform 150ms var(--ease-snappy);
+    }
+    .lib-card:hover { border-color: var(--brand-border); transform: translateY(-2px); }
+    .lib-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: rgba(14, 15, 21, 0.52);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        radial-gradient(ellipse 90% 80% at 10% 30%, rgba(154, 78, 52, 0.20), transparent 70%),
+        radial-gradient(ellipse 90% 80% at 90% 80%, rgba(44, 68, 140, 0.24), transparent 70%);
+      background-size: 16px 16px, 100% 100%, 100% 100%;
+      border-bottom: 1px solid var(--hairline);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .lib-monogram {
+      align-self: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      background: rgba(24, 24, 31, 0.9);
+      border: 1px solid var(--hairline-mid);
+    }
+    .lib-card-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lib-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .stu-split {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: var(--r-lg);
+      background: rgba(20, 20, 26, 0.48);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      min-height: 600px;
+    }
+    .stu-left {
+      border-right: 1px solid var(--hairline);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: rgba(28, 22, 24, 0.30);
+    }
+    .stu-right {
+      background: rgba(16, 17, 23, 0.28);
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+    .field-label { font-size: 13px; font-weight: 500; color: var(--muted); display: block; margin-bottom: 5px; }
+    .callout-rules {
+      border-left: 2.5px solid var(--brand-border);
+      padding: 7px 11px;
+      background: rgba(212, 130, 102, 0.05);
+      border-radius: 0 8px 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Top 3-Check Strip */
+    .tier1-strip {
+      padding: 16px 22px 14px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(18, 20, 28, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .mini-checks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .mini-check {
+      padding: 9px 11px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--hairline);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 150ms var(--ease-snappy);
+    }
+    .mini-check:hover { border-color: var(--hairline-mid); }
+    .check-ic {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .ci-ok { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .ci-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .ci-err { background: rgba(248, 113, 113, 0.16); color: var(--red); }
+    .bar-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 280ms var(--ease-snappy), background-color 240ms; }
+
+    /* Inner Workspace Switcher: Thang điểm (Live) vs Trao đổi (N) */
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(18, 20, 28, 0.42);
+    }
+    .sub-tab-list { display: flex; gap: 20px; }
+    .sub-tab {
+      position: relative;
+      border: none;
+      background: none;
+      color: var(--dim);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 150ms var(--ease-snappy);
+    }
+    .sub-tab:hover { color: var(--muted); }
+    .sub-tab.active { color: var(--text); }
+    .sub-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--brand);
+    }
+    .tab-count {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .sub-tab.active .tab-count { background: var(--brand-soft); color: var(--brand); }
+
+    /* Tab 1: Live In-Place Rubric Scoreboard */
+    .rubric-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rubric-crit-card {
+      padding: 15px 16px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--hairline);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 150ms var(--ease-snappy), background-color 150ms;
+    }
+    .rubric-crit-card:hover { border-color: var(--hairline-mid); background: rgba(30, 31, 42, 0.72); }
+    .ready-banner {
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Tab 2: Separated Q&A & Edit History */
+    .history-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .history-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hist-item {
+      padding: 11px 14px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--hairline);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      animation: card-reveal 200ms var(--ease-reveal);
+    }
+    .hist-item.user {
+      align-self: flex-end;
+      max-width: 82%;
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+    @keyframes card-reveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .copilot-compose {
+      padding: 12px 20px 14px;
+      border-top: 1px solid var(--hairline);
+      background: rgba(18, 20, 28, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quick-chip {
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: var(--r-pill);
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 140ms, border-color 140ms, background-color 140ms;
+    }
+    .quick-chip:hover { color: var(--text); border-color: var(--brand-border); background: var(--surface-2); }
+
+    /* Luma Glow Frame */
+    .luma-frame {
+      position: relative;
+      border-radius: var(--r-md);
+      padding: 1px;
+      background: var(--hairline-mid);
+      overflow: hidden;
+    }
+    .luma-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(212, 130, 102, 0.36), transparent 65%);
+      opacity: 0;
+      transition: opacity 240ms ease;
+      pointer-events: none;
+    }
+    .luma-frame:hover::before { opacity: 1; }
+    .action-card {
+      position: relative;
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Skeleton Shimmer */
+    .skel {
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Modals & Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-reveal);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: 100%;
+      max-width: 650px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: #16161c;
+      background-image:
+        radial-gradient(ellipse 80% 70% at 8% 20%, rgba(154, 78, 52, 0.22), transparent 65%),
+        radial-gradient(ellipse 80% 70% at 92% 85%, rgba(44, 68, 140, 0.26), transparent 68%);
+      border: 1px solid var(--hairline-mid);
+      border-radius: var(--r-lg);
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      transform: scale(0.96);
+      transition: transform 200ms var(--ease-swift);
+    }
+    .modal-backdrop.open .modal { transform: scale(1); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 70;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      background-color: #16161c;
+      background-image:
+        radial-gradient(ellipse 80% 70% at 8% 20%, rgba(154, 78, 52, 0.22), transparent 65%),
+        radial-gradient(ellipse 80% 70% at 92% 85%, rgba(44, 68, 140, 0.26), transparent 68%);
+      border-left: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 360ms var(--ease-drawer), max-width 220ms var(--ease-snappy);
+    }
+    .drawer-backdrop.open .drawer { transform: translateX(0); }
+    .drawer.wide { max-width: 720px; }
+    .drawer-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-foot {
+      padding: 11px 16px 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-box {
+      border: 1px solid var(--hairline);
+      background: rgba(22, 23, 31, 0.56);
+      backdrop-filter: blur(12px);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+    .step-row:last-child { border-bottom: none; }
+    pre.json {
+      margin: 6px 0 0;
+      background: #0c0c0f;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      color: #d4d4d8;
+      overflow-x: auto;
+    }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      background: rgba(22, 23, 31, 0.56);
+    }
+
+    /* Sonner Toast Stack */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface-2);
+      border: 1px solid var(--brand-border);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+      animation: toast-in 240ms var(--ease-swift);
+    }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 1140px) {
+      .desk-split { grid-template-columns: 245px 1fr; }
+      .rail-right { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--hairline); }
+    }
+    @media (max-width: 900px) {
+      .desk-split, .stu-split, .mini-checks { grid-template-columns: 1fr; }
+      .rail-left, .stu-left { border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stu-right { height: auto; min-height: 560px; }
+      .nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 18L12 4L21 18H3Z" stroke="#f3f2f0" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.5 18L12 11.5L15.5 18" stroke="#d48266" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span>hustly space</span>
+      </div>
+
+      <nav class="nav">
+        <button type="button" class="nav-link" id="navHome">Trang chủ</button>
+        <button type="button" class="nav-link" id="navProjects">Dự án</button>
+        <button type="button" class="nav-link" id="navActivities">Hoạt động</button>
+        <button type="button" class="nav-link active" id="navTabName">Bàn chấm thi</button>
+      </nav>
+
+      <div class="row">
+        <div class="segmented">
+          <button class="seg-btn active" id="roleBtcBtn">BTC</button>
+          <button class="seg-btn" id="roleStuBtn">Thí sinh</button>
+        </div>
+        <button class="btn" id="openWorkbenchBtn">Nhật ký quét &amp; MCP</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       BTC VIEW
+       ============================================================ -->
+  <main id="btcView" class="wrap view-enter">
+    <div class="between" style="margin-bottom:14px; flex-wrap:wrap;">
+      <div class="row" style="gap:10px;">
+        <h1 style="margin:0; font-size:20px;">HACK@HUSTLY 2026</h1>
+      </div>
+
+      <div class="row">
+        <select id="presetSelect" style="width:auto; height:36px; padding:0 12px;">
+          <option value="hackathon">Hackathon</option>
+          <option value="case">Case Marketing</option>
+          <option value="custom">Phim ngắn</option>
+        </select>
+        <button class="btn" id="openRubricBtn">Thang điểm &amp; Lưu ý</button>
+        <button class="btn" id="openHeatmapBtn">Lỗi hay gặp cả giải</button>
+      </div>
+    </div>
+
+    <div class="desk-split">
+      <!-- LEFT QUEUE -->
+      <aside class="rail-left">
+        <div class="between" style="flex-wrap:nowrap;">
+          <div class="row" style="gap:6px; flex-wrap:nowrap;">
+            <strong style="font-size:14px; white-space:nowrap;">Danh sách chấm</strong>
+            <span class="tab-count" id="queueCount">4</span>
+          </div>
+          <button class="btn btn-sm" id="addPdfBtn">+ Thêm</button>
+        </div>
+
+        <div class="filter-pills" id="queueFilterPills"></div>
+        <input type="text" id="qSearch" placeholder="Tìm tên đội hoặc bài thi..." />
+        <div id="qList" style="display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--hairline); padding-top:10px; overflow-y:auto;"></div>
+      </aside>
+
+      <!-- CENTER DOCUMENT + PROBE -->
+      <section class="canvas-center">
+        <div class="between">
+          <h2 id="docTitle" style="margin:0; font-size:18.5px;">Team Nova — Hustly Mentor Clinic</h2>
+          <span id="docStatus" class="badge">Chưa chốt</span>
+        </div>
+
+        <div class="probe-bar">
+          <div style="min-width:0; flex:1;">
+            <div class="row" style="gap:8px;">
+              <span class="dot" id="probeDot"></span>
+              <strong style="font-size:14px;">Kiểm tra bản chạy thử</strong>
+              <span class="badge" id="probeTag"></span>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="reprobeBtn">Kiểm tra lại</button>
+        </div>
+
+        <div id="pdfPages" class="doc-sheet"></div>
+      </section>
+
+      <!-- RIGHT RUBRIC SCORER -->
+      <aside class="rail-right">
+        <div class="score-summary">
+          <div>
+            <div class="xs muted">Điểm tạm tính</div>
+            <div><span class="score-num" id="totalScoreTxt">76</span> <span class="xs dim">/ 100</span></div>
+          </div>
+          <span class="badge badge-brand mono">Thang 1–5</span>
+        </div>
+
+        <div class="weighted-track" id="weightedTrack"></div>
+        <div id="critRows" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <div style="border-top:1px solid var(--hairline); padding-top:14px; margin-top:auto;" class="stack">
+          <textarea id="fbInput" rows="4" placeholder="Viết vài dòng nhận xét gửi lại cho nhóm..."></textarea>
+
+          <label class="optin-label">
+            <input type="checkbox" id="optInCheck" />
+            <span>Cho phép đưa tóm tắt lên Thư viện bài làm (khi nhóm đồng ý)</span>
+          </label>
+
+          <div class="row">
+            <button class="btn btn-primary" style="flex:1;" id="approveBtn">Chọn vào Top N</button>
+            <button class="btn" id="rejectBtn">Chưa qua vòng</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       STUDENT VIEW: CLEANLY SEPARATED (LIVE RUBRIC vs. HISTORY/Q&A)
+       ============================================================ -->
+  <section id="stuView" class="wrap hidden view-enter">
+    <div class="between" style="margin-bottom:12px; flex-wrap:wrap;">
+      <div class="row" style="gap:10px;">
+        <h1 style="margin:0; font-size:20px;" id="stuPageHeading">Rounds &amp; submit</h1>
+        <span class="badge badge-ok" id="stuScopeTag">Chỉ mình nhóm bạn xem được</span>
+      </div>
+      <div class="row" id="stuHeaderActions">
+        <button class="btn" id="swapCaseBtn">Thử sang đề Case</button>
+        <button class="btn" id="crowdModeBtn">12 đội đã thử</button>
+      </div>
+    </div>
+
+    <div class="pool-tabs">
+      <button type="button" class="pool-tab" id="tabPoolTeams">Tìm đội</button>
+      <button type="button" class="pool-tab active" id="tabPoolRounds">Rounds &amp; submit</button>
+      <button type="button" class="pool-tab" id="tabPoolAnnouncements">Thông báo</button>
+      <button type="button" class="pool-tab" id="tabPoolDiscussion">Thảo luận</button>
+      <button type="button" class="pool-tab" id="tabPoolLibrary">Thư viện bài làm <span class="tab-count" id="libCountBadge">3</span></button>
+    </div>
+
+    <div id="stuTeamsPanel" class="stack hidden">
+      <div id="teamsGrid" class="lib-grid"></div>
+    </div>
+
+    <div id="stuRoundsPanel">
+    <div class="stu-split">
+      <!-- LEFT: DRAFT INPUTS -->
+      <div class="stu-left">
+        <div class="between">
+          <strong style="font-size:15px;">Bài nháp của nhóm</strong>
+          <span class="badge badge-brand" id="stuPresetTag">Hackathon</span>
+        </div>
+
+        <div class="row" id="stuClarify" style="gap:6px;"></div>
+
+        <div>
+          <label class="field-label" for="stuDraft">Tóm tắt giải pháp</label>
+          <textarea id="stuDraft" rows="5">Nhóm làm chatbot AI trả lời thể lệ cuộc thi 24/7 từ Booklet PDF, và thu thập toàn bộ bài nộp Google Drive các mùa trước để huấn luyện.</textarea>
+        </div>
+
+        <div>
+          <label class="field-label" for="stuUrl">Link demo</label>
+          <input type="text" id="stuUrl" class="mono" value="https://static-mockup.example.com" />
+        </div>
+
+        <div>
+          <label class="field-label" for="stuRepo">GitHub / Slide</label>
+          <input type="text" id="stuRepo" class="mono" value="https://github.com/team-demo/hustly-bot" />
+        </div>
+
+        <button class="btn btn-brand" style="width:100%;" id="stuCheckBtn">Soi bài trước giờ nộp</button>
+      </div>
+
+      <!-- RIGHT: SEPARATED WORKSPACE -->
+      <div class="stu-right">
+        <!-- TOP SUMMARY STRIP -->
+        <div class="tier1-strip">
+          <div class="between">
+            <div class="row" style="gap:9px;">
+              <strong style="font-size:15px;">Soi bài trước giờ nộp</strong>
+              <span class="badge" id="stuReadyPill">Cần chỉnh 3 chỗ</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="resetChatBtn">Soi lại</button>
+          </div>
+
+          <div class="mini-checks">
+            <div class="mini-check">
+              <div class="row" style="gap:6px;">
+                <span class="check-ic ci-warn" id="mcUrlIc">!</span>
+                <span class="xs dim">Link demo</span>
+              </div>
+              <strong id="sumProbeVal" class="mono xs" style="margin-top:2px;">Ảnh tĩnh · Chưa bấm được</strong>
+            </div>
+
+            <div class="mini-check">
+              <div class="row" style="gap:6px;">
+                <span class="check-ic ci-err" id="mcSimIc">✕</span>
+                <span class="xs dim" id="sumSimLabel">Góc trùng các đội khác</span>
+              </div>
+              <strong id="sumSimVal" class="xs" style="margin-top:2px;">7/12 đội làm giống</strong>
+              <div class="bar-track"><div class="bar-fill" id="sumSimBar" style="width:58%; background:var(--red);"></div></div>
+            </div>
+
+            <div class="mini-check">
+              <div class="row" style="gap:6px;">
+                <span class="check-ic ci-err" id="mcDataIc">✕</span>
+                <span class="xs dim">Nguồn dữ liệu</span>
+              </div>
+              <strong id="sumDataVal" class="xs" style="margin-top:2px;">Vướng Drive riêng tư</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEDICATED 2-TAB SWITCHER (SEPARATES LIVE RUBRIC FROM CHAT LOG) -->
+        <div class="sub-tabs">
+          <div class="sub-tab-list">
+            <button type="button" class="sub-tab active" id="tabRubricBtn">
+              <span>Thang điểm</span>
+              <span class="tab-count" id="rubricIssueBadge">3 cần sửa</span>
+            </button>
+            <button type="button" class="sub-tab" id="tabHistoryBtn">
+              <span>Trao đổi &amp; Lịch sử</span>
+              <span class="tab-count" id="historyCountBadge">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: LIVE IN-PLACE RUBRIC PANEL -->
+        <div class="rubric-panel" id="stuRubricPanel"></div>
+
+        <!-- TAB 2: CHRONOLOGICAL Q&A & EDIT LOG -->
+        <div class="history-panel hidden" id="stuHistoryPanel">
+          <div class="history-feed" id="stuHistoryFeed"></div>
+        </div>
+
+        <!-- COMPOSER PINNED AT BOTTOM -->
+        <form class="copilot-compose" id="stuChatForm">
+          <div class="row" style="flex-wrap:nowrap;">
+            <input type="text" id="stuChatInput" placeholder="Hỏi cách sửa hoặc gõ hướng muốn chỉnh..." />
+            <button type="submit" class="btn btn-brand">Gửi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    </div>
+
+    <div id="stuAnnouncementsPanel" class="stack hidden">
+      <div id="annList" class="stack" style="gap:10px;"></div>
+    </div>
+
+    <div id="stuDiscussionPanel" class="stack hidden">
+      <form id="discForm" class="row" style="flex-wrap:nowrap;">
+        <input type="text" id="discInput" placeholder="Đặt câu hỏi hoặc tìm đồng đội..." style="flex:1;" />
+        <button type="submit" class="btn btn-brand">Đăng</button>
+      </form>
+      <div id="discList" class="stack" style="gap:10px;"></div>
+    </div>
+
+    <div id="stuLibraryPanel" class="stack hidden">
+      <div class="between" style="flex-wrap:wrap; gap:12px;">
+        <div class="filter-pills" id="libChips">
+          <button type="button" class="f-pill active" data-lib="ALL">Tất cả</button>
+          <button type="button" class="f-pill" data-lib="optin_new">Mới từ BTC</button>
+          <button type="button" class="f-pill" data-lib="top">Top N</button>
+          <button type="button" class="f-pill" data-lib="Hackathon">Hackathon</button>
+          <button type="button" class="f-pill" data-lib="Case Study">Case Study</button>
+        </div>
+        <div style="width:280px; max-width:100%;">
+          <input type="text" id="libSearch" placeholder="Tìm dự án hoặc đội thi..." />
+        </div>
+      </div>
+      <div id="libGrid" class="lib-grid"></div>
+    </div>
+  </section>
+
+  <!-- MODAL: PROJECT LIBRARY DETAIL -->
+  <div class="modal-backdrop" id="libDetailModal" onclick="if(event.target===this) closeModal('libDetailModal')">
+    <div class="modal stack" style="max-width:600px; gap:16px;">
+      <div class="between" style="align-items:flex-start;">
+        <div>
+          <div class="row" id="libModalBadges" style="margin-bottom:8px;"></div>
+          <h2 id="libModalTitle" style="margin:0; font-size:19px; line-height:1.35;"></h2>
+          <div id="libModalTeam" class="xs muted" style="margin-top:4px;"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('libDetailModal')">Đóng</button>
+      </div>
+
+      <div style="border-top:1px solid var(--hairline); padding-top:14px;">
+        <div id="libModalSummary" style="font-size:14px; line-height:1.65; color:#d2d0da;"></div>
+      </div>
+
+      <div style="border-left:2.5px solid var(--green); padding:2px 0 2px 12px;">
+        <div id="libModalFeedback" style="font-size:13.5px; line-height:1.6; color:var(--text);"></div>
+      </div>
+
+      <div class="row" id="libModalTags" style="gap:6px;"></div>
+
+      <div class="between" style="border-top:1px solid var(--hairline); padding-top:14px;">
+        <a id="libModalDemoLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Mở Demo ↗</a>
+        <button class="btn btn-brand" id="libInspireBtn">Dùng làm cảm hứng → Soi bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RUBRIC & INLINE QUICK PICKS -->
+  <div class="modal-backdrop" id="rubricModal" onclick="if(event.target===this) closeModal('rubricModal')">
+    <div class="modal stack">
+      <div class="between">
+        <h2 style="margin:0; font-size:17px;">Thang điểm &amp; Lưu ý cho thí sinh</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('rubricModal')">Đóng</button>
+      </div>
+      <div class="between">
+        <span class="xs muted">Những lưu ý bật ở đây sẽ hiện ngay bên phần Soi bài của các đội.</span>
+        <span id="modalSumTag" class="badge badge-ok">Tổng: 100%</span>
+      </div>
+      <div id="modalCritRows" class="stack" style="gap:8px;"></div>
+      <button class="btn" style="align-self:flex-start;" id="addCritBtn">+ Thêm tiêu chí</button>
+
+      <div style="border-top:1px solid var(--hairline); padding-top:12px;" class="stack">
+        <div class="between">
+          <strong class="xs dim mono">LƯU Ý HAY NHẮC THÍ SINH</strong>
+          <button class="btn btn-ghost btn-sm" id="skipQpBtn">Tạm ẩn hết</button>
+        </div>
+        <div id="modalQpRows" class="stack" style="gap:6px;"></div>
+        <div class="row" style="flex-wrap:nowrap;">
+          <input type="text" id="newQpTxt" placeholder="Viết thêm lưu ý ngắn..." style="flex:1;" />
+          <button class="btn" id="addQpBtn">Thêm</button>
+        </div>
+      </div>
+      <div class="between" style="margin-top:4px;">
+        <span class="xs dim" id="personaLine"></span>
+        <button class="btn btn-brand" onclick="closeModal('rubricModal'); showToast('Đã lưu thang điểm & lưu ý')">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BLIND-SPOT HEATMAP -->
+  <div class="modal-backdrop" id="heatmapModal" onclick="if(event.target===this) closeModal('heatmapModal')">
+    <div class="modal stack">
+      <div class="between">
+        <h2 style="margin:0; font-size:17px;">Lỗi hay gặp cả giải (ẩn danh)</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('heatmapModal')">Đóng</button>
+      </div>
+      <div class="log-box">
+        <div class="between"><strong class="xs">Tính thực tế (25%)</strong><span class="badge badge-err">63% đội hay vướng</span></div>
+        <div class="xs muted">Đòi lấy dữ liệu Drive riêng tư hoặc chưa có phương án dự phòng khi mất API.</div>
+        <div class="bar-track"><div class="bar-fill" style="width:63%; background:var(--red);"></div></div>
+      </div>
+      <div class="log-box">
+        <div class="between"><strong class="xs">Prototype (20%)</strong><span class="badge badge-warn">38% đội hay vướng</span></div>
+        <div class="xs muted">Link demo bị lỗi 404 hoặc mới là ảnh mockup chưa bấm được luồng chính.</div>
+        <div class="bar-track"><div class="bar-fill" style="width:38%; background:var(--amber);"></div></div>
+      </div>
+      <div class="between">
+        <span class="xs dim">Gom từ các lượt các đội tự soi bài trước khi nộp</span>
+        <button class="btn btn-brand" id="draftAnnBtn">Soạn nhắc chung ra /pool</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: NHẬT KÝ QUÉT & MCP -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
+    <aside class="drawer" id="drawerEl">
+      <header class="drawer-head">
+        <div>
+          <strong style="font-size:14.5px;">Nhật ký quét &amp; MCP</strong>
+          <div class="xs dim" id="drawerRole">Bàn chấm BTC · Kiểm tra link &amp; trích dẫn</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="drawerWideBtn">Mở rộng</button>
+          <button class="btn btn-ghost btn-sm" id="drawerCloseBtn">Đóng</button>
+        </div>
+      </header>
+
+      <div class="drawer-body" id="drawerBody">
+        <div class="log-box">
+          <div class="xs muted">Chạy quét nhanh cho bài đang mở để lấy trích dẫn và thử bấm link demo:</div>
+          <div class="row" style="margin-top:4px;">
+            <button class="btn btn-brand" onclick="runWorkbench('audit')">Quét bài đang mở</button>
+            <button class="btn" onclick="runWorkbench('mcp')">Xem JSON /api/mcp</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="drawer-foot" id="drawerForm">
+        <div class="row" style="gap:5px;">
+          <button type="button" class="btn btn-sm mono" onclick="fillSlash('/probe')">/probe</button>
+          <button type="button" class="btn btn-sm mono" onclick="fillSlash('/feedback')">/feedback</button>
+          <button type="button" class="btn btn-sm mono" onclick="fillSlash('/mcp')">/mcp</button>
+        </div>
+        <div class="row" style="flex-wrap:nowrap;">
+          <input type="text" id="drawerInput" class="mono" placeholder="Gõ /probe, /feedback hoặc /mcp..." />
+          <button type="submit" class="btn btn-brand">Chạy</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    const presets = {
+      hackathon: {
+        label: "Hackathon",
+        rubric: [
+          { name: "Thực tế", weight: 25, color: "#34d399" },
+          { name: "Insight", weight: 20, color: "#7aa2f7" },
+          { name: "Tầm nhìn", weight: 20, color: "#fbbf24" },
+          { name: "Sáng tạo", weight: 15, color: "#d48266" },
+          { name: "Prototype", weight: 20, color: "#6ee7b7" }
+        ],
+        quickPicks: [
+          { label: "Đừng chỉ làm chatbot hỏi đáp PDF", selected: true },
+          { label: "Link demo phải bấm đi hết luồng chính", selected: true },
+          { label: "Không đòi quyền đọc Drive cá nhân", selected: false }
+        ]
+      },
+      case: {
+        label: "Case Marketing",
+        rubric: [
+          { name: "Insight", weight: 30, color: "#7aa2f7" },
+          { name: "Chiến lược", weight: 30, color: "#34d399" },
+          { name: "Tài chính", weight: 25, color: "#fbbf24" },
+          { name: "Bằng chứng", weight: 15, color: "#d48266" }
+        ],
+        quickPicks: [
+          { label: "Tránh đề xuất chỉ giảm giá để kéo số", selected: true },
+          { label: "Ghi rõ ngân sách & kênh chạy", selected: true }
+        ]
+      },
+      custom: {
+        label: "Phim ngắn",
+        rubric: [
+          { name: "Kịch bản", weight: 40, color: "#7aa2f7" },
+          { name: "Hình ảnh", weight: 35, color: "#34d399" },
+          { name: "Sản xuất", weight: 25, color: "#fbbf24" }
+        ],
+        quickPicks: [{ label: "Ghi rõ nguồn nhạc bản quyền", selected: true }]
+      }
+    };
+
+    const submissions = [
+      {
+        id: "sub_01", team: "Team Nova", title: "Hustly Mentor Clinic",
+        flag: "borderline", sub: "Chưa rõ nguồn thu · Sát Top 8", dot: "var(--amber)",
+        probe: { ok: true, isStatic: false, url: "https://nova-clinic.vercel.app", tag: "200 OK · 9 nút bấm thật", desc: "Mở được form đặt lịch và luồng chọn mentor." },
+        pages: [
+          { page: 1, chunks: [
+            { id: "p1_1", text: "Gắn vào tab /pool qua 2 API REST, đội 2 người làm được trong 6 tuần." },
+            { id: "p1_2", text: "Hỏi 12 bạn sinh viên thì 9 bạn từng bỏ thi vòng 1 vì không biết bài mình thiếu gì." }
+          ]},
+          { page: 2, chunks: [
+            { id: "p2_1", text: "[Chưa thấy đoạn nào nói rõ ai trả tiền để giữ mentor hoạt động sau giải.]" }
+          ]}
+        ],
+        scores: [4, 4, 2, 4, 4], weights: [25, 20, 20, 15, 20],
+        critNames: ["Thực tế · 25%", "Insight · 20%", "Tầm nhìn · 20%", "Sáng tạo · 15%", "Prototype · 20%"],
+        critColors: ["#34d399", "#7aa2f7", "#fbbf24", "#d48266", "#6ee7b7"],
+        critChunks: ["p1_1", "p1_2", "p2_1", "p1_1", "p1_1"],
+        critNotes: [
+          "Trang 1 · Rõ lộ trình 6 tuần",
+          "Trang 1 · Khảo sát 9/12 sinh viên",
+          "Trang 2 · Chưa rõ ai trả tiền",
+          "Trang 1 · Gắn đúng lúc ghép đội",
+          "Link demo · 200 OK, bấm được 9 nút"
+        ],
+        feedback: "Số liệu hỏi 9/12 sinh viên khá thuyết phục, demo chạy được thật. Nhóm nên bổ sung thêm ai sẽ trả phí để giữ mentor sau giải.",
+        decision: "pending", optIn: true
+      },
+      {
+        id: "sub_02", team: "Team Pixel", title: "Hustly Auto-FAQ Bot",
+        flag: "missing", sub: "Ảnh tĩnh · Trùng lối mòn", dot: "var(--red)",
+        probe: { ok: true, isStatic: true, url: "https://pixel-bot.example.com", tag: "Ảnh tĩnh", desc: "Mở ra chỉ có 1 tấm ảnh mockup, chưa bấm được." },
+        pages: [{ page: 1, chunks: [
+          { id: "px_1", text: "Gắn chatbot hỏi đáp luật thi ở góc phải màn hình dựa trên Booklet PDF." },
+          { id: "px_2", text: "Link prototype: https://pixel-bot.example.com" }
+        ]}],
+        scores: [3, 2, 2, 1, 1], weights: [25, 20, 20, 15, 20],
+        critNames: ["Thực tế · 25%", "Insight · 20%", "Tầm nhìn · 20%", "Sáng tạo · 15%", "Prototype · 20%"],
+        critColors: ["#34d399", "#7aa2f7", "#fbbf24", "#d48266", "#6ee7b7"],
+        critChunks: ["px_1", "px_1", "px_1", "px_1", "px_2"],
+        critNotes: ["Trang 1 · Dễ làm", "Trang 1 · Chưa có số liệu hỏi user", "Trang 1 · Chưa rõ đường dài", "Trang 1 · Trùng lối mòn chatbot", "Link demo · Mới là ảnh tĩnh"],
+        feedback: "Ý tưởng chatbot hỏi đáp chưa đủ khác biệt với lưu ý của giải, link demo hiện chưa bấm được.",
+        decision: "pending", optIn: false
+      },
+      {
+        id: "sub_03", team: "Team Atlas", title: "Hustly Rubric Radar",
+        flag: "missing", sub: "Link 404 · Vướng Drive", dot: "var(--red)",
+        probe: { ok: false, isStatic: true, url: "https://atlas-app.example.com", tag: "Lỗi 404", desc: "Không mở được link demo." },
+        pages: [{ page: 1, chunks: [
+          { id: "pa_1", text: "Hỏi 4 chủ nhiệm CLB thì đều mất 12–18 tiếng mỗi vòng để lọc file PDF lộn xộn." },
+          { id: "pa_2", text: "Hệ thống tự động vào Google Drive cá nhân của toàn bộ thí sinh để lấy bài." }
+        ]}],
+        scores: [2, 5, 3, 4, 1], weights: [25, 20, 20, 15, 20],
+        critNames: ["Thực tế · 25%", "Insight · 20%", "Tầm nhìn · 20%", "Sáng tạo · 15%", "Prototype · 20%"],
+        critColors: ["#34d399", "#7aa2f7", "#fbbf24", "#d48266", "#6ee7b7"],
+        critChunks: ["pa_2", "pa_1", "pa_1", "pa_1", "pa_2"],
+        critNotes: ["Trang 1 · Vướng quyền Drive", "Trang 1 · Phỏng vấn 4 chủ nhiệm CLB", "Trang 1 · Rõ nhu cầu CLB", "Trang 1 · Góc nhìn mới", "Link demo · Lỗi 404"],
+        feedback: "Insight từ 4 chủ nhiệm CLB rất thật. Nhóm bỏ phần đọc Drive cá nhân và kiểm tra lại link 404 nhé.",
+        decision: "pending", optIn: true
+      },
+      {
+        id: "sub_04", team: "Team Delta", title: "Hustly Helper Chat",
+        flag: "similar", sub: "Giống Team Pixel", dot: "var(--blue)",
+        probe: { ok: true, isStatic: false, url: "https://delta-chat.example.com", tag: "200 OK · 4 nút thật", desc: "Chat chạy ổn định." },
+        pages: [{ page: 1, chunks: [{ id: "pd_1", text: "Chatbot trả lời câu hỏi thể lệ 24/7 từ PDF." }] }],
+        scores: [4, 2, 3, 2, 3], weights: [25, 20, 20, 15, 20],
+        critNames: ["Thực tế · 25%", "Insight · 20%", "Tầm nhìn · 20%", "Sáng tạo · 15%", "Prototype · 20%"],
+        critColors: ["#34d399", "#7aa2f7", "#fbbf24", "#d48266", "#6ee7b7"],
+        critChunks: ["pd_1", "pd_1", "pd_1", "pd_1", "pd_1"],
+        critNotes: ["Trang 1 · Chạy ổn", "Trang 1 · Chưa có khảo sát", "Trang 1 · Mức trung bình", "Trang 1 · Trùng Team Pixel", "Link demo · 200 OK"],
+        feedback: "Demo chạy mượt nhưng hướng giải quyết đang trùng với nhiều đội khác.",
+        decision: "not_selected", optIn: false
+      }
+    ];
+
+    const archiveLibrary = [
+      {
+        id: "arch_01",
+        team: "Team Horizon",
+        title: "MedGuide VN — Trợ lý tra cứu tương tác thuốc tuyến huyện",
+        category: "Hackathon",
+        badge: "Quán quân · Mùa trước",
+        isNew: false,
+        isTop: true,
+        summary: "Ứng dụng trích xuất đơn thuốc và đối chiếu Dược thư Quốc gia kèm trích dẫn điều khoản, thử nghiệm trên 120 đơn thuốc mẫu đạt độ chính xác 94%.",
+        feedback: "Điểm sáng là có dữ liệu kiểm thử thực địa và cơ chế chống AI suy đoán không căn cứ.",
+        demoUrl: "https://medguide-demo.vercel.app",
+        tags: ["AI / RAG", "Y tế", "Prototype thật"]
+      },
+      {
+        id: "arch_02",
+        team: "Team Catalyst",
+        title: "GreenLoop Refill — Chiến dịch tái nạp bao bì cho Gen Z",
+        category: "Case Study",
+        badge: "Top 5 · The MARVEL",
+        isNew: false,
+        isTop: true,
+        summary: "Thay vì giảm giá trực tiếp, đội dùng thẻ thành viên trạm refill tại ký túc xá và phân tích rõ điểm hòa vốn sau 9 tháng triển khai.",
+        feedback: "Consumer Insight sắc, có bảng tính biên lợi nhuận rõ ràng không bị lệ thuộc khuyến mãi.",
+        demoUrl: "https://greenloop-case.example.com",
+        tags: ["Case Marketing", "ESG", "Tài chính rõ"]
+      },
+      {
+        id: "arch_03",
+        team: "Team Vector",
+        title: "EduPath — Bản đồ lộ trình kỹ năng sinh viên năm nhất",
+        category: "Hackathon",
+        badge: "Finalist · Opt-in",
+        isNew: false,
+        isTop: false,
+        summary: "Phân tích CV PDF để gợi ý các cuộc thi phù hợp năng lực hiện tại thay vì đăng ký dàn trải.",
+        feedback: "Giải quyết tốt nỗi đau FOMO của sinh viên năm 1–2, luồng demo gọn nhẹ dễ bấm.",
+        demoUrl: "https://edupath-demo.example.com",
+        tags: ["EdTech", "Sinh viên"]
+      }
+    ];
+
+    const poolTeams = [
+      { name: "Team Nova", open: 1, looking: "Business & Pitch" },
+      { name: "Team Pixel", open: 2, looking: "Frontend & UI" },
+      { name: "Team Atlas", open: 1, looking: "AI / Data" },
+      { name: "Team Pulse", open: 0, looking: "Đủ đội hình" }
+    ];
+
+    const poolDiscussions = [
+      { title: "Nộp link Vercel hay link GitHub trước 21:00 ngày 19/12?", author: "hustly team", role: "BTC", replies: 4 },
+      { title: "Tìm 1 bạn Design / Pitching cho track Expand", author: "Team Atlas", role: "Thí sinh", replies: 2 },
+      { title: "Có được dùng tài khoản demo BTC để test tạo giải không?", author: "Team Nova", role: "Thí sinh", replies: 1 }
+    ];
+
+    const customAnnouncements = [];
+
+    let presetKey = "hackathon";
+    let activeId = "sub_01";
+    let activeFlag = "ALL";
+    let selectedCritIdx = 0;
+    let skippedQp = false;
+    let editingQpIdx = -1;
+    let poolCount = 12;
+    let activePoolTab = "rounds";
+    let activeLibFilter = "ALL";
+    let stuTab = "rubric";
+    let stuHistory = [];
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      stack.appendChild(t);
+      setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity 200ms"; setTimeout(() => t.remove(), 220); }, 2500);
+    }
+
+    function setTopNavActive(id) {
+      document.querySelectorAll(".nav .nav-link").forEach(b => b.classList.remove("active"));
+      document.getElementById(id)?.classList.add("active");
+    }
+
+    function switchRole(role) {
+      const isBtc = role === "btc";
+      document.getElementById("btcView").classList.toggle("hidden", !isBtc);
+      document.getElementById("stuView").classList.toggle("hidden", isBtc);
+      document.getElementById("roleBtcBtn").classList.toggle("active", isBtc);
+      document.getElementById("roleStuBtn").classList.toggle("active", !isBtc);
+      document.getElementById("navTabName").textContent = isBtc ? "Bàn chấm thi" : "Pool";
+      document.getElementById("drawerRole").textContent = isBtc
+        ? "Bàn chấm BTC · Kiểm tra link & trích dẫn"
+        : (activePoolTab === "library" ? "Thí sinh · Thư viện bài làm" : "Thí sinh · Nhật ký soi bài");
+      if (!isBtc) renderLibrary();
+    }
+
+    function switchStuPoolTab(tab) {
+      activePoolTab = tab;
+      const headings = {
+        teams: "Tìm đội",
+        rounds: "Rounds & submit",
+        announcements: "Thông báo",
+        discussion: "Thảo luận",
+        library: "Thư viện bài làm"
+      };
+      const scopes = {
+        teams: ["73 đội trong pool", "badge"],
+        rounds: ["Chỉ mình nhóm bạn xem được", "badge badge-ok"],
+        announcements: ["Thông báo chính thức", "badge badge-blue"],
+        discussion: ["Hỏi đáp cộng đồng", "badge"],
+        library: ["Kho tham khảo Opt-in", "badge badge-ok"]
+      };
+      const tabIds = {
+        teams: "tabPoolTeams",
+        rounds: "tabPoolRounds",
+        announcements: "tabPoolAnnouncements",
+        discussion: "tabPoolDiscussion",
+        library: "tabPoolLibrary"
+      };
+      const panelIds = {
+        teams: "stuTeamsPanel",
+        rounds: "stuRoundsPanel",
+        announcements: "stuAnnouncementsPanel",
+        discussion: "stuDiscussionPanel",
+        library: "stuLibraryPanel"
+      };
+      Object.values(tabIds).forEach(id => document.getElementById(id).classList.remove("active"));
+      Object.values(panelIds).forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(tabIds[tab]).classList.add("active");
+      document.getElementById(panelIds[tab]).classList.remove("hidden");
+
+      document.getElementById("stuPageHeading").textContent = headings[tab] || "Rounds & submit";
+      const scopeEl = document.getElementById("stuScopeTag");
+      scopeEl.textContent = scopes[tab][0];
+      scopeEl.className = scopes[tab][1];
+      document.getElementById("stuHeaderActions").classList.toggle("hidden", tab !== "rounds");
+      document.getElementById("drawerRole").textContent = `Thí sinh · ${headings[tab]}`;
+      setTopNavActive(tab === "library" ? "navProjects" : "navTabName");
+
+      if (tab === "teams") renderTeams();
+      if (tab === "announcements") renderAnnouncements();
+      if (tab === "discussion") renderDiscussions();
+      if (tab === "library") renderLibrary();
+    }
+
+    document.getElementById("navHome").addEventListener("click", () => {
+      switchRole("btc");
+      setTopNavActive("navHome");
+    });
+    document.getElementById("navProjects").addEventListener("click", () => {
+      switchRole("stu");
+      switchStuPoolTab("library");
+      setTopNavActive("navProjects");
+    });
+    document.getElementById("navActivities").addEventListener("click", () => {
+      switchRole("stu");
+      switchStuPoolTab("rounds");
+      setTopNavActive("navActivities");
+    });
+    document.getElementById("navTabName").addEventListener("click", () => {
+      const isBtc = document.getElementById("roleBtcBtn").classList.contains("active");
+      switchRole(isBtc ? "btc" : "stu");
+      setTopNavActive("navTabName");
+    });
+    document.getElementById("roleBtcBtn").addEventListener("click", () => { switchRole("btc"); setTopNavActive("navTabName"); });
+    document.getElementById("roleStuBtn").addEventListener("click", () => { switchRole("stu"); switchStuPoolTab(activePoolTab); });
+
+    document.getElementById("tabPoolTeams").addEventListener("click", () => switchStuPoolTab("teams"));
+    document.getElementById("tabPoolRounds").addEventListener("click", () => switchStuPoolTab("rounds"));
+    document.getElementById("tabPoolAnnouncements").addEventListener("click", () => switchStuPoolTab("announcements"));
+    document.getElementById("tabPoolDiscussion").addEventListener("click", () => switchStuPoolTab("discussion"));
+    document.getElementById("tabPoolLibrary").addEventListener("click", () => switchStuPoolTab("library"));
+
+    // ========== LEFT QUEUE ==========
+    function renderFilterPills() {
+      const counts = {
+        ALL: submissions.length,
+        missing: submissions.filter(s => s.flag === "missing").length,
+        borderline: submissions.filter(s => s.flag === "borderline").length,
+        similar: submissions.filter(s => s.flag === "similar").length
+      };
+      document.getElementById("queueCount").textContent = counts.ALL;
+      const defs = [
+        { k: "ALL", label: `Tất cả · ${counts.ALL}` },
+        { k: "missing", label: `Lỗi · ${counts.missing}` },
+        { k: "borderline", label: `Sát Top 8 · ${counts.borderline}` },
+        { k: "similar", label: `Trùng · ${counts.similar}` }
+      ];
+      const wrap = document.getElementById("queueFilterPills");
+      wrap.innerHTML = "";
+      defs.forEach(d => {
+        const b = document.createElement("button");
+        b.className = "f-pill" + (activeFlag === d.k ? " active" : "");
+        b.textContent = d.label;
+        b.onclick = () => { activeFlag = d.k; renderFilterPills(); renderQueue(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function getActiveCriteriaForSubmission(s) {
+      const rubric = presets[presetKey].rubric;
+      const totalWeight = rubric.reduce((acc, r) => acc + Number(r.weight || 0), 0) || 100;
+      return rubric.map((r, i) => ({
+        name: `${r.name} · ${r.weight}%`,
+        weight: Number(r.weight || 0),
+        normalizedWeight: (Number(r.weight || 0) * 100) / totalWeight,
+        color: r.color || "#7aa2f7",
+        score: s.scores[i] ?? 3,
+        chunk: s.critChunks[i % s.critChunks.length],
+        note: s.critNotes[i] || "Trang 1 · Đối chiếu theo thang điểm mới"
+      }));
+    }
+
+    function renderQueue() {
+      const q = document.getElementById("qSearch").value.trim().toLowerCase();
+      const el = document.getElementById("qList");
+      el.innerHTML = "";
+      submissions
+        .filter(s => (activeFlag === "ALL" || s.flag === activeFlag) && (!q || (s.team + " " + s.title).toLowerCase().includes(q)))
+        .forEach(s => {
+          const activeCrits = getActiveCriteriaForSubmission(s);
+          const total = Math.round(activeCrits.reduce((acc, c) => acc + (c.score / 5) * c.normalizedWeight, 0));
+          const d = document.createElement("div");
+          d.className = "q-row" + (s.id === activeId ? " active" : "");
+          const st = s.decision === "selected_top_n" ? "Top N" : s.decision === "not_selected" ? "Loại" : total;
+          d.innerHTML = `
+            <div class="between">
+              <span class="row" style="gap:8px; flex-wrap:nowrap;">
+                <span class="dot" style="background:${s.dot};"></span>
+                <strong style="font-size:14px;">${s.team}</strong>
+              </span>
+              <span class="mono xs ${s.decision === "selected_top_n" ? "badge-ok" : "dim"}" style="${s.decision === "selected_top_n" ? "padding:2px 8px; border-radius:6px;" : ""}">${st}</span>
+            </div>
+          `;
+          d.onclick = () => { activeId = s.id; selectedCritIdx = 0; renderQueue(); renderCenterAndRight(); };
+          el.appendChild(d);
+        });
+    }
+    document.getElementById("qSearch").addEventListener("input", renderQueue);
+
+    document.getElementById("addPdfBtn").addEventListener("click", () => {
+      if (!submissions.some(s => s.id === "sub_new")) {
+        submissions.unshift({
+          id: "sub_new", team: "Team Pulse", title: "Hustly Judge Engine",
+          flag: "borderline", sub: "Mới nạp · 200 OK", dot: "var(--green)",
+          probe: { ok: true, isStatic: false, url: "https://hustly-judge.vercel.app", tag: "200 OK · 12 nút thật", desc: "Đi hết được luồng chính." },
+          pages: [{ page: 1, chunks: [{ id: "pn_1", text: "Dùng chung 1 lõi trích dẫn và kiểm tra link thật cho cả BTC lẫn các đội thi." }] }],
+          scores: [5, 4, 4, 5, 5], weights: [25, 20, 20, 15, 20],
+          critNames: ["Thực tế · 25%", "Insight · 20%", "Tầm nhìn · 20%", "Sáng tạo · 15%", "Prototype · 20%"],
+          critColors: ["#34d399", "#7aa2f7", "#fbbf24", "#d48266", "#6ee7b7"],
+          critChunks: ["pn_1", "pn_1", "pn_1", "pn_1", "pn_1"],
+          critNotes: ["Trang 1 · Gắn thẳng vào HustlySpace", "Trang 1 · Có bằng chứng", "Trang 1 · Rõ người trả phí", "Trang 1 · Web Probe + MCP", "Link demo · 200 OK"],
+          feedback: "Gọn và rõ ràng, vừa kiểm tra được link thật vừa trích dẫn từng trang bài nộp.",
+          decision: "pending", optIn: true
+        });
+      }
+      activeId = "sub_new"; activeFlag = "ALL"; selectedCritIdx = 0;
+      renderFilterPills(); renderQueue(); renderCenterAndRight();
+      showToast("Đã thêm bài mới: Team Pulse");
+    });
+
+    // ========== BTC CENTER + RIGHT ==========
+    function selectCriterion(idx) {
+      selectedCritIdx = idx;
+      const s = submissions.find(x => x.id === activeId) || submissions[0];
+      const activeCrits = getActiveCriteriaForSubmission(s);
+      const targetChunk = activeCrits[idx]?.chunk;
+      renderCenterAndRight();
+      if (targetChunk) document.getElementById(targetChunk)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderCenterAndRight(popScore = false) {
+      const s = submissions.find(x => x.id === activeId) || submissions[0];
+      const activeCrits = getActiveCriteriaForSubmission(s);
+      if (selectedCritIdx >= activeCrits.length) selectedCritIdx = 0;
+
+      document.getElementById("docTitle").textContent = `${s.team} — ${s.title}`;
+
+      const st = document.getElementById("docStatus");
+      st.textContent = s.decision === "selected_top_n" ? "Top N" : s.decision === "not_selected" ? "Chưa qua vòng" : "Chưa chốt";
+      st.className = "badge " + (s.decision === "selected_top_n" ? "badge-ok" : s.decision === "not_selected" ? "badge-err" : "");
+
+      const pDot = document.getElementById("probeDot");
+      const pTag = document.getElementById("probeTag");
+      const healthy = s.probe.ok && !s.probe.isStatic;
+      pDot.style.background = healthy ? "var(--green)" : "var(--red)";
+      pTag.className = "badge " + (healthy ? "badge-ok" : "badge-err");
+      pTag.textContent = s.probe.tag;
+
+      const citedId = activeCrits[selectedCritIdx]?.chunk;
+      const citedCritName = activeCrits[selectedCritIdx]?.name || "";
+      const pdfEl = document.getElementById("pdfPages");
+      pdfEl.innerHTML = "";
+      s.pages.forEach(p => {
+        const block = document.createElement("div");
+        block.className = "page-block";
+        const bodyHtml = p.chunks.map(c => {
+          const isCited = c.id === citedId;
+          const raw = c.text.trim();
+          const isMissing = raw.startsWith("[") && raw.endsWith("]");
+          const cleanText = isMissing ? raw.slice(1, -1) : c.text;
+          const tags = [];
+          if (isCited) tags.push(`<span class="cite-tag">${citedCritName}</span>`);
+          if (isMissing) tags.push(`<span class="missing-tag">Thiếu dẫn chứng</span>`);
+          const tagRow = tags.length ? `<div class="row" style="gap:8px; margin-bottom:8px;">${tags.join("")}</div>` : "";
+          return `<div id="${c.id}" class="passage ${isCited ? "cited" : ""} ${isMissing ? "missing-ev" : ""}">
+            ${tagRow}
+            <div style="font-size:15px; line-height:1.75;">${cleanText}</div>
+          </div>`;
+        }).join("");
+        block.innerHTML = `<div class="page-head"><span class="page-label">Trang ${p.page}</span></div><div class="page-body">${bodyHtml}</div>`;
+        pdfEl.appendChild(block);
+      });
+
+      const total = Math.round(activeCrits.reduce((acc, c) => acc + (c.score / 5) * c.normalizedWeight, 0));
+      const scoreEl = document.getElementById("totalScoreTxt");
+      scoreEl.textContent = total;
+      scoreEl.style.color = total >= 75 ? "var(--green)" : total >= 60 ? "var(--text)" : "var(--red)";
+      if (popScore) {
+        scoreEl.classList.remove("score-pop");
+        void scoreEl.offsetWidth;
+        scoreEl.classList.add("score-pop");
+      }
+
+      document.getElementById("weightedTrack").innerHTML = activeCrits.map(c =>
+        `<div class="weighted-seg" style="width:${(c.score / 5) * c.normalizedWeight}%; background:${c.color};"></div>`
+      ).join("");
+
+      const rows = document.getElementById("critRows");
+      rows.innerHTML = "";
+      activeCrits.forEach((c, idx) => {
+        const item = document.createElement("div");
+        item.className = "crit-card" + (selectedCritIdx === idx ? " active" : "");
+        const btns = [1, 2, 3, 4, 5].map(n =>
+          `<button type="button" class="${c.score === n ? "active" : ""}" onclick="event.stopPropagation(); setScore(${idx}, ${n})">${n}</button>`
+        ).join("");
+        item.innerHTML = `
+          <div class="between">
+            <strong style="font-size:14px;">${c.name}</strong>
+            <div class="seg-15">${btns}</div>
+          </div>
+        `;
+        item.onclick = () => selectCriterion(idx);
+        rows.appendChild(item);
+      });
+
+      document.getElementById("fbInput").value = s.feedback;
+      document.getElementById("optInCheck").checked = s.optIn;
+    }
+
+    window.setScore = function(idx, val) {
+      const s = submissions.find(x => x.id === activeId);
+      s.scores[idx] = val;
+      selectedCritIdx = idx;
+      renderQueue();
+      renderCenterAndRight(true);
+    };
+
+    document.getElementById("reprobeBtn").addEventListener("click", () => {
+      const tag = document.getElementById("probeTag");
+      const origTag = tag.textContent;
+      tag.textContent = "Đang thử mở...";
+      tag.className = "badge";
+      setTimeout(() => {
+        tag.textContent = origTag;
+        const s = submissions.find(x => x.id === activeId);
+        const healthy = s.probe.ok && !s.probe.isStatic;
+        tag.className = "badge " + (healthy ? "badge-ok" : "badge-err");
+        showToast("Đã kiểm tra lại link demo");
+      }, 340);
+    });
+
+    document.getElementById("approveBtn").addEventListener("click", () => {
+      const s = submissions.find(x => x.id === activeId);
+      s.decision = "selected_top_n";
+      s.feedback = document.getElementById("fbInput").value;
+      s.optIn = document.getElementById("optInCheck").checked;
+      renderFilterPills(); renderQueue(); renderCenterAndRight(); renderLibrary();
+      showToast(s.optIn ? `Đã đưa ${s.team} vào Top N & Thư viện bài làm` : `Đã đưa ${s.team} vào Top N`);
+    });
+    document.getElementById("rejectBtn").addEventListener("click", () => {
+      const s = submissions.find(x => x.id === activeId);
+      s.decision = "not_selected";
+      s.feedback = document.getElementById("fbInput").value;
+      s.optIn = document.getElementById("optInCheck").checked;
+      renderFilterPills(); renderQueue(); renderCenterAndRight(); renderLibrary();
+      showToast(s.optIn ? `Đã lưu nhận xét & chia sẻ ${s.team} lên Thư viện` : `Đã lưu nhận xét cho ${s.team}`);
+    });
+
+    // ========== MODALS (INLINE EDIT) ==========
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    window.closeModal = function(id) { document.getElementById(id).classList.remove("open"); };
+    document.getElementById("openRubricBtn").addEventListener("click", () => { editingQpIdx = -1; renderRubricModal(); openModal("rubricModal"); });
+    document.getElementById("openHeatmapBtn").addEventListener("click", () => openModal("heatmapModal"));
+    document.getElementById("draftAnnBtn").addEventListener("click", () => {
+      customAnnouncements.unshift({
+        title: "Nhắc chung từ BTC: Không đòi quyền đọc Drive cá nhân & kiểm tra link demo bấm được trước giờ nộp",
+        badge: "BTC · Mới đăng",
+        isPinned: true
+      });
+      renderAnnouncements();
+      closeModal("heatmapModal");
+      showToast("Đã đăng thông báo nhắc chung sang mục Thông báo");
+    });
+
+    function renderRubricModal() {
+      const p = presets[presetKey];
+      const rows = document.getElementById("modalCritRows");
+      rows.innerHTML = "";
+      let sum = 0;
+      p.rubric.forEach((r, i) => {
+        sum += Number(r.weight || 0);
+        const d = document.createElement("div");
+        d.className = "row";
+        d.style.flexWrap = "nowrap";
+        d.innerHTML = `
+          <input type="text" value="${r.name}" style="flex:1;" onchange="presets[presetKey].rubric[${i}].name=this.value; renderRubricModal(); renderQueue(); renderCenterAndRight();" />
+          <input type="number" value="${r.weight}" style="width:78px;" onchange="presets[presetKey].rubric[${i}].weight=Number(this.value); renderRubricModal(); renderQueue(); renderCenterAndRight();" />
+        `;
+        rows.appendChild(d);
+      });
+      const st = document.getElementById("modalSumTag");
+      st.textContent = sum === 100 ? "Tổng: 100%" : `Tổng: ${sum}%`;
+      st.className = "badge " + (sum === 100 ? "badge-ok" : "badge-err");
+      document.getElementById("personaLine").textContent = "3 trụ chính: " + p.rubric.slice(0, 3).map(x => x.name).join(" · ");
+
+      const qpEl = document.getElementById("modalQpRows");
+      qpEl.innerHTML = "";
+      p.quickPicks.forEach((q, idx) => {
+        const line = document.createElement("div");
+        line.className = "inline-row";
+        if (editingQpIdx === idx) {
+          line.innerHTML = `
+            <input type="text" id="inlineQpEdit" value="${q.label.replace(/"/g, "&quot;")}" style="flex:1; padding:5px 9px;" />
+            <button class="btn btn-brand btn-sm" onclick="saveQpInline(${idx})">Lưu</button>
+            <button class="btn btn-ghost btn-sm" onclick="cancelQpInline()">Hủy</button>
+          `;
+        } else {
+          line.innerHTML = `
+            <label class="optin-label" style="flex:1; color:var(--text);">
+              <input type="checkbox" ${q.selected && !skippedQp ? "checked" : ""} onchange="skippedQp=false; presets[presetKey].quickPicks[${idx}].selected=!presets[presetKey].quickPicks[${idx}].selected; renderRubricModal(); evaluateStudentDraft(); renderAnnouncements();" />
+              <span>${q.label}</span>
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="startQpInline(${idx})">Sửa</button>
+          `;
+        }
+        qpEl.appendChild(line);
+      });
+      if (editingQpIdx >= 0) document.getElementById("inlineQpEdit")?.focus();
+    }
+    window.startQpInline = (idx) => { editingQpIdx = idx; renderRubricModal(); };
+    window.cancelQpInline = () => { editingQpIdx = -1; renderRubricModal(); };
+    window.saveQpInline = (idx) => {
+      const val = document.getElementById("inlineQpEdit").value.trim();
+      if (val) presets[presetKey].quickPicks[idx].label = val;
+      editingQpIdx = -1; skippedQp = false;
+      renderRubricModal(); evaluateStudentDraft(); renderAnnouncements();
+      showToast("Đã sửa lưu ý");
+    };
+
+    document.getElementById("addCritBtn").addEventListener("click", () => {
+      presets[presetKey].rubric.push({ name: "Tiêu chí mới", weight: 10, color: "#7aa2f7" });
+      renderRubricModal(); renderQueue(); renderCenterAndRight();
+    });
+    document.getElementById("skipQpBtn").addEventListener("click", () => {
+      skippedQp = true; renderRubricModal(); evaluateStudentDraft(); renderAnnouncements();
+    });
+    document.getElementById("addQpBtn").addEventListener("click", () => {
+      const v = document.getElementById("newQpTxt").value.trim();
+      if (!v) return;
+      skippedQp = false;
+      presets[presetKey].quickPicks.push({ label: v, selected: true });
+      document.getElementById("newQpTxt").value = "";
+      renderRubricModal(); evaluateStudentDraft(); renderAnnouncements();
+    });
+    document.getElementById("presetSelect").addEventListener("change", (e) => {
+      presetKey = e.target.value; skippedQp = false; selectedCritIdx = 0;
+      renderQueue(); renderCenterAndRight(); evaluateStudentDraft(); renderAnnouncements();
+    });
+
+    // ========== STUDENT SEPARATED WORKSPACE (LIVE RUBRIC vs. HISTORY/Q&A) ==========
+    function switchStuTab(tab) {
+      stuTab = tab;
+      document.getElementById("tabRubricBtn").classList.toggle("active", tab === "rubric");
+      document.getElementById("tabHistoryBtn").classList.toggle("active", tab === "history");
+      document.getElementById("stuRubricPanel").classList.toggle("hidden", tab !== "rubric");
+      document.getElementById("stuHistoryPanel").classList.toggle("hidden", tab !== "history");
+    }
+    document.getElementById("tabRubricBtn").addEventListener("click", () => switchStuTab("rubric"));
+    document.getElementById("tabHistoryBtn").addEventListener("click", () => switchStuTab("history"));
+
+    function attachLumaGlow(el) {
+      if (!el) return;
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    }
+
+    function evaluateStudentDraft(historyAction = null) {
+      const draft = document.getElementById("stuDraft").value.trim();
+      const url = document.getElementById("stuUrl").value.trim().toLowerCase();
+      const lower = draft.toLowerCase();
+
+      document.getElementById("stuPresetTag").textContent = presets[presetKey].label;
+      const activeQp = skippedQp ? [] : presets[presetKey].quickPicks.filter(x => x.selected);
+      document.getElementById("stuClarify").innerHTML = activeQp.length
+        ? activeQp.map(x => `<span class="badge badge-brand">${x.label}</span>`).join("")
+        : `<span class="xs dim">Theo thể lệ gốc</span>`;
+
+      const isCase = presetKey === "case" || lower.includes("giảm giá") || lower.includes("tiktok");
+      const hasDriveRisk = lower.includes("drive") && !lower.includes("bỏ") && !lower.includes("không đọc drive");
+      const isChatbotClutter = lower.includes("chatbot") && !lower.includes("bỏ chatbot") && !lower.includes("judge desk");
+      const isStaticLink = !url || url.includes("static") || url.includes("mockup") || url.includes("example");
+
+      // Top 3-check summary
+      const mcUrlIc = document.getElementById("mcUrlIc");
+      const probeVal = document.getElementById("sumProbeVal");
+      mcUrlIc.className = "check-ic " + (isStaticLink ? "ci-warn" : "ci-ok");
+      mcUrlIc.textContent = isStaticLink ? "!" : "✓";
+      probeVal.textContent = isStaticLink ? "Ảnh tĩnh" : "200 OK";
+      probeVal.style.color = isStaticLink ? "var(--amber)" : "var(--green)";
+
+      const mcSimIc = document.getElementById("mcSimIc");
+      const simLabel = document.getElementById("sumSimLabel");
+      const simVal = document.getElementById("sumSimVal");
+      const simBar = document.getElementById("sumSimBar");
+
+      if (poolCount < 5) {
+        simLabel.textContent = `Cộng đồng (${poolCount} đội < 5)`;
+        simVal.textContent = "Ẩn % (< 5 đội)";
+        simVal.style.color = "var(--muted)";
+        const crowded = isChatbotClutter || (isCase && lower.includes("giảm giá") && !lower.includes("so sánh"));
+        mcSimIc.className = "check-ic " + (crowded ? "ci-warn" : "ci-ok");
+        mcSimIc.textContent = crowded ? "!" : "✓";
+        simBar.style.width = crowded ? "55%" : "20%";
+        simBar.style.background = crowded ? "var(--amber)" : "var(--green)";
+      } else if (isCase) {
+        const heavyPromo = lower.includes("giảm giá") && !lower.includes("so sánh");
+        simLabel.textContent = "Trùng ý tưởng";
+        simVal.textContent = heavyPromo ? "5/12 đội" : "1/12 đội";
+        simVal.style.color = heavyPromo ? "var(--amber)" : "var(--green)";
+        mcSimIc.className = "check-ic " + (heavyPromo ? "ci-warn" : "ci-ok");
+        mcSimIc.textContent = heavyPromo ? "!" : "✓";
+        simBar.style.width = heavyPromo ? "46%" : "14%";
+        simBar.style.background = heavyPromo ? "var(--amber)" : "var(--green)";
+      } else {
+        simLabel.textContent = "Trùng ý tưởng";
+        simVal.textContent = isChatbotClutter ? "7/12 đội" : "1/12 đội";
+        simVal.style.color = isChatbotClutter ? "var(--red)" : "var(--green)";
+        mcSimIc.className = "check-ic " + (isChatbotClutter ? "ci-err" : "ci-ok");
+        mcSimIc.textContent = isChatbotClutter ? "✕" : "✓";
+        simBar.style.width = isChatbotClutter ? "58%" : "14%";
+        simBar.style.background = isChatbotClutter ? "var(--red)" : "var(--green)";
+      }
+
+      const mcDataIc = document.getElementById("mcDataIc");
+      const dataVal = document.getElementById("sumDataVal");
+      const dataLbl = mcDataIc.nextElementSibling;
+      if (isCase) {
+        const hasBudget = lower.includes("15 triệu") || lower.includes("ngân sách");
+        if (dataLbl) dataLbl.textContent = "Ngân sách";
+        mcDataIc.className = "check-ic " + (hasBudget ? "ci-ok" : "ci-warn");
+        mcDataIc.textContent = hasBudget ? "✓" : "!";
+        dataVal.textContent = hasBudget ? "Rõ ngân sách" : "Thiếu mức chi";
+        dataVal.style.color = hasBudget ? "var(--green)" : "var(--amber)";
+      } else {
+        if (dataLbl) dataLbl.textContent = "Dữ liệu";
+        mcDataIc.className = "check-ic " + (hasDriveRisk ? "ci-err" : "ci-ok");
+        mcDataIc.textContent = hasDriveRisk ? "✕" : "✓";
+        dataVal.textContent = hasDriveRisk ? "Vướng Drive" : "Opt-in";
+        dataVal.style.color = hasDriveRisk ? "var(--red)" : "var(--green)";
+      }
+
+      // Build current criteria array
+      const criteria = isCase ? [
+        {
+          status: !lower.includes("so sánh") ? "err" : "ok",
+          badge: !lower.includes("so sánh") ? ["badge-err", "Dễ bị bắt bẻ"] : ["badge-ok", "Đạt"],
+          title: "Insight · 30%",
+          msg: !lower.includes("so sánh")
+            ? "Giảm giá 30% thì khách mua vì rẻ chứ chưa chắc thích chất lượng. Nên thử cho họ chọn ở cùng mức giá."
+            : "Tốt rồi, cách thử nghiệm ở cùng mức giá chứng minh được khách chọn vì chất lượng.",
+          fix: !lower.includes("so sánh") ? { label: "Cập nhật luôn vào bài", mode: "case" } : null
+        },
+        {
+          status: (lower.includes("15 triệu") || lower.includes("ngân sách")) ? "ok" : "warn",
+          badge: (lower.includes("15 triệu") || lower.includes("ngân sách")) ? ["badge-ok", "Đạt"] : ["badge-warn", "Thiếu số"],
+          title: "Tài chính · 25%",
+          msg: (lower.includes("15 triệu") || lower.includes("ngân sách"))
+            ? "Đã ghi mức ngân sách chạy thử và trần chi phí rõ ràng."
+            : "Ghi thêm mức ngân sách dự kiến (VD: 15 triệu / 3 tuần) để giám khảo thấy bài toán chi phí chặt chẽ.",
+          fix: (lower.includes("15 triệu") || lower.includes("ngân sách")) ? null : { label: "Thêm mức 15 triệu", mode: "budget" }
+        },
+        {
+          status: isStaticLink ? "warn" : "ok",
+          badge: isStaticLink ? ["badge-warn", "Chưa bấm được"] : ["badge-ok", "Đạt"],
+          title: "Link minh họa",
+          msg: isStaticLink ? "Link hiện mới là trang tĩnh, bạn gắn URL chạy thử nếu có nhé." : "Link mở lên chạy ổn (200 OK).",
+          fix: isStaticLink ? { label: "Gắn link chạy thật", mode: "url" } : null
+        }
+      ] : [
+        {
+          status: hasDriveRisk ? "err" : "ok",
+          badge: hasDriveRisk ? ["badge-err", "Vướng quyền"] : ["badge-ok", "Đạt"],
+          title: "Tính thực tế · 25%",
+          msg: hasDriveRisk
+            ? "HustlySpace không có quyền mở Google Drive cá nhân của đội khác. Đổi sang đề công khai hoặc file nhóm tự nộp."
+            : "Dùng nguồn công khai và bài nộp opt-in nên đội kỹ thuật HustlySpace ghép vào rất nhanh.",
+          fix: hasDriveRisk ? { label: "Đổi sang dữ liệu Opt-in", mode: "hack" } : null
+        },
+        {
+          status: isChatbotClutter ? "err" : "ok",
+          badge: isChatbotClutter ? ["badge-err", "Đụng hàng"] : ["badge-ok", "Đạt"],
+          title: "Sáng tạo · 15%",
+          msg: isChatbotClutter
+            ? "Làm chatbot hỏi đáp Booklet PDF đang đụng 7/12 đội và vướng lưu ý BTC. Tách sang công cụ soi bài / chấm thang điểm sẽ đỡ trùng hẳn."
+            : "Góc soi bài theo từng tiêu chí & trích dẫn trang tách hẳn khỏi đám đông làm chatbot.",
+          fix: isChatbotClutter ? { label: "Chuyển sang Judge Desk", mode: "hack" } : null
+        },
+        {
+          status: isStaticLink ? "warn" : "ok",
+          badge: isStaticLink ? ["badge-warn", "Ảnh tĩnh"] : ["badge-ok", "Đạt"],
+          title: "Prototype · 20%",
+          msg: isStaticLink
+            ? "Link hiện tại mới là ảnh mockup tĩnh. Nhớ deploy bản bấm được luồng chính trước giờ chốt."
+            : "Hệ thống mở được link và đi hết các thao tác chính (200 OK).",
+          fix: isStaticLink ? { label: "Gắn link chạy thật", mode: "url" } : null
+        }
+      ];
+
+      const issues = criteria.filter(c => c.status !== "ok").length;
+      const readyPill = document.getElementById("stuReadyPill");
+      readyPill.textContent = issues === 0 ? "Nộp được rồi (Đạt 3/3)" : `Cần chỉnh ${issues} chỗ`;
+      readyPill.className = "badge " + (issues === 0 ? "badge-ok" : issues >= 2 ? "badge-err" : "badge-warn");
+
+      const issueBadge = document.getElementById("rubricIssueBadge");
+      issueBadge.textContent = issues === 0 ? "3/3 đạt" : `${issues} cần sửa`;
+
+      // TAB 1: LIVE IN-PLACE RENDER (MINIMALIST TITLE + STATUS + 1-CLICK FIX)
+      const rubricPanel = document.getElementById("stuRubricPanel");
+      const bannerHtml = issues === 0
+        ? `<div class="ready-banner">
+            <strong style="font-size:14px; color:var(--green);">Sẵn sàng nộp — đạt 3/3 tiêu chí</strong>
+            <span class="badge badge-ok">Sẵn sàng</span>
+          </div>`
+        : "";
+
+      rubricPanel.innerHTML = bannerHtml + criteria.map(c => `
+        <div class="rubric-crit-card">
+          <div class="row" style="gap:9px; flex:1; min-width:0;">
+            <span class="check-ic ${c.status === "ok" ? "ci-ok" : c.status === "warn" ? "ci-warn" : "ci-err"}">${c.status === "ok" ? "✓" : c.status === "warn" ? "!" : "✕"}</span>
+            <strong style="font-size:14px;">${c.title}</strong>
+            <span class="badge ${c.badge[0]}">${c.badge[1]}</span>
+          </div>
+          ${c.fix ? `<button class="btn btn-sm" onclick="applyQuickFix('${c.fix.mode}')">${c.fix.label}</button>` : ""}
+        </div>
+      `).join("");
+
+      // TAB 2: RECORD IN SEPARATE HISTORY / Q&A LOG
+      if (historyAction) {
+        stuHistory.push(historyAction);
+      } else if (stuHistory.length === 0) {
+        stuHistory.push({
+          role: "system",
+          title: "Lần soi bài ban đầu",
+          body: `Phát hiện ${issues} điểm cần chỉnh (${presets[presetKey].label}).`
+        });
+      }
+      renderStuHistory();
+    }
+
+    function renderStuHistory() {
+      document.getElementById("historyCountBadge").textContent = stuHistory.length;
+      const feed = document.getElementById("stuHistoryFeed");
+      feed.innerHTML = stuHistory.map(h => `
+        <div class="hist-item ${h.role === "user" ? "user" : ""}">
+          <div class="between" style="margin-bottom:3px;">
+            <strong style="font-size:13.5px;">${h.title}</strong>
+            ${h.time ? `<span class="xs dim mono">${h.time}</span>` : ""}
+          </div>
+          <div class="xs ${h.role === "user" ? "" : "muted"}">${h.body}</div>
+        </div>
+      `).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    window.applyQuickFix = function(mode) {
+      if (mode === "hack") {
+        document.getElementById("stuDraft").value =
+          "Nhóm làm công cụ Judge Desk giúp BTC chấm theo từng tiêu chí kèm trích dẫn trang PDF và tự kiểm tra link demo; chỉ nhận các bài đội chủ động opt-in.";
+        evaluateStudentDraft({ role: "system", time: nowTime(), title: "Đã cập nhật hướng Judge Desk", body: "Bỏ phần đọc Drive cá nhân và chuyển khỏi lối mòn chatbot sang công cụ đối chiếu thang điểm." });
+        showToast("Đã cập nhật tóm tắt theo hướng Judge Desk");
+      } else if (mode === "case") {
+        document.getElementById("stuDraft").value =
+          "Đội chạy thử nghiệm so sánh trực tiếp ở cùng mức giá trên TikTok Shop với ngân sách 15 triệu trong 3 tuần để chứng minh khách chọn vì chất lượng.";
+        evaluateStudentDraft({ role: "system", time: nowTime(), title: "Đã cập nhật phương án đối chứng giá", body: "Thay mã giảm giá 30% bằng thử nghiệm cùng mức giá và bổ sung ngân sách 15 triệu." });
+        showToast("Đã cập nhật phương án đối chứng giá");
+      } else if (mode === "budget") {
+        document.getElementById("stuDraft").value += " Ngân sách gói gọn 15 triệu trong 3 tuần (tối đa 8% doanh thu).";
+        evaluateStudentDraft({ role: "system", time: nowTime(), title: "Đã thêm ngân sách 15 triệu / 3 tuần", body: "Bổ sung định mức ngân sách vào tóm tắt giải pháp." });
+        showToast("Đã thêm phần ngân sách");
+      } else if (mode === "url") {
+        document.getElementById("stuUrl").value = "https://hustly-judge.vercel.app";
+        evaluateStudentDraft({ role: "system", time: nowTime(), title: "Đã gắn link chạy thật", body: "Cập nhật URL sang https://hustly-judge.vercel.app (200 OK)." });
+        showToast("Đã cập nhật link chạy thật");
+      }
+    };
+
+    document.getElementById("stuChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("stuChatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+
+      stuHistory.push({ role: "user", time: nowTime(), title: "Nhóm của bạn", body: val });
+      switchStuTab("history");
+
+      const lower = val.toLowerCase();
+      if (lower.includes("drive") || lower.includes("chatbot") || lower.includes("judge")) return applyQuickFix("hack");
+      if (lower.includes("link") || lower.includes("vercel") || lower.includes("url")) return applyQuickFix("url");
+      if (lower.includes("giá") || lower.includes("case")) return applyQuickFix("case");
+      if (lower.includes("ngân sách") || lower.includes("tiền")) return applyQuickFix("budget");
+
+      document.getElementById("stuDraft").value += " " + val;
+      evaluateStudentDraft({ role: "system", time: nowTime(), title: "Đã cập nhật & rà soát lại", body: "Đã ghép thêm ý này vào bài nháp và cập nhật lại trạng thái bên tab Thang điểm." });
+    });
+
+    document.getElementById("crowdModeBtn").addEventListener("click", (e) => {
+      poolCount = poolCount >= 5 ? 3 : 12;
+      e.target.textContent = poolCount >= 5 ? `${poolCount} đội đã thử` : `${poolCount} đội (< 5 · Ẩn %)`;
+      evaluateStudentDraft();
+    });
+    document.getElementById("stuCheckBtn").addEventListener("click", () => {
+      const panel = document.getElementById("stuRubricPanel");
+      switchStuTab("rubric");
+      panel.innerHTML = `
+        <div class="rubric-crit-card"><div class="skel" style="width:70%;"></div></div>
+        <div class="rubric-crit-card"><div class="skel" style="width:55%;"></div></div>
+        <div class="rubric-crit-card"><div class="skel" style="width:62%;"></div></div>
+      `;
+      setTimeout(() => evaluateStudentDraft({ role: "system", time: nowTime(), title: "Soi lại bài nháp", body: "Đã chạy rà soát mới nhất theo thang điểm và lưu ý của BTC." }), 260);
+    });
+    document.getElementById("resetChatBtn").addEventListener("click", () => {
+      stuHistory = [];
+      switchStuTab("rubric");
+      evaluateStudentDraft();
+      showToast("Đã soi lại theo bài nháp hiện tại");
+    });
+    document.getElementById("swapCaseBtn").addEventListener("click", () => {
+      presetKey = "case"; document.getElementById("presetSelect").value = "case";
+      document.getElementById("stuDraft").value =
+        "Đội đề xuất tặng mã giảm giá 30% trên TikTok Shop để chứng minh khách Gen Z ưu tiên chất lượng.";
+      stuHistory = [];
+      switchStuTab("rubric");
+      renderQueue(); renderCenterAndRight(); evaluateStudentDraft(); renderAnnouncements();
+      showToast("Đã chuyển sang đề Case Marketing");
+    });
+
+    // ========== POOL TABS & PROJECT LIBRARY ==========
+    function renderTeams() {
+      const grid = document.getElementById("teamsGrid");
+      if (!grid) return;
+      grid.innerHTML = poolTeams.map(t => `
+        <div class="surface-card between">
+          <div>
+            <h3 style="margin:0; font-size:15.5px;">${t.name}</h3>
+            <div class="xs muted" style="margin-top:4px;">${t.looking}</div>
+          </div>
+          <span class="badge ${t.open > 0 ? "badge-blue" : "badge-ok"}">${t.open > 0 ? `Cần ${t.open} bạn` : "Đủ nhóm"}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAnnouncements() {
+      const el = document.getElementById("annList");
+      if (!el) return;
+      const activeQp = skippedQp ? [] : presets[presetKey].quickPicks.filter(x => x.selected);
+      const items = [
+        ...customAnnouncements,
+        { title: "Hạn nộp bài vòng loại: trước 21:00 ngày 19/12/2026", badge: "BTC · Ghim", isPinned: true },
+        { title: "Công bố Top 8 lúc 12:00 & Demo Day lúc 15:00 ngày 20/12", badge: "Lịch trình", isPinned: false },
+        ...activeQp.map(q => ({ title: q.label, badge: "Lưu ý BTC", isPinned: true }))
+      ];
+      el.innerHTML = items.map(a => `
+        <div class="surface-card between">
+          <strong style="font-size:14px;">${a.title}</strong>
+          <span class="badge ${a.isPinned ? "badge-brand" : ""}">${a.badge}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderDiscussions() {
+      const el = document.getElementById("discList");
+      if (!el) return;
+      el.innerHTML = poolDiscussions.map(d => `
+        <div class="surface-card between">
+          <div>
+            <strong style="font-size:14px;">${d.title}</strong>
+            <div class="xs muted" style="margin-top:4px;">${d.author}</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span class="badge ${d.role === "BTC" ? "badge-ok" : ""}">${d.role}</span>
+            <span class="badge">${d.replies} trả lời</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("discForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("discInput");
+      if (!inp.value.trim()) return;
+      poolDiscussions.unshift({ title: inp.value.trim(), author: "Bạn", role: "Thí sinh", replies: 0 });
+      inp.value = "";
+      renderDiscussions();
+      showToast("Đã đăng câu hỏi lên bảng thảo luận");
+    });
+
+    function getLibraryItems() {
+      const fromDesk = submissions
+        .filter(s => s.decision !== "pending" && s.optIn)
+        .map(s => ({
+          id: "lib_" + s.id,
+          team: s.team,
+          title: s.title,
+          category: "Hackathon",
+          badge: s.decision === "selected_top_n" ? "Top N · Mới duyệt" : "Đã duyệt · Opt-in",
+          isNew: true,
+          isTop: s.decision === "selected_top_n",
+          summary: s.pages.map(p => p.chunks.map(c => c.text).join(" ")).join(" "),
+          feedback: s.feedback,
+          demoUrl: s.probe.url,
+          tags: ["HACK@HUSTLY 2026", s.probe.ok && !s.probe.isStatic ? "Demo chạy thật" : "Đã qua BTC duyệt"]
+        }));
+      return [...fromDesk, ...archiveLibrary];
+    }
+
+    function renderLibrary() {
+      const allItems = getLibraryItems();
+      const badge = document.getElementById("libCountBadge");
+      if (badge) badge.textContent = String(allItems.length);
+
+      const grid = document.getElementById("libGrid");
+      if (!grid) return;
+      const q = (document.getElementById("libSearch")?.value || "").trim().toLowerCase();
+      const filtered = allItems.filter(item => {
+        const matchChip =
+          activeLibFilter === "ALL" ||
+          (activeLibFilter === "optin_new" && item.isNew) ||
+          (activeLibFilter === "top" && item.isTop) ||
+          item.category === activeLibFilter;
+        const hay = `${item.team} ${item.title} ${item.summary} ${item.feedback} ${item.tags.join(" ")}`.toLowerCase();
+        return matchChip && (!q || hay.includes(q));
+      });
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="surface-card xs muted" style="grid-column:1/-1;">Không có dự án nào khớp bộ lọc hiện tại.</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "lib-card";
+        const shortWordmark = item.title.split("—")[0].trim().split(" ")[0];
+        card.innerHTML = `
+          <div class="lib-thumb">
+            <div class="between">
+              <span class="badge ${item.isNew ? "badge-ok" : item.isTop ? "badge-blue" : ""}">${item.badge}</span>
+              <span class="badge">${item.category}</span>
+            </div>
+            <div class="lib-monogram">${shortWordmark}</div>
+            <div style="height:4px;"></div>
+          </div>
+          <div class="lib-card-body">
+            <h3 class="lib-title">${item.title}</h3>
+            <div class="xs muted">${item.team}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => openLibModal(item));
+        grid.appendChild(card);
+      });
+    }
+
+    function openLibModal(item) {
+      document.getElementById("libModalBadges").innerHTML = `
+        <span class="badge ${item.isNew ? "badge-ok" : "badge-blue"}">${item.badge}</span>
+        <span class="badge">${item.category}</span>
+      `;
+      document.getElementById("libModalTitle").textContent = item.title;
+      document.getElementById("libModalTeam").textContent = item.team;
+      document.getElementById("libModalSummary").textContent = item.summary;
+      document.getElementById("libModalFeedback").textContent = item.feedback;
+      document.getElementById("libModalTags").innerHTML = (item.tags || []).map(t => `<span class="badge">${t}</span>`).join("");
+      document.getElementById("libModalDemoLink").href = item.demoUrl || "#";
+      openModal("libDetailModal");
+    }
+
+    document.querySelectorAll("#libChips .f-pill").forEach(c => {
+      c.addEventListener("click", () => {
+        document.querySelectorAll("#libChips .f-pill").forEach(x => x.classList.remove("active"));
+        c.classList.add("active");
+        activeLibFilter = c.dataset.lib;
+        renderLibrary();
+      });
+    });
+    document.getElementById("libSearch").addEventListener("input", renderLibrary);
+    document.getElementById("libInspireBtn").addEventListener("click", () => {
+      closeModal("libDetailModal");
+      switchStuPoolTab("rounds");
+    });
+
+    // ========== DRAWER ==========
+    const dBackdrop = document.getElementById("drawerBackdrop");
+    const dEl = document.getElementById("drawerEl");
+    const dBody = document.getElementById("drawerBody");
+    function closeDrawer() { dBackdrop.classList.remove("open"); }
+    document.getElementById("openWorkbenchBtn").addEventListener("click", () => dBackdrop.classList.add("open"));
+    document.getElementById("drawerCloseBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerWideBtn").addEventListener("click", () => dEl.classList.toggle("wide"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeDrawer(); closeModal("rubricModal"); closeModal("heatmapModal"); closeModal("libDetailModal"); }
+    });
+
+    window.fillSlash = function(cmd) {
+      const inp = document.getElementById("drawerInput");
+      inp.value = cmd + " ";
+      inp.focus();
+    };
+
+    window.runWorkbench = function(kind) {
+      const s = submissions.find(x => x.id === activeId) || submissions[0];
+      if (kind === "audit") {
+        const box = document.createElement("div");
+        box.className = "log-box";
+        box.innerHTML = `
+          <div class="between"><strong class="xs">Quét bài · ${s.team}</strong><span class="badge badge-blue" data-st="all">đang chạy</span></div>
+          <div class="step-row"><span>1. extract_rubric_evidence</span><span class="dim" data-st="1">...</span></div>
+          <div class="step-row"><span>2. probe_web_prototype</span><span class="dim" data-st="2">...</span></div>
+          <div class="step-row"><span>3. crowd_cluster_check</span><span class="dim" data-st="3">...</span></div>
+        `;
+        dBody.appendChild(box);
+        dBody.scrollTop = dBody.scrollHeight;
+
+        setTimeout(() => { box.querySelector('[data-st="1"]').textContent = "142ms · xong"; box.querySelector('[data-st="1"]').style.color = "var(--green)"; }, 240);
+        setTimeout(() => { box.querySelector('[data-st="2"]').textContent = s.probe.tag; box.querySelector('[data-st="2"]').style.color = s.probe.ok && !s.probe.isStatic ? "var(--green)" : "var(--red)"; }, 580);
+        setTimeout(() => {
+          box.querySelector('[data-st="3"]').textContent = "98ms · xong"; box.querySelector('[data-st="3"]').style.color = "var(--green)";
+          box.querySelector('[data-st="all"]').textContent = "xong"; box.querySelector('[data-st="all"]').className = "badge badge-ok";
+
+          const apply = document.createElement("div");
+          apply.className = "log-box";
+          const suggestedFb = `${s.team}: ${s.feedback} (${s.probe.tag}).`;
+          apply.innerHTML = `
+            <strong class="xs">Nháp nhận xét gợi ý</strong>
+            <div class="xs muted">${suggestedFb}</div>
+            <div class="row" style="margin-top:4px;">
+              <button class="btn btn-brand btn-sm" onclick="applyFeedbackToMain('${suggestedFb.replace(/'/g, "\\'")}', this)">Điền vào ô nhận xét</button>
+              <button class="btn btn-sm" onclick="closeDrawer(); selectCriterion(2);">Xem đoạn trích</button>
+            </div>
+          `;
+          dBody.appendChild(apply);
+          dBody.scrollTop = dBody.scrollHeight;
+        }, 900);
+      } else {
+        const card = document.createElement("div");
+        card.className = "log-box";
+        const rpc = {
+          jsonrpc: "2.0",
+          method: "tools/call",
+          params: { name: "probe_web_prototype", arguments: { url: s.probe.url } },
+          result: { httpStatus: s.probe.ok ? 200 : 404, isStaticShell: s.probe.isStatic, summary: s.probe.desc }
+        };
+        card.innerHTML = `<div class="between"><strong class="xs mono">POST /api/mcp</strong><button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent); showToast('Đã copy JSON')">Copy</button></div><pre class="json">${JSON.stringify(rpc, null, 2)}</pre>`;
+        dBody.appendChild(card);
+        dBody.scrollTop = dBody.scrollHeight;
+      }
+    };
+
+    window.applyFeedbackToMain = function(text, btn) {
+      document.getElementById("fbInput").value = text;
+      btn.textContent = "Đã điền xong";
+      btn.disabled = true;
+      showToast("Đã điền nháp nhận xét sang bảng chấm");
+    };
+
+    document.getElementById("drawerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("drawerInput");
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = "";
+      if (v.startsWith("/mcp")) return runWorkbench("mcp");
+      if (v.startsWith("/probe") || v.startsWith("/feedback")) return runWorkbench("audit");
+      const c = document.createElement("div");
+      c.className = "log-box xs";
+      c.innerHTML = `<b>Lệnh:</b> <code>${v}</code><div class="muted">Thử gõ <code>/probe</code>, <code>/feedback</code> hoặc <code>/mcp</code> nhé.</div>`;
+      dBody.appendChild(c);
+      dBody.scrollTop = dBody.scrollHeight;
+    });
+
+    // Init
+    renderFilterPills();
+    renderQueue();
+    renderCenterAndRight();
+    evaluateStudentDraft();
+    renderLibrary();
+  </script>
+</body>
+</html>
