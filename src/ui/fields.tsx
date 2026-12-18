@@ -66,6 +66,8 @@ export function useForm(initial: any = {}) {
                 "reminder",
                 "mode",
                 "template",
+                "category",
+                "sub",
               ].includes(k)}
             >
               {text("Select…")}

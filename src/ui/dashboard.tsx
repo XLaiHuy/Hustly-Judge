@@ -107,13 +107,34 @@ export default function Dashboard({ c, role }: any) {
         names={[
           "Overview & Analytics",
           "Applicants & Teams",
-          "Submissions & Judging",
-          "Advancing Teams",
+          "Submissions & Scores",
+          "Teams Moving On",
           "Announcements",
           "Prizes & Certificates",
           "Shared Access",
         ]}
       />
+      {tab === 2 && (
+        <section className="panel stack" style={{ gap: 6 }}>
+          <strong>Review submitted work</strong>
+          <span className="muted">
+            Open Judge Desk to review evidence, save scores and send feedback.
+          </span>
+          {admin && (
+            <a className="btn" href={judge.route + "?competitionId=" + encodeURIComponent(c.id)}>
+              Open Judge Desk
+            </a>
+          )}
+        </section>
+      )}
+      {tab === 3 && (
+        <section className="panel stack" style={{ gap: 6 }}>
+          <strong>Select teams for the next round</strong>
+          <span className="muted">
+            First save scores in Judge Desk, then mark the teams that advance here.
+          </span>
+        </section>
+      )}
       {alert}
       {tab === 0 && (
         <>
@@ -213,7 +234,17 @@ export default function Dashboard({ c, role }: any) {
             "All",
             ...c.rounds.map((r: any) => r.name),
           ])}
-          {entries
+          {entries.filter(
+            (s: any) => !v.round || v.round === "All" || s.round === v.round,
+          ).length === 0 ? (
+            <section className="panel stack">
+              <strong>No submissions yet</strong>
+              <span className="muted">
+                Teams need to submit their work in Rounds &amp; submit before this list can be reviewed.
+              </span>
+              <a href={"/c/" + c.id}>Open event page →</a>
+            </section>
+          ) : entries
             .filter(
               (s: any) => !v.round || v.round === "All" || s.round === v.round,
             )
@@ -273,6 +304,12 @@ export default function Dashboard({ c, role }: any) {
         <>
           {admin && (
             <>
+              <section className="panel stack" style={{ gap: 6 }}>
+                <strong>Send an announcement to participants</strong>
+                <span className="muted">
+                  New announcements appear in the event Updates tab and in each participant's notification bell.
+                </span>
+              </section>
               {field("round", "Audience", [
                 "All",
                 ...c.rounds.map((r: any) => r.name),

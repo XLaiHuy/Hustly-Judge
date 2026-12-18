@@ -73,6 +73,7 @@ export function Repeater({ form, k, title, fields, initial = {} }: any) {
         }
         return (
           <div key={i} className="panel stack">
+            <strong>{title} {i + 1}</strong>
             <div className="pairs">
               {Object.entries(fields || definitions[k]).map(([name, label]) => {
                 if (name === "options" && !choices.includes(r.type))
@@ -136,6 +137,9 @@ export function Repeater({ form, k, title, fields, initial = {} }: any) {
                 <T s={"Duplicate"} />
               </button>
               <button
+                type="button"
+                className="btn danger"
+                aria-label={`Delete ${title} ${i + 1}`}
                 onClick={() =>
                   change(
                     k,
@@ -143,7 +147,7 @@ export function Repeater({ form, k, title, fields, initial = {} }: any) {
                   )
                 }
               >
-                <T s={"Delete"} />
+                <T s={"Delete"} /> {title}
               </button>
             </div>
           </div>

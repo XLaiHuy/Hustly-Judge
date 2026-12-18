@@ -12,6 +12,8 @@ export default async function Page({ params }: Params) {
     redirect(
       "/auth/login?callbackUrl=/competition/" + competitionId + "/apply",
     );
+  if (u.role === "ORGANIZER")
+    redirect("/organizer/competitions/" + competitionId);
   const team = await db.team.findFirst({
     where: { competitionId, members: { some: { userId: u.id } } },
     include: {

@@ -48,14 +48,31 @@ export const types = [
 ];
 export const categories: Record<string, string[]> = {
   "Technology & Engineering": ["AI", "Software", "Robotics"],
-  "Business & Economics": ["Finance", "Strategy"],
-  "Science & Research": ["Data", "Environment"],
-  "Policy & Society": ["Policy", "Debate"],
-  Health: ["Wellness", "Medicine"],
-  "Graphic & UI Design": ["Brand", "UX", "Media", "Content", "Film", "Music"],
-  Sustainability: ["Climate", "Conservation"],
-  Innovation: ["Startup", "Product"],
-  Education: ["Language", "Teaching", "Leadership"],
+  "Business & Innovation": ["Finance", "Strategy", "Startup", "Product"],
+  "Science & Society": [
+    "Data",
+    "Environment",
+    "Climate",
+    "Conservation",
+    "Policy",
+    "Debate",
+    "Wellness",
+    "Medicine",
+    "Language",
+    "Teaching",
+    "Leadership",
+  ],
+  "Creative & Media": ["Brand", "UX", "Media", "Content", "Film", "Music"],
+};
+export const categoryAliases: Record<string, string> = {
+  "Business & Economics": "Business & Innovation",
+  "Science & Research": "Science & Society",
+  "Policy & Society": "Science & Society",
+  Health: "Science & Society",
+  Sustainability: "Science & Society",
+  Innovation: "Business & Innovation",
+  Education: "Science & Society",
+  "Graphic & UI Design": "Creative & Media",
 };
 export const statuses = ["Open", "Upcoming", "Ongoing", "Completed"];
 export const sorts = ["Default", "Closing soon", "Newest", "Trending"];

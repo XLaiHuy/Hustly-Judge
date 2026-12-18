@@ -156,6 +156,14 @@ nav > *:hover {
 .btn:hover {
   background: #dce6ff;
 }
+.btn.danger {
+  background: #3a1f25;
+  color: #ffb4b4;
+  border: 1px solid #85404b;
+}
+.btn.danger:hover {
+  background: #542832;
+}
 .alt {
   background: #111216;
   color: white;

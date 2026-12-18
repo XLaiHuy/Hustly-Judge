@@ -1,6 +1,6 @@
 import { db, list } from "@/lib/db";
 import { mutation, fail } from "@/lib/session";
-import { categories, types } from "@/lib/options";
+import { categories, categoryAliases, types } from "@/lib/options";
 import {
   choices,
   questionTypes,
@@ -26,6 +26,13 @@ const image = z.union([
     .max(7000000)
     .regex(/^data:image\/(png|webp|jpeg);base64,[\w+/=]+$/),
 ]);
+const dateInput = z
+  .string()
+  .refine(
+    (value) => !value || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value),
+    "Dates must use a four-digit year and a valid date/time",
+  )
+  .default("");
 const form = z.object({
   title: str,
   host: str,
@@ -34,10 +41,10 @@ const form = z.object({
   category: str,
   sub: str,
   type: str,
-  start: str,
-  end: str,
-  appStart: str,
-  deadline: str,
+  start: dateInput,
+  end: dateInput,
+  appStart: dateInput,
+  deadline: dateInput,
   booklet: link,
   facebook: link,
   instagram: link,
@@ -59,8 +66,8 @@ const form = z.object({
         name: str,
         description: str,
         rules: str,
-        start: str,
-        end: str,
+        start: dateInput,
+        end: dateInput,
       }),
     )
     .default([]),
@@ -111,6 +118,7 @@ export async function POST(req: Request) {
       fail("This competition is already published");
     const d = form.parse(b),
       publish = b.action === "publish";
+    d.category = categoryAliases[d.category] || d.category;
     if (d.mode !== "External link") d.external = "";
     if (d.template === "Individual competition") {
       d.min = d.max = 1;
@@ -152,11 +160,20 @@ export async function POST(req: Request) {
         d.min > d.max ||
         date(d.deadline) <= new Date() ||
         date(d.appStart) >= date(d.deadline) ||
+        date(d.deadline) > date(d.start) ||
         date(d.start) >= date(d.end) ||
         date(d.deadline) > date(d.end)
       )
         fail("Check team size and registration / event dates", 400);
-      if (d.rounds.some((r) => !r.name || !(date(r.end) > date(r.start))))
+      if (
+        d.rounds.some(
+          (r) =>
+            !r.name ||
+            !(date(r.end) > date(r.start)) ||
+            date(r.start) < date(d.start) ||
+            date(r.end) > date(d.end),
+        )
+      )
         fail("Enter round names and valid start and end dates", 400);
       if (
         d.questions.some(

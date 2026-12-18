@@ -326,11 +326,14 @@ header nav a {
 .feed-card .meta {
   font-size: 12px;
 }
+.feed-card .meta span {
+  white-space: nowrap;
+}
 .feed-card .tags {
   height: auto;
 }
 .feed-card .tags span {
-  white-space: normal;
+  white-space: nowrap;
 }
 .feed-card .card-links a {
   font-size: 12px;

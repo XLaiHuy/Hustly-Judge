@@ -332,7 +332,15 @@ export function Desk({
                 refresh={() => refresh(round.id)}
               />
             ) : (
-              <section className="canvas-center">Không có bài phù hợp.</section>
+              <section className="canvas-center stack" style={{ alignItems: "flex-start", gap: 8 }}>
+                <h2 style={{ margin: 0 }}>Chưa có bài nộp</h2>
+                <p className="muted" style={{ maxWidth: 520 }}>
+                  Khi đội gửi bài trong tab Rounds &amp; submit, bài sẽ xuất hiện ở đây để BTC kiểm tra, chấm điểm và gửi feedback.
+                </p>
+                <a className="btn btn-primary" href={"/c/" + round.competitionId}>
+                  Mở trang cuộc thi →
+                </a>
+              </section>
             )}
           </div>
         </div>

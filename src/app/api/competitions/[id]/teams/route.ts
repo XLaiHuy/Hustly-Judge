@@ -4,8 +4,92 @@ import { notify } from "@/lib/notify";
 import type { Params } from "@/lib/forms";
 import { z } from "zod";
 import { skills } from "@/lib/options";
+import { flagsFor, presets, rubric as judgeRubric } from "@/features/judge-engine/contracts";
+import { aiJudgeEvaluate, probeSummary } from "@/features/judge-engine/judgeOrchestrator";
+import { comparePool, extractEvidence } from "@/features/judge-engine/evidenceEngine";
+import { webProbe } from "@/features/judge-engine/webProbe";
 const text = z.string().trim().min(1).max(3000);
 const lookup = { id: true, name: true, profile: true };
+
+function uploadedFile(data: string) {
+  const match = data.match(/^data:(application\/[^;]+);base64,(.+)$/);
+  return match
+    ? new File([Buffer.from(match[2], "base64")], "submission.pdf", {
+        type: match[1],
+      })
+    : undefined;
+}
+
+async function syncJudgeSubmission(
+  competition: any,
+  eventRound: any,
+  submission: any,
+) {
+  const categoryType =
+    competition.type === "Case Competition" ? "Case" : "Hackathon";
+  const preset = presets[categoryType as keyof typeof presets] ?? presets.Hackathon;
+  const judgeRound =
+    (await db.judgeRound.findFirst({
+      where: { competitionId: competition.id, name: eventRound.name },
+      orderBy: { createdAt: "desc" },
+    })) ??
+    (await db.judgeRound.create({
+      data: {
+        competitionId: competition.id,
+        name: eventRound.name,
+        categoryType,
+        allowedInputs: categoryType === "Hackathon" ? ["pdf_text", "web_url", "github_repo"] : ["pdf_text", "web_url"],
+        topN: 8,
+        rubricJson: preset.rubric,
+        personasJson: [],
+        quickPicksJson: preset.quickPicks,
+        quickPickToken: crypto.randomUUID(),
+      },
+    }));
+  const file = uploadedFile(submission.file || "");
+  const doc = await extractEvidence(submission.notes || "", file);
+  const probe = submission.link ? await webProbe(submission.link) : null;
+  const [{ refs }, result] = await Promise.all([
+    comparePool(judgeRound.id, doc.rawText, doc.embeddingJson, false, submission.team.name),
+    aiJudgeEvaluate(doc, judgeRubric.parse(judgeRound.rubricJson), {
+      link: probeSummary(probe),
+      notes: judgeRound.quickPicksJson,
+    }),
+  ]);
+  const reasons = [];
+  if (result.missingCriteria.length) reasons.push("missing_evidence");
+  if (probe?.isBrokenOrStatic) reasons.push("broken_demo");
+  if (refs.length) reasons.push("similar_content");
+  if (Math.max(...result.scores.map((x) => x.score)) - Math.min(...result.scores.map((x) => x.score)) >= 3)
+    reasons.push("score_variance");
+  await db.judgeSubmission.create({
+    data: {
+      roundId: judgeRound.id,
+      teamName: submission.team.name,
+      title: eventRound.name + " · " + submission.team.name,
+      sourceType: "student_submission",
+      rawText: doc.rawText,
+      demoUrl: submission.link || null,
+      embeddingJson: doc.embeddingJson,
+      webProbeJson: probe ? JSON.parse(JSON.stringify(probe)) : undefined,
+      extractionStatus: result.missingCriteria.length ? "partial_missing" : "ok",
+      missingCriteria: result.missingCriteria,
+      similarRefsJson: refs,
+      ...flagsFor(reasons),
+      chunks: { create: doc.chunks },
+      review: {
+        create: {
+          aiScoresJson: result.scores,
+          aiFeedback: result.feedback,
+          totalScore: judgeRubric.parse(judgeRound.rubricJson).reduce(
+            (sum, criterion, i) => sum + (criterion.weight * result.scores[i].score) / 5,
+            0,
+          ),
+        },
+      },
+    },
+  });
+}
 export async function GET(_: Request, { params }: Params) {
   const item = await detail((await params).id);
   return item
@@ -14,8 +98,8 @@ export async function GET(_: Request, { params }: Params) {
 }
 export async function POST(req: Request, { params }: Params) {
   const competitionId = (await params).id;
-  return mutation(req, (u, b) =>
-    db.$transaction(
+  return mutation(req, async (u, b) => {
+    const result = await db.$transaction(
       async (tx) => {
         const userId = u.id;
         const c = await tx.competition.findUnique({
@@ -39,6 +123,8 @@ export async function POST(req: Request, { params }: Params) {
         });
         const team = mine?.team;
         const action = b.action;
+        if (action === "submit" && u.role === "ORGANIZER")
+          fail("Organizer accounts cannot submit competition entries", 403);
         if (action === "topic")
           return tx.discussionTopic.create({
             data: {
@@ -108,6 +194,7 @@ export async function POST(req: Request, { params }: Params) {
                 .max(3000)
                 .parse(b.notes || ""),
             },
+            include: { team: { select: { name: true } } },
           });
         }
         if (
@@ -341,6 +428,22 @@ export async function POST(req: Request, { params }: Params) {
         fail("Unknown action", 400);
       },
       { isolationLevel: "Serializable" },
-    ),
-  );
+    );
+    const submitted =
+      b.action === "submit"
+        ? (result as { team?: { name: string }; roundId?: string })
+        : undefined;
+    if (submitted?.team && submitted.roundId) {
+      const competition = await db.competition.findUnique({
+        where: { id: competitionId },
+        select: { id: true, type: true },
+      });
+      const eventRound = competition
+        ? await db.round.findUnique({ where: { id: submitted.roundId } })
+        : null;
+      if (competition && eventRound)
+        await syncJudgeSubmission(competition, eventRound, result);
+    }
+    return result;
+  });
 }
