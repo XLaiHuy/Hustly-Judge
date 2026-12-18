@@ -65,9 +65,11 @@ try {
   await page.addStyleTag({ content: styles.join("\n") });
   const urls = await page.evaluate(async (live) => {
     if (live) {
-      const a = document.querySelector("[data-live-url]");
-      a.href = live;
-      a.querySelector("code").textContent = live;
+      for (const a of document.querySelectorAll("[data-live-url]")) {
+        a.href = live;
+        const label = a.querySelector("code");
+        if (label) label.textContent = live;
+      }
       document.querySelector("[data-url-placeholder]")?.remove();
     }
     await document.fonts.ready;
@@ -85,10 +87,20 @@ try {
       links.firstElementChild.getBoundingClientRect().right + 6 >
         links.lastElementChild.getBoundingClientRect().left
     )
+      throw Error("Use a shorter HTTPS URL to keep both links on one line.");
+    const targets = (el) =>
+      [...el.querySelectorAll("a[href]")].map((a) => a.href);
+    const header = targets(document.querySelector("nav"));
+    const footer = targets(links);
+    if (
+      header.length !== 2 ||
+      footer.length !== 2 ||
+      header.some((url, i) => url !== footer[i])
+    )
       throw Error(
-        "Use a shorter HTTPS URL to keep both links on the first line.",
+        "The prototype and GitHub links must match in the header and footer.",
       );
-    return [...links.querySelectorAll("a")].map((a) => a.href);
+    return header;
   }, live);
   const pdf = await page.pdf({
     format: "A4",
@@ -105,15 +117,15 @@ try {
     if (Math.abs(width - 595.28) > 1 || Math.abs(height - 841.89) > 1)
       throw Error("Incorrect A4 dimensions");
     for (const url of urls)
-      if (!links.some((link) => link.url === url))
-        throw Error("Missing PDF link: " + url);
+      if (links.filter((link) => link.url === url).length !== 2)
+        throw Error("Expected a header and footer link for " + url);
     const preview = await doc.getScreenshot({ scale: 2, imageDataUrl: false });
     const dir = resolve(values["previews-dir"]);
     await mkdir(dir, { recursive: true });
     await writeFile(resolve(dir, "memo-page-1.png"), preview.pages[0].data);
     await writeFile(new URL("FounderMemo.pdf", root), pdf);
     console.log(
-      "FounderMemo.pdf · 1 page A4 · 0 broken images · 2 verified links",
+      `FounderMemo.pdf · 1 page A4 · 0 broken images · ${links.length} verified links`,
     );
   } finally {
     await doc.destroy();
