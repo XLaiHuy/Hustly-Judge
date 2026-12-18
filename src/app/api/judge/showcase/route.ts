@@ -6,7 +6,12 @@ import {
   requireJudgeAccess,
   ownsEntry,
 } from "@/features/judge-engine/accessControl";
-import { badge, entry, summary } from "@/features/judge-engine/showcase";
+import {
+  badge,
+  eligibleBadge,
+  entry,
+  summary,
+} from "@/features/judge-engine/showcase";
 import { label, publicLink } from "@/features/judge-engine/contracts";
 import { z } from "zod";
 function link(value: string | null) {
@@ -57,7 +62,13 @@ export function GET(req: Request) {
         sourceType: true,
         webProbeJson: true,
         postEventUpdateJson: true,
-        review: { select: { showcaseBadge: true, showcaseSummaryJson: true } },
+        review: {
+          select: {
+            showcaseBadge: true,
+            showcaseSummaryJson: true,
+            decision: true,
+          },
+        },
         round: {
           select: {
             name: true,
@@ -82,6 +93,9 @@ export function GET(req: Request) {
           round: s.round,
           roundId: s.roundId,
           badge: s.review?.showcaseBadge,
+          ...(role === "OWNER" || role === "ADMIN"
+            ? { advancing: s.review?.decision === "selected_top_n" }
+            : {}),
           mine,
           redacted,
           ...(redacted
@@ -131,9 +145,14 @@ export function PATCH(req: Request) {
     if (b.showcaseBadge) {
       const s = await entry(id);
       await requireJudgeAccess(s.roundId, "manage");
+      const showcaseBadge = eligibleBadge(b.showcaseBadge, s.review.decision);
       return db.judgeReview.update({
-        where: { submissionId: id, optInShowcase: true },
-        data: { showcaseBadge: badge.parse(b.showcaseBadge) },
+        where: {
+          submissionId: id,
+          optInShowcase: true,
+          decision: s.review.decision,
+        },
+        data: { showcaseBadge },
         select: { showcaseBadge: true },
       });
     }

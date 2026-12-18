@@ -5,7 +5,12 @@ import {
   requireJudgeAccess,
   ownsEntry,
 } from "@/features/judge-engine/accessControl";
-import { badge, clean, entry, summary } from "@/features/judge-engine/showcase";
+import {
+  eligibleBadge,
+  clean,
+  entry,
+  summary,
+} from "@/features/judge-engine/showcase";
 import { label } from "@/features/judge-engine/contracts";
 import { z } from "zod";
 export function POST(req: Request) {
@@ -13,7 +18,9 @@ export function POST(req: Request) {
     const row = await entry(label.parse(b.submissionId));
     await requireJudgeAccess(row.roundId, "manage");
     const nominate = b.showcaseBadge !== "none" && b.optInShowcase !== false;
-    const showcaseBadge = nominate ? badge.parse(b.showcaseBadge) : "none";
+    const showcaseBadge = nominate
+      ? eligibleBadge(b.showcaseBadge, row.review.decision)
+      : "none";
     const d = z
       .record(z.string(), z.string())
       .parse(row.structuredDossierJson ?? {});
@@ -27,6 +34,7 @@ export function POST(req: Request) {
           takeaway: clean(d.plan || row.title),
         };
     const pending = nominate && row.teamConsentStatus !== "approved";
+    const newlyPending = pending && row.teamConsentStatus !== "pending_team";
     const teamConsentStatus = pending
       ? "pending_team"
       : !nominate && row.teamConsentStatus === "pending_team"
@@ -34,7 +42,7 @@ export function POST(req: Request) {
         : row.teamConsentStatus;
     return db.$transaction(async (tx) => {
       await tx.judgeReview.update({
-        where: { submissionId: row.id },
+        where: { submissionId: row.id, decision: row.review.decision },
         data: {
           showcaseBadge,
           optInShowcase: nominate,
@@ -45,7 +53,7 @@ export function POST(req: Request) {
         where: { id: row.id, teamConsentStatus: row.teamConsentStatus },
         data: { teamConsentStatus },
       });
-      if (pending && row.teamId) {
+      if (newlyPending && row.teamId) {
         const members = await tx.teamMember.findMany({
           where: { teamId: row.teamId },
         });

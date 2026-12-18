@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useRef, useId, type ReactNode } from "react";
-import type { Rubric, PickList, Assessment } from "../contracts";
+import {
+  advancingBadges,
+  type Rubric,
+  type PickList,
+  type Assessment,
+} from "../contracts";
 import { overview, practicalFix, repeatsRule } from "../feedback";
 import { AiModeBadge } from "./AiModeBadge";
 import { useCopy } from "../i18n";
@@ -323,29 +328,47 @@ export function BadgeSelect({
   value,
   onChange,
   n,
+  advancing = true,
 }: {
   value: string;
   onChange: (x: string) => void;
   n: number;
+  advancing?: boolean;
 }) {
   const t = useCopy();
+  const hintId = useId();
   return (
-    <select
-      aria-label={t("Nhãn thư viện", "Library badge")}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      {["none", "top_n", "highlight", "reference", "winner", "runner_up"].map(
-        (k) => (
-          <option value={k} key={k}>
-            {k === "none"
-              ? t("Không đưa lên", "Do not publish")
-              : k === "top_n"
-                ? "Top " + n
-                : t(k)}
-          </option>
-        ),
+    <>
+      <select
+        aria-label={t("Nhãn thư viện", "Library badge")}
+        aria-describedby={advancing ? undefined : hintId}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {["none", "top_n", "highlight", "reference", "winner", "runner_up"].map(
+          (k) => (
+            <option
+              value={k}
+              key={k}
+              disabled={!advancing && advancingBadges.has(k)}
+            >
+              {k === "none"
+                ? t("Không đưa lên", "Do not publish")
+                : k === "top_n"
+                  ? "Top " + n
+                  : t(k)}
+            </option>
+          ),
+        )}
+      </select>
+      {!advancing && (
+        <small id={hintId}>
+          {t(
+            "Trước khi vào Top N, đội chỉ có thể nhận nhãn Ý tưởng nổi bật hoặc Bài tham khảo.",
+            "Only Highlight and Reference are available until the team is selected for Top N.",
+          )}
+        </small>
       )}
-    </select>
+    </>
   );
 }

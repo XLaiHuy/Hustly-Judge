@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { fail } from "@/lib/session";
+import { advancingBadges } from "./contracts";
 export const badge = z.enum([
   "top_n",
   "highlight",
@@ -8,6 +9,15 @@ export const badge = z.enum([
   "winner",
   "runner_up",
 ]);
+export function eligibleBadge(value: unknown, decision: string) {
+  const showcaseBadge = badge.parse(value);
+  if (advancingBadges.has(showcaseBadge) && decision !== "selected_top_n")
+    fail(
+      "Chỉ đội đã chọn vào Top N mới được gắn nhãn Top N, Quán quân hoặc Á quân.",
+      409,
+    );
+  return showcaseBadge;
+}
 export const summary = z.object({
   problem: z.string(),
   solution: z.string(),

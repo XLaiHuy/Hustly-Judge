@@ -3,7 +3,13 @@ import { db } from "@/lib/db";
 import { body, handle, fail } from "@/lib/session";
 import { requireJudgeAccess } from "@/features/judge-engine/accessControl";
 import { syncReviewToSubmission } from "@/features/judge-engine/syncSubmission";
-import { score, rubric, total, label } from "@/features/judge-engine/contracts";
+import {
+  advancingBadges,
+  score,
+  rubric,
+  total,
+  label,
+} from "@/features/judge-engine/contracts";
 export function PATCH(req: Request) {
   return handle(async () => {
     const { submissionId, scores, feedback, decision, optInShowcase } = z
@@ -43,6 +49,17 @@ export function PATCH(req: Request) {
           })) >= round.topN
         )
           fail("Đã đủ Top " + round.topN, 409);
+        const clearBadge =
+          manage &&
+          decision !== "selected_top_n" &&
+          advancingBadges.has(
+            (
+              await tx.judgeReview.findUniqueOrThrow({
+                where: { submissionId },
+                select: { showcaseBadge: true },
+              })
+            ).showcaseBadge,
+          );
         const review = await tx.judgeReview.update({
           where: { submissionId },
           data: {
@@ -52,10 +69,18 @@ export function PATCH(req: Request) {
             humanFeedback: feedback,
             totalScore: total(criteria, scores),
             decision: manage ? decision : undefined,
+            ...(clearBadge
+              ? { showcaseBadge: "none", optInShowcase: false }
+              : {}),
             gradedByName: user.name,
             gradedByUserId: user.id,
           },
         });
+        if (clearBadge)
+          await tx.judgeSubmission.updateMany({
+            where: { id: submissionId, teamConsentStatus: "pending_team" },
+            data: { teamConsentStatus: "none" },
+          });
         await syncReviewToSubmission(submissionId, tx);
         return review;
       },
