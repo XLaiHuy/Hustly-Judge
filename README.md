@@ -10,9 +10,8 @@
 
 # Hustly Judge Engine
 
-**Dự án dự thi HACK@HUSTLY 2026 — Đội TH**
 
-Phan Cao Huy · AI Energy &nbsp; / &nbsp; Nguyễn Quốc Minh Tân · Technical Leader
+Phan Cao Huy AI Energy &nbsp; / &nbsp; Nguyễn Quốc Minh Tân AI Hihihi
 
 ## 1. Điều gì xảy ra với bài làm sau ngày công bố?
 
@@ -22,9 +21,9 @@ Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngo
 
 | Đăng ký qua liên kết ngoài | Tình trạng dự án trên HustlySpace tại thời điểm chụp |
 |---|---|
-| [MIT $50K Vietnam](docs/submission/assets/evidence-external-dropoff.png) dùng luồng đăng ký ngoài nền tảng. | [Dự án](docs/submission/assets/evidence-projects-empty.png) hiển thị 0 đang hoạt động và 6 đã hoàn thành vào thời điểm chụp. |
+| [MIT $50K Vietnam](docs/submission/assets/evidence-external-dropoff.png) (một cuộc thi trong web) dùng luồng đăng ký ngoài nền tảng. | [Dự án](docs/submission/assets/evidence-projects-empty.png) hiển thị 0 đang hoạt động và 6 đã hoàn thành vào thời điểm chụp. |
 
-**Enhance + Expand.** Đội soi nháp ngay trong Pool. Giám khảo chấm bản mới nhất và trả điểm kèm trích dẫn. Thư viện giữ kín chi tiết lúc thi (t), mở hồ sơ được đồng ý sau công bố (t+1). Chủ bài có thể tạo dự án tại `/projects` rồi cập nhật tiến độ. Chỉ số đội muốn đo sau thí điểm là tỷ lệ đội cập nhật dự án trong 30 ngày sau giải.
+**Enhance + Expand.** Đội soi nháp ngay trong Pool. Giám khảo chấm bản mới nhất và trả điểm kèm trích dẫn. Thư viện giữ kín chi tiết lúc thi , mở hồ sơ được đồng ý sau công bố . Chủ bài có thể tạo dự án tại `projects` rồi cập nhật tiến độ. Chỉ số đội muốn đo sau thí điểm là tỷ lệ đội cập nhật dự án trong 30 ngày sau giải.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
