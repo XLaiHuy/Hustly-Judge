@@ -1,5 +1,11 @@
-import { useRef, useState, useEffect } from "react";
-import { Paperclip, Link2, ArrowUp } from "lucide-react";
+import {
+  useRef,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  type ReactNode,
+} from "react";
+import { Paperclip, Link2, ArrowUp, FileText, X } from "lucide-react";
 import { useCopy } from "../i18n";
 export type Draft = {
   draftText: string;
@@ -17,6 +23,7 @@ export const blank: Draft = {
   images: [],
 };
 export const docs = ".pdf,.docx,.txt";
+const linkKeys = ["demoUrl", "repoUrl", "slideOrDriveUrl"] as const;
 function Thumb({ file }: { file: File }) {
   const [url, set] = useState("");
   useEffect(() => {
@@ -24,7 +31,42 @@ function Thumb({ file }: { file: File }) {
     set(u);
     return () => URL.revokeObjectURL(u);
   }, [file]);
-  return url ? <img width={42} height={42} alt={file.name} src={url} /> : null;
+  return url ? <img width={30} height={30} alt="" src={url} /> : null;
+}
+function Chip({
+  name,
+  icon,
+  remove,
+  edit,
+}: {
+  name: string;
+  icon: ReactNode;
+  remove: () => void;
+  edit?: () => void;
+}) {
+  const t = useCopy();
+  return (
+    <div className="composer-chip">
+      {icon}
+      {edit ? (
+        <button type="button" className="chip-name" title={name} onClick={edit}>
+          {name}
+        </button>
+      ) : (
+        <span className="chip-name" title={name}>
+          {name}
+        </span>
+      )}
+      <button
+        type="button"
+        className="chip-remove"
+        aria-label={t("Xóa ", "Remove ") + name}
+        onClick={remove}
+      >
+        <X size={14} />
+      </button>
+    </div>
+  );
 }
 export function LinkFields({
   value: v,
@@ -37,8 +79,8 @@ export function LinkFields({
 }) {
   const t = useCopy();
   return (
-    <div className="jrow">
-      {(["demoUrl", "repoUrl", "slideOrDriveUrl"] as const).map((k) =>
+    <div className="jrow link-fields">
+      {linkKeys.map((k) =>
         k === "repoUrl" && !github ? null : (
           <label key={k}>
             {k === "repoUrl"
@@ -75,8 +117,20 @@ export function PreFlightComposer({
 }) {
   const t = useCopy(),
     input = useRef<HTMLInputElement>(null),
+    textarea = useRef<HTMLTextAreaElement>(null),
     [links, set] = useState(false),
     [warning, warn] = useState("");
+  const hasChips = Boolean(
+    v.file ||
+    v.images.length ||
+    (!links && (v.demoUrl || v.repoUrl || v.slideOrDriveUrl)),
+  );
+  useLayoutEffect(() => {
+    const el = textarea.current;
+    if (!el || CSS.supports("field-sizing", "content")) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }, [v.draftText]);
   function attach(files: FileList) {
     const next = { ...v, images: [...v.images] };
     warn("");
@@ -116,38 +170,54 @@ export function PreFlightComposer({
         run();
       }}
     >
-      <div className="jrow">
-        {v.file && (
-          <button
-            type="button"
-            onClick={() => update({ ...v, file: undefined })}
-          >
-            {v.file.name} ×
-          </button>
-        )}
-        {v.images.map((f, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() =>
-              update({ ...v, images: v.images.filter((x) => x !== f) })
-            }
-          >
-            <Thumb file={f} /> ×
-          </button>
-        ))}
-        {!links &&
-          (["demoUrl", "repoUrl", "slideOrDriveUrl"] as const).map(
-            (k) =>
-              v[k] && (
-                <button key={k} type="button" onClick={() => set(true)}>
-                  {v[k].slice(0, 35)}
-                </button>
-              ),
+      {hasChips && (
+        <div className="jrow composer-chips">
+          {v.file && (
+            <Chip
+              name={v.file.name}
+              icon={<FileText size={17} />}
+              remove={() => update({ ...v, file: undefined })}
+            />
           )}
-      </div>
+          {v.images.map((f, i) => (
+            <Chip
+              key={i}
+              name={f.name}
+              icon={<Thumb file={f} />}
+              remove={() =>
+                update({ ...v, images: v.images.filter((x) => x !== f) })
+              }
+            />
+          ))}
+          {!links &&
+            linkKeys.map(
+              (k) =>
+                v[k] && (
+                  <Chip
+                    key={k}
+                    name={v[k]}
+                    icon={<Link2 size={16} />}
+                    edit={() => set(true)}
+                    remove={() => update({ ...v, [k]: "" })}
+                  />
+                ),
+            )}
+        </div>
+      )}
       <textarea
-        rows={3}
+        ref={textarea}
+        rows={1}
+        onKeyDown={(e) => {
+          if (
+            e.key === "Enter" &&
+            !e.shiftKey &&
+            !e.nativeEvent.isComposing &&
+            e.keyCode !== 229
+          ) {
+            e.preventDefault();
+            if (!busy && !e.repeat) e.currentTarget.form?.requestSubmit();
+          }
+        }}
         aria-label={t("Bản nháp", "Draft")}
         placeholder={
           chat
@@ -168,7 +238,7 @@ export function PreFlightComposer({
       />
       {links && <LinkFields value={v} update={update} github={github} />}
       {warning && <p role="alert">{warning}</p>}
-      <div className="jrow">
+      <div className="jrow composer-toolbar">
         <input
           hidden
           type="file"
@@ -184,7 +254,7 @@ export function PreFlightComposer({
           <Paperclip size={15} />
           {t("Đính kèm", "Attach")}
         </button>
-        <button type="button" onClick={() => set(!links)}>
+        <button type="button" aria-expanded={links} onClick={() => set(!links)}>
           <Link2 size={16} />
           {links ? t("Xong", "Done") : t("Gắn link", "Add links")}
         </button>

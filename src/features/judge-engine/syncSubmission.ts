@@ -231,6 +231,15 @@ export async function syncReviewToSubmission(
   });
   if (!row.sourceSubmissionId || !row.review) return;
   const { totalScore, decision, humanFeedback } = row.review;
+  const advancing = decision === "selected_top_n";
+  const prev = await tx.submission.findUniqueOrThrow({
+    where: { id: row.sourceSubmissionId },
+    select: { score: true, feedback: true, advancing: true },
+  });
+  const changed =
+    prev.score !== totalScore ||
+    (prev.feedback ?? "") !== (humanFeedback ?? "") ||
+    prev.advancing !== advancing;
   const sub = await tx.submission.update({
     where: {
       id: row.sourceSubmissionId,
@@ -239,12 +248,13 @@ export async function syncReviewToSubmission(
     data: {
       score: totalScore,
       feedback: humanFeedback,
-      advancing: decision === "selected_top_n",
+      advancing,
       revisionStatus: "locked",
       reopenedForResubmit: false,
     },
     include: { team: { include: { members: true } }, round: true },
   });
+  if (!changed) return;
   await notify(
     tx,
     sub.team.members.map((m) => m.userId),

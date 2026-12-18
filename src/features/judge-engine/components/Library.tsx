@@ -8,6 +8,7 @@ type Item = {
   title: string;
   teamName: string;
   badge: string;
+  advancing?: boolean;
   redacted: boolean;
   mine: boolean;
   round: Round;
@@ -177,6 +178,7 @@ export function Library({
           {manage && (
             <BadgeSelect
               n={current.round.topN}
+              advancing={current.advancing === true}
               value={current.badge}
               onChange={(v) =>
                 v !== "none"

@@ -307,9 +307,66 @@ try {
   await student();
   await api(teams, submit, 409);
   await api("judge/attachment?submissionId=" + submissionId, undefined, 403);
+  const member = await browser.newContext({
+    baseURL: base,
+    storageState: await page.context().storageState(),
+  });
+  async function notificationCount() {
+    const res = await member.request.get("/api/notifications");
+    assert.equal(res.status(), 200);
+    return (await res.json()).length;
+  }
   await login("organizer");
+  const nominate = (showcaseBadge, status = 200) =>
+    api("judge/consent", { submissionId, showcaseBadge }, status);
+  const changeBadge = (showcaseBadge, status = 200) =>
+    api("judge/showcase", { submissionId, showcaseBadge }, status, "PATCH");
+  const beforeNomination = await notificationCount();
+  for (let i = 0; i < 2; i++) {
+    assert.equal(
+      (await nominate("highlight")).teamConsentStatus,
+      "pending_team",
+    );
+    assert.equal(await notificationCount(), beforeNomination + 1);
+  }
+  for (const badge of ["top_n", "winner", "runner_up"]) {
+    await nominate(badge, 409);
+    await changeBadge(badge, 409);
+  }
+  await nominate("reference");
+  await changeBadge("highlight");
+  await changeBadge("reference");
+  assert.equal(await notificationCount(), beforeNomination + 1);
+  const evaluate = (decision) =>
+    api("judge/evaluate", { ...evaluation, decision }, 200, "PATCH");
+  const beforeGrade = await notificationCount();
+  for (let i = 0; i < 2; i++) {
+    await evaluate("selected_top_n");
+    assert.equal(await notificationCount(), beforeGrade + 1);
+  }
+  await member.close();
+  const retained = await evaluate("not_selected");
+  assert.equal(retained.showcaseBadge, "reference");
+  assert.equal(retained.optInShowcase, true);
+  for (const decision of ["not_selected", "pending"]) {
+    await evaluate("selected_top_n");
+    await nominate("top_n");
+    await changeBadge("winner");
+    const cleared = await evaluate(decision);
+    assert.equal(cleared.showcaseBadge, "none");
+    assert.equal(cleared.optInShowcase, false);
+    await nominate("runner_up", 409);
+  }
+  console.log("Badge eligibility, demotion and member notification counts OK");
   await page.goto(desk);
   await mine.click();
+  const badgeSelect = page.getByLabel("Library badge", { exact: true });
+  assert.deepEqual(
+    await badgeSelect.evaluate((select) =>
+      [...select.options].filter((o) => o.disabled).map((o) => o.value),
+    ),
+    ["top_n", "winner", "runner_up"],
+  );
   await page.locator(".criterion-title").first().click();
   await page.getByPlaceholder("Review instruction").fill("Verify cost");
   const checked = page.waitForResponse((r) => r.url().endsWith("/recheck"));
@@ -319,6 +376,9 @@ try {
   const chosen = page.waitForResponse((r) => r.url().endsWith("/evaluate"));
   await btn("Select for Top 8").click();
   assert.equal((await (await chosen).json()).decision, "selected_top_n");
+  await badgeSelect.locator('option[value="winner"]:enabled').waitFor({
+    state: "attached",
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await snap("judge-mobile");
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -360,6 +420,7 @@ try {
     ).items.find((x) => x.id === submissionId);
   const hidden = await publicItem();
   assert.ok(hidden.redacted && !hidden.summary && !hidden.screenshot);
+  assert.ok(!("advancing" in hidden));
   await api("judge/showcase", { submissionId }, 403);
   await login("organizer");
   await page.goto("/organizer/competitions/demo-1#4");
@@ -414,10 +475,11 @@ try {
     submissionId: newest[0].id,
     showcaseBadge: "reference",
   });
-  assert.ok(
+  assert.equal(
     (
       await api("judge/showcase?badge=reference&competitionId=demo-1")
-    ).items.some((x) => x.id === newest[0].id),
+    ).items.find((x) => x.id === newest[0].id)?.advancing,
+    false,
   );
   await api("judge/consent", {
     submissionId: newest[0].id,

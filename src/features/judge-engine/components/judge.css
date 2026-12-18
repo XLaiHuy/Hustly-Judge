@@ -173,24 +173,107 @@
   outline: 1px solid var(--copper);
 }
 .judge .composer textarea {
+  display: block;
   field-sizing: content;
-  min-height: 82px;
-  max-height: 260px;
+  min-height: 72px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px 2px;
   border: 0;
   background: transparent;
   outline: none;
-  resize: vertical;
+  resize: none;
   font-size: 16px;
 }
-.composer .jrow + .jrow {
+.composer-chips {
+  margin-bottom: 8px;
+}
+.composer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 4px 3px 8px;
+  border: 1px solid var(--jline);
+  border-radius: 10px;
+  background: var(--tint);
+  font-size: 12px;
+}
+.composer-chip > :is(img, svg) {
+  flex: none;
+  color: var(--copper);
+}
+.composer-chip img {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.judge .composer-chip button {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+.judge .composer-chip .chip-name {
+  display: block;
+  min-width: 0;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-chip .chip-remove {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.judge .composer .link-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-items: end;
+  gap: 10px;
+  margin-block: 6px 12px;
+}
+.composer .link-fields label {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.judge .composer .link-fields input {
+  display: block;
+  margin-top: 4px;
+  height: 40px;
+  padding: 0 10px;
+  color: var(--text);
+  font-size: 14px;
+  border: 1px solid var(--jline);
+}
+.judge .composer-toolbar {
+  flex-wrap: nowrap;
   margin-top: 10px;
 }
+.judge .composer-toolbar button {
+  min-height: 40px;
+  white-space: nowrap;
+}
 .judge .composer .send {
+  flex: none;
   border-radius: 50%;
   width: 40px;
   height: 40px;
   margin-left: auto;
   padding: 0;
+}
+@media (max-width: 600px) {
+  .judge .composer-toolbar button {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .judge .composer .link-fields input {
+    font-size: 16px;
+  }
 }
 .suggestions {
   display: grid;

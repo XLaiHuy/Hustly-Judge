@@ -23,7 +23,7 @@ import { AgentMcpDrawer } from "./AgentMcpDrawer";
 import { Library } from "./Library";
 import { Heatmap, Upload } from "./DeskActions";
 import { RubricEditor } from "./Rubric";
-import { presets, total, scoreValues } from "../contracts";
+import { advancingBadges, presets, total, scoreValues } from "../contracts";
 import { useCopy } from "../i18n";
 type Competition = {
   id: string;
@@ -412,11 +412,15 @@ function Review({
       scoreValues(criteria, r.aiScoresJson, r.humanScoresJson),
     ),
     [feedback, write] = useState(r.humanFeedback ?? ""),
-    [badge, choose] = useState(r.showcaseBadge),
+    [draftBadge, choose] = useState<string>(),
     [active, expand] = useState(-1),
     [hint, note] = useState(""),
     [msg, tell] = useState(""),
     [busy, wait] = useState(false);
+  const advancing = r.decision === "selected_top_n";
+  const selectedBadge = draftBadge ?? r.showcaseBadge;
+  const badge =
+    !advancing && advancingBadges.has(selectedBadge) ? "none" : selectedBadge;
   // Preserve unsaved scores until the server commits the new rubric.
   const scores = preview
     ? scoreValues(preview, r.aiScoresJson, r.humanScoresJson)
@@ -678,10 +682,15 @@ function Review({
                 {t("Mở lại cho đội nộp bổ sung", "Reopen for resubmission")}
               </button>
             )}
-            <label>
+            <div>
               {t("Nhãn thư viện", "Library badge")} · {t(s.teamConsentStatus)}
-              <BadgeSelect value={badge} onChange={choose} n={round.topN} />
-            </label>
+              <BadgeSelect
+                value={badge}
+                onChange={choose}
+                n={round.topN}
+                advancing={advancing}
+              />
+            </div>
             <button
               disabled={busy}
               onClick={() => act("consent", { showcaseBadge: badge })}

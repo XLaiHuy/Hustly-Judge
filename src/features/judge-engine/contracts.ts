@@ -26,6 +26,7 @@ export const picks = z
   .array(z.object({ label, selected: z.boolean() }))
   .max(12);
 export const score = z.number().int().min(1).max(5);
+export const advancingBadges = new Set(["top_n", "winner", "runner_up"]);
 export const assessment = z.object({
   name: label,
   score,
