@@ -10,9 +10,9 @@ Phan Cao Huy · AI Energy &nbsp; / &nbsp; Nguyễn Quốc Minh Tân · Technical
 
 Khi đội mở trang kết quả, họ muốn biết vì sao mình dừng ở vòng đầu, nên sửa gì và có thể học từ bài nào. Nếu bản nộp nằm trong Drive, điểm nằm trên Sheet và nhận xét nằm trong tin nhắn riêng, trang cuộc thi khó trả lời cả ba câu hỏi.
 
-Trong ảnh chụp Discover của đội, **145/212 cuộc thi (68,4%)** nằm ngoài nhóm Hackathon. Đây là cách ước lượng tỷ trọng giải phi lập trình theo phân loại trên trang. Một đội Case cần chứng minh ngân sách khả thi. Một đội Debate phải bảo vệ lập luận. Yêu cầu cả hai nộp GitHub sẽ bỏ sót phần đáng chấm nhất.
+Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngoài nhóm Hackathon. Đây là con số ước tính theo nhãn phân loại trên trang, không có nghĩa tất cả các cuộc thi này đều hoàn toàn không cần lập trình. Mỗi loại cuộc thi cần đánh giá những phần khác nhau: đội Case cần chứng minh giải pháp và ngân sách khả thi; đội Debate cần lập luận chặt chẽ và phản biện tốt. Nếu bắt tất cả đội nộp GitHub, ta có thể bỏ sót phần quan trọng nhất trong bài thi của họ.
 
-| Đăng ký qua liên kết ngoài | Sau cuộc thi |
+| Đăng ký qua liên kết ngoài | Tình trạng dự án trên HustlySpace tại thời điểm chụp |
 |---|---|
 | [MIT $50K Vietnam](docs/submission/assets/evidence-external-dropoff.png) dùng luồng đăng ký ngoài nền tảng. | [Dự án](docs/submission/assets/evidence-projects-empty.png) hiển thị 0 đang hoạt động và 6 đã hoàn thành vào thời điểm chụp. |
 
@@ -20,7 +20,7 @@ Trong ảnh chụp Discover của đội, **145/212 cuộc thi (68,4%)** nằm n
 
 ## 2. Trải nghiệm trực tuyến cho Ban Giám khảo
 
-**Prototype** · <a data-live-url href="https://hustly-judge.example.com">https://hustly-judge.example.com</a> · Địa chỉ tạm, sẽ thay bằng tên miền VPS HTTPS trước khi nộp Drive.
+**Prototype** · Link web
 
 Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai hồ sơ trình duyệt khác nhau để xem cả hai phía. Thanh trên cùng chuyển BTC / Thí sinh và VI / EN. Đổi góc nhìn vẫn giữ quyền của tài khoản đang đăng nhập.
 
@@ -28,23 +28,23 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 |---|---|---|
 | Organizer demo | OWNER | Vào `/organizer/judge-desk`, chọn vòng, chỉnh tiêu chí, chốt Top N và chọn nhóm nhận thông báo. |
 | Judge demo | JUDGE | Chấm 1–5, mở trích dẫn, rà lại một tiêu chí. Quyền công bố thuộc BTC. |
-| Student demo | Approved · Orbit Workshop | Vào `/competition/demo-1/pool?tab=rounds`, thử soi nháp rồi chuyển sang nộp chính thức. |
+| Student demo | Approved<br>Team: Orbit Workshop | Vào `/competition/demo-1/pool?tab=rounds`, thử soi nháp rồi chuyển sang nộp chính thức. |
 | Team Echo demo | Pending | Thử cùng một bản nháp. Đội được soi bài nhưng chưa thể nộp, API trả 403. |
 
-| Giải mẫu | Thể loại | Kịch bản kiểm tra |
+| Cuộc thi demo | Thể loại | Kịch bản kiểm tra |
 |---|---|---|
-| `demo-1` · Orbit AI Challenge 2026 | Hackathon | 12 bài ở vòng 1, Top 8. Chuyển sang chung kết, Top 3. Thử demo lỗi và xem tác động lên điểm Prototype. |
-| `demo-2` · The Green Shift · Business Case | Case Competition | 6 bài. GitHub được ẩn. Xem slide và hỏi đội đã tính chi phí thu hồi chai chưa. |
-| `demo-3` · Launchpad Vietnam · Startup Pitch | Pitch / Startup | 5 bài. Xem Thư viện bằng tài khoản khách trước và sau khi BTC công bố. |
-| `demo-4` · Ocean Data Fellowship | Research / Paper | 3 bài. Khi k < 5, tỷ lệ trùng và bản đồ lỗi bị ẩn. |
-| `demo-5` · Saigon Policy Forum · MUN | Debate / MUN | 5 bài. Đọc văn bản lập trường, đối chiếu bằng chứng và phương án đàm phán. |
+| `demo-1` · Orbit AI Challenge 2026 | Hackathon | 12 bài ở Vòng 1, chọn Top 8. Chuyển sang Chung kết, chọn Top 3. Thử link demo lỗi và xem ảnh hưởng tới điểm Prototype. |
+| `demo-2` · The Green Shift · Business Case | Case Competition | 6 bài. GitHub được ẩn. Xem slide và kiểm tra đội đã tính chi phí thu hồi chai vào ngân sách chưa. |
+| `demo-3` · Launchpad Vietnam · Startup Pitch | Pitch / Startup | 5 bài. Mở Thư viện bằng tài khoản khách trước và sau khi BTC công bố bài. |
+| `demo-4` · Ocean Data Fellowship | Research / Paper | 3 bài. Vì số bài ít hơn 5, hệ thống ẩn tỷ lệ tương đồng và bản đồ lỗi để tránh lộ thông tin của từng đội. |
+| `demo-5` · Saigon Policy Forum · MUN | Debate / MUN | 5 bài. Đọc văn bản lập trường, đối chiếu bằng chứng và đánh giá phương án đàm phán. |
 | `demo-6` · Hustly Design & Film Jam | Thiết kế / Sáng tạo | 5 bài. Kiểm tra kịch bản, hình ảnh, kế hoạch sản xuất và tài liệu công khai. |
 
 ## 3. Từ bản nháp đến dự án Hustly
 
 ![Năm bước từ khám phá đến dự án và mùa thi kế tiếp](docs/submission/assets/hustly-3d-flow.gif)
 
-| Màn hình thật · V2.6 | Điều cần quan sát |
+| Giao diện | Quan sát |
 |---|---|
 | [![Soi bài](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Thí sinh · Soi bài** — Đính kèm ảnh, PDF, DOCX, TXT hoặc link. Xem kết luận trước, mở từng tiêu chí để đọc bằng chứng và cách sửa. Năm câu phản biện có ô trả lời riêng. Nháp chưa được gửi cho BTC. |
 | [![Bàn chấm](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **BTC · Bàn chấm** — Chọn đội ở cột trái, đọc hồ sơ 4 mục ở giữa, đối chiếu gợi ý và ghi điểm bên phải. Nộp v2 thay v1 trong hàng đợi. Sau khi chấm, đội cần BTC mở khóa để nộp lại. |
@@ -54,17 +54,15 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 
 ![Bốn tầng kiến trúc Hustly Judge Engine](docs/submission/assets/architecture-stack-diagram.png)
 
-Sơ đồ dựng theo [stack-diagram](https://github.com/caru-ini/stack-diagram), dùng logo từ [SVGL](https://svgl.app/) và [Devicon](https://devicon.dev/).
+**Hybrid AI + Deterministic Guardrails**
 
-> **Hybrid AI + Deterministic Guardrails**
->
-> AI tìm dẫn chứng và gợi ý. Thiếu demo công khai hoặc demo hỏng, điểm **AI đề xuất** cho Prototype tối đa 2/5, còn 1/5 nếu thiếu cả demo, repo và ảnh. Giám khảo chấm, BTC chốt Top N.
->
-> API trả 409 nếu đội chưa qua vòng nhận nhãn Top N, Quán quân hoặc Á quân. Đội vẫn có thể được gắn Ý tưởng nổi bật hoặc Bài tham khảo. Hạ quyết định sẽ gỡ nhãn yêu cầu qua vòng. Lưu lại cùng điểm, nhận xét và trạng thái qua vòng hoặc đề cử lại khi đang chờ duyệt không tạo thông báo trùng.
->
-> Web Probe chặn SSRF. MCP yêu cầu xác thực (401) và giới hạn tần suất (429). Thống kê lỗi và tỷ lệ trùng chỉ mở khi k ≥ 5 đội.
+AI tìm dẫn chứng và gợi ý. Thiếu demo công khai hoặc demo hỏng, điểm **AI đề xuất** cho Prototype tối đa 2/5, còn 1/5 nếu thiếu cả demo, repo và ảnh. Giám khảo chấm, BTC chốt Top N.
 
-| Tầng | Công nghệ | Trách nhiệm |
+API trả 409 nếu đội chưa qua vòng nhận nhãn Top N, Quán quân hoặc Á quân. Đội vẫn có thể được gắn Ý tưởng nổi bật hoặc Bài tham khảo. Hạ quyết định sẽ gỡ nhãn yêu cầu qua vòng. Lưu lại cùng điểm, nhận xét và trạng thái qua vòng hoặc đề cử lại khi đang chờ duyệt không tạo thông báo trùng.
+
+Web Probe chặn SSRF. MCP yêu cầu xác thực (401) và giới hạn tần suất (429). Thống kê lỗi và tỷ lệ trùng chỉ mở khi k ≥ 5 đội.
+
+| Tầng | Công nghệ | Chức năng |
 |---|---|---|
 | Web | Next.js 16.5, React 19, TypeScript, Tailwind CSS 3.4 | Một header, hai góc nhìn, VI/EN, sáng/tối. Phản hồi soi bài truyền qua SSE. |
 | API và quyền | Route Handlers, Zod v4, jose JWT, Playwright Chromium | OWNER / ADMIN / JUDGE / VIEWER. `POST /api/mcp` dùng JSON-RPC 2.0, phiên đăng nhập hoặc Bearer `MCP_API_KEY`. Web Probe chạy tối đa 2 context cùng lúc. |
