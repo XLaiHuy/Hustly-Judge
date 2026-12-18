@@ -10,8 +10,20 @@
 
 # Hustly Judge Engine
 
+![HACK@HUSTLY 2026](https://img.shields.io/badge/HACK%40HUSTLY_2026-Team_TH-c66b3d?style=flat-square)
+![Hướng phát triển](https://img.shields.io/badge/Hướng_phát_triển-Enhance_%2B_Expand-1f2937?style=flat-square)
+![Phạm vi](https://img.shields.io/badge/HustlySpace-Mọi_loại_hình_cuộc_thi-334155?style=flat-square)
 
-Phan Cao Huy AI Energy &nbsp; / &nbsp; Nguyễn Quốc Minh Tân AI Hihihi
+> **Bài dự thi HACK@HUSTLY 2026 của Đội TH**, trả lời câu hỏi: *"If you were hustlyspace's founder tomorrow, what would you build next?"*
+>
+> **Hustly Judge Engine** là không gian rà soát bài nộp, chấm thi và lưu giữ sản phẩm gắn trực tiếp vào HustlySpace cho mọi loại hình cuộc thi — giúp sinh viên chuẩn bị bài sát tiêu chí trước giờ nộp, ban tổ chức chấm điểm minh bạch ngay trên nền tảng, và các đội tiếp tục phát triển bài thi thành dự án thực tế sau khi giải khép lại.
+>
+> *Nói ngắn gọn hơn: để sinh viên không còn phải mở cùng lúc HustlySpace + ChatGPT + Google Forms, còn ban tổ chức chấm bài lúc 2 giờ sáng không còn phải mở 47 tab Drive rồi gặp dòng chữ kinh điển **"Bạn cần yêu cầu quyền truy cập"**.*
+
+| Thành viên | Vai trò |
+|---|---|
+| **Phan Cao Huy** | `AI Energy` |
+| **Nguyễn Quốc Minh Tân** | `Technical Leader` |
 
 ## 1. Điều gì xảy ra với bài làm sau ngày công bố?
 
@@ -229,5 +241,16 @@ node scripts/export-submission.mjs --url=https://your-domain --previews-dir=outp
 Lệnh xuất [FounderMemo.pdf](docs/submission/FounderMemo.pdf), kiểm tra A4, ảnh, liên kết và kết xuất ảnh xem trước. `--url` chỉ thay trong bản xuất. Cập nhật `data-live-url` ở hai README và HTML, đồng thời sửa link trong Markdown trước khi phát hành.
 
 Thư mục Drive `TH_HACK@HUSTLY_2026` chỉ chứa `FounderMemo.pdf` (1 trang A4) và `Video.mp4` (tối đa 3 phút). Bật quyền xem cho người có liên kết, thử cả hai URL bằng cửa sổ chưa đăng nhập và nộp link thư mục qua HustlySpace trước **23:59 ngày 19/12/2026**. Giữ prototype truy cập được đến hết 20/12/2026.
+
+</details>
+
+<details>
+<summary>Góc nhỏ dành cho Ban Giám khảo đang chấm bài đêm khuya (bấm mở nếu cần chút năng lượng)</summary>
+
+<br>
+
+![BTC chấm bài lúc 2 giờ sáng: Trước và sau khi có Hustly Judge](assets/readme/meme-2am-judging.png)
+
+*Không có chú chuột hamster đội mũ sắt hay chú ma đội nón lá nào trên HustlySpace bị làm phiền trong quá trình thử tải 100 người dùng.*
 
 </details>
