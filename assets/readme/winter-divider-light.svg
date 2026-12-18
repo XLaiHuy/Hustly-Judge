@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="38" viewBox="0 0 1200 38" role="img" aria-label="Winter section divider">
+    <path d="M0 21 H480 M720 21 H1200" fill="none" stroke="#527D9C" stroke-opacity=".48" stroke-width="1.5"/>
+    <path d="M532 27 L546 8 L560 27Z M559 27 L575 3 L591 27Z M590 27 L605 10 L620 27Z" fill="#527D9C" opacity=".8"/>
+    <path d="M535 22 L546 8 L557 22Z M563 21 L575 3 L587 21Z M593 22 L605 10 L617 22Z" fill="#F0F8FC"/>
+    <path d="M518 30 Q575 25 633 30" fill="none" stroke="#527D9C" stroke-opacity=".5" stroke-width="1.5"/>
+    <circle cx="647" cy="13" r="2" fill="#527D9C" opacity=".6"/><circle cx="661" cy="23" r="1.5" fill="#527D9C" opacity=".45"/>
+  </svg>

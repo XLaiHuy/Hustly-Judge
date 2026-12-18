@@ -1,3 +1,11 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/winter-banner-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/winter-banner-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-banner-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme/winter-banner-light.gif">
+  <img src="assets/readme/winter-banner-light.gif" alt="Hustly Judge Engine — Soi bài, chấm có dẫn chứng và tiếp nối sau cuộc thi giữa phong cảnh núi rừng mùa đông" width="1200">
+</picture>
+
 [Tiếng Việt](README.md) · [English](README.en.md) &nbsp; / &nbsp; [Founder Memo (1 trang A4 PDF)](docs/submission/FounderMemo.pdf) · [Báo cáo kiểm thử kỹ thuật](docs/submission/TECHNICAL_QA_REPORT.md)
 
 # Hustly Judge Engine
@@ -17,6 +25,11 @@ Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngo
 | [MIT $50K Vietnam](docs/submission/assets/evidence-external-dropoff.png) dùng luồng đăng ký ngoài nền tảng. | [Dự án](docs/submission/assets/evidence-projects-empty.png) hiển thị 0 đang hoạt động và 6 đã hoàn thành vào thời điểm chụp. |
 
 **Enhance + Expand.** Đội soi nháp ngay trong Pool. Giám khảo chấm bản mới nhất và trả điểm kèm trích dẫn. Thư viện giữ kín chi tiết lúc thi (t), mở hồ sơ được đồng ý sau công bố (t+1). Chủ bài có thể tạo dự án tại `/projects` rồi cập nhật tiến độ. Chỉ số đội muốn đo sau thí điểm là tỷ lệ đội cập nhật dự án trong 30 ngày sau giải.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
+  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+</picture>
 
 ## 2. Trải nghiệm trực tuyến cho Ban Giám khảo
 
@@ -40,6 +53,11 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 | `demo-5` · Saigon Policy Forum · MUN | Debate / MUN | 5 bài. Đọc văn bản lập trường, đối chiếu bằng chứng và đánh giá phương án đàm phán. |
 | `demo-6` · Hustly Design & Film Jam | Thiết kế / Sáng tạo | 5 bài. Kiểm tra kịch bản, hình ảnh, kế hoạch sản xuất và tài liệu công khai. |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
+  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+</picture>
+
 ## 3. Từ bản nháp đến dự án Hustly
 
 ![Năm bước từ khám phá đến dự án và mùa thi kế tiếp](docs/submission/assets/hustly-3d-flow.gif)
@@ -49,6 +67,11 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 | [![Soi bài](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Thí sinh · Soi bài** — Đính kèm ảnh, PDF, DOCX, TXT hoặc link. Xem kết luận trước, mở từng tiêu chí để đọc bằng chứng và cách sửa. Năm câu phản biện có ô trả lời riêng. Nháp chưa được gửi cho BTC. |
 | [![Bàn chấm](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **BTC · Bàn chấm** — Chọn đội ở cột trái, đọc hồ sơ 4 mục ở giữa, đối chiếu gợi ý và ghi điểm bên phải. Nộp v2 thay v1 trong hàng đợi. Sau khi chấm, đội cần BTC mở khóa để nộp lại. |
 | [![Thư viện](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Thư viện · Dự án** — BTC đề cử, đội đồng ý và BTC công bố vòng. Khách xem 4 phần tóm tắt, mở bản chạy thử hoặc GitHub. Chủ bài cập nhật tiến độ, tạo Dự án Hustly hoặc thu hồi đồng ý công khai. |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
+  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+</picture>
 
 ## 4. Kiến trúc và quy tắc chấm
 
@@ -98,6 +121,11 @@ hustly-shell/
 Sáu bảng gồm `JudgeRound`, `JudgeSubmission`, `EvidenceChunk`, `JudgeReview`, `StressTestRun` và `ThemeClusterStat`. Xem [schema](prisma/schema.prisma), [luồng đồng bộ](src/features/judge-engine/syncSubmission.ts) và [hợp đồng MCP](src/app/api/mcp/route.ts).
 
 </details>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
+  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+</picture>
 
 ## 5. Chạy local và Docker Compose
 
@@ -159,6 +187,11 @@ npm run smoke
 
 Khóa NVIDIA và Gemini là tùy chọn. Để trống cả hai để thử chế độ thủ công. Bản demo chỉ dùng dữ liệu giả lập. Với VPS, đặt reverse proxy HTTPS trước cổng loopback, bật `SECURE_COOKIE=true` và tắt `DEMO_LOGIN` cho hệ thống dùng dữ liệu thật.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
+  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+</picture>
+
 ## 6. Kết quả kiểm chứng kỹ thuật
 
 | Hạng mục | Kết quả thực đo ngày 18/12/2026 |
@@ -173,6 +206,11 @@ Khóa NVIDIA và Gemini là tùy chọn. Để trống cả hai để thử ch�
 | Docker `1444901` | 7/7 migration, seed thành công, health 200 và Chromium chạy trong container. |
 
 [Đọc phương pháp đo, 43 luồng và giới hạn](docs/submission/TECHNICAL_QA_REPORT.md). Số liệu tải và NVIDIA thuộc đợt QA V2.5 trên máy cục bộ. V2.6, hotfix và Docker có bộ xác nhận riêng.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
+  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+</picture>
 
 ## 7. Quyền riêng tư, dữ liệu và giấy phép
 
