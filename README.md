@@ -23,7 +23,7 @@
 | Thành viên | Vai trò |
 |---|---|
 | **Phan Cao Huy** | `AI Energy` |
-| **Nguyễn Quốc Minh Tân** | `Technical Leader` |
+| **Nguyễn Quốc Minh Tân** | `AI Hihihi` |
 
 <p align="center">
   <img src="assets/readme/meme-2am-judging.png" alt="BTC chấm bài lúc 2 giờ sáng: Trước và sau khi có Hustly Judge" width="780">
@@ -209,20 +209,7 @@ Khóa NVIDIA và Gemini là tùy chọn. Để trống cả hai để thử ch�
   <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
 </picture>
 
-## 6. Kết quả kiểm chứng kỹ thuật
 
-| Hạng mục | Kết quả thực đo ngày 18/12/2026 |
-|---|---|
-| Hồi quy giao diện và nghiệp vụ | 43/43 ở lượt xác nhận, 42/43 qua mọi lần đo. Đổi thể loại Pitch có một lần mất 529,16 ms. |
-| Giao diện | 168 trạng thái, 1.504 nút và liên kết khả dụng. |
-| Tải cục bộ | 100 VU · 60 s · 5.830 yêu cầu · p95 **1.776 ms** · 0% lỗi HTTP trên 6 endpoint. |
-| Web Probe | 10/10 yêu cầu đồng thời đúng kỳ vọng, gồm cả 404 và đích bị chặn. |
-| AI | NVIDIA live 13/13 (100%) đúng nhà cung cấp và định dạng. Kiểm tra riêng chế độ thủ công khi thiếu khóa. |
-| MCP và SSRF | 14/14 ca đạt. |
-| V2.6 và hotfix `ad0c0bd` | 6 giải mẫu, kiểm tra nhãn, chống trùng thông báo và composer ở 1440/390 px. |
-| Docker `1444901` | 7/7 migration, seed thành công, health 200 và Chromium chạy trong container. |
-
-[Đọc phương pháp đo, 43 luồng và giới hạn](docs/submission/TECHNICAL_QA_REPORT.md). Số liệu tải và NVIDIA thuộc đợt QA V2.5 trên máy cục bộ. V2.6, hotfix và Docker có bộ xác nhận riêng.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
