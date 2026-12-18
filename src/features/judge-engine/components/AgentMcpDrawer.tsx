@@ -1,260 +1,134 @@
-"use client";
 import { useState } from "react";
-import { api, Modal, probeLabel, errorText, type Round } from "./common";
+import { useCopy } from "../i18n";
+import { api, errorText, ProbeCard, type Entry, type Round } from "./common";
+import { AiModeBadge } from "./AiModeBadge";
 import type { Probe } from "../webProbe";
-type ToolResult = Probe & {
-  chunksByCriterion?: {
-    chunkKey: string | null;
-    name: string;
-    snippetText: string | null;
-  }[];
-  missingCriteria?: string[];
-  verdict?: string;
-  lines?: string[];
-};
-type Step = { name: string; status: string; json?: string };
 export function AgentMcpDrawer({
-  close,
-  text,
-  url,
   round,
-  apply,
-  jump,
+  entry: s,
 }: {
-  close: () => void;
-  text: string;
-  url?: string | null;
   round: Round;
-  apply?: (s: string) => void;
-  jump?: (key: string) => void;
+  entry: Entry;
 }) {
-  const [wide, expand] = useState(false),
-    [cmd, set] = useState(""),
-    [steps, show] = useState<Step[]>([]),
+  const t = useCopy(),
+    [q, write] = useState(""),
     [busy, wait] = useState(false),
-    [note, write] = useState(""),
-    [key, cite] = useState(""),
-    [error, notify] = useState("");
-  async function run(command: string) {
-    const [action, link] = command.trim().split(/\s+/);
-    const trace: Step[] = [];
-    async function call(name: string, args?: object) {
-      const request = {
-        jsonrpc: "2.0",
-        id: trace.length + 1,
-        method: args ? "tools/call" : "tools/list",
-        params: args ? { name, arguments: args } : {},
-      };
-      trace.push({ name, status: "Đang chạy…" });
-      show([...trace]);
-      const response = await api<{
-        error?: { message: string };
-        result: { structuredContent?: ToolResult; isError?: boolean };
-      }>("mcp", request);
-      if (response.error || response.result.isError)
-        throw Error(response.error?.message ?? "Công cụ không khả dụng");
-      const data = response.result.structuredContent;
-      const status = data?.missingCriteria
-        ? "Thiếu " + data.missingCriteria.length + " tiêu chí"
-        : data?.verdict
-          ? data.verdict + (data.mode === "manual" ? " · Thủ công" : " · AI")
-          : data
-            ? probeLabel(data)
-            : "Đã tải danh sách";
-      trace[trace.length - 1] = {
-        name,
-        status,
-        json: JSON.stringify(
-          { request, response },
-          (_, v) =>
-            typeof v === "string" && v.length > 3000
-              ? v.slice(0, 3000) + "…"
-              : v,
-          2,
-        ),
-      };
-      show([...trace]);
-      return data;
-    }
+    [chat, add] = useState<string[]>([]),
+    [trace, log] = useState<unknown[]>([]),
+    [probe, set] = useState<Probe>(),
+    [mode, badge] = useState<{
+      mode: string;
+      provider: string;
+      reason?: string;
+    }>();
+  async function ask(instruction: string, intent = "chat") {
     wait(true);
     write("");
-    notify("");
-    cite("");
+    add((c) => [...c, instruction]);
     try {
-      if (action === "/mcp") {
-        await call("tools/list");
-        return;
+      if (intent === "probe") {
+        const request = {
+          jsonrpc: "2.0",
+          id: Date.now(),
+          method: "tools/call",
+          params: {
+            name: "probe_web_prototype",
+            arguments: { url: s.demoUrl, roundId: round.id },
+          },
+        };
+        const r = await api<{ result: { structuredContent: Probe } }>(
+          "mcp",
+          request,
+        );
+        set(r.result.structuredContent);
+        log((x) => [...x, { request, response: r }]);
+      } else if (intent === "compare")
+        add((c) => [
+          ...c,
+          s.similarRefsJson
+            .map((r) => r.teamName + " · " + r.content)
+            .join("\n") || t("Chưa thấy ý tưởng gần", "No close matches"),
+        ]);
+      else {
+        const r = await api<{
+          answer: string;
+          mode: string;
+          provider: string;
+          reason?: string;
+        }>("judge/recheck", {
+          action: "chat",
+          intent,
+          instruction,
+          submissionId: s.id,
+          lang: t("vi", "en"),
+        });
+        add((c) => [...c, r.answer]);
+        badge(r);
       }
-      if (action === "/probe") {
-        if (!link && !url) throw Error("Nhập /probe và một URL công khai.");
-        await call("probe_web_prototype", { url: link || url });
-        return;
-      }
-      if (action !== "/feedback")
-        throw Error("Dùng /probe, /feedback hoặc /mcp.");
-      const evidence = await call("extract_rubric_evidence", {
-        textOrPdfBase64: text,
-        rubric: round.rubricJson,
-      });
-      const quote = evidence?.chunksByCriterion?.find((x) => x.chunkKey);
-      if (quote?.chunkKey) cite(quote.chunkKey);
-      const probe = url ? await call("probe_web_prototype", { url }) : null;
-      const advice = await call("stress_test_draft", {
-        roundId: round.id,
-        draftText: text.slice(0, 24000),
-      });
-      write(
-        [
-          quote
-            ? "Dẫn chứng " +
-              quote.name +
-              " (“" +
-              quote.snippetText?.slice(0, 100) +
-              "”)."
-            : "",
-          evidence?.missingCriteria?.length
-            ? "Cần bổ sung " + evidence.missingCriteria.join(", ") + "."
-            : "",
-          probe ? probeLabel(probe) : "",
-          advice?.lines
-            ?.filter((line) => !probe || !line.startsWith("Prototype ·"))
-            .join("\n"),
-        ]
-          .filter(Boolean)
-          .join("\n"),
-      );
     } catch (e) {
-      notify(errorText(e));
-      show(trace.map((s) => (s.json ? s : { ...s, status: "Lỗi" })));
+      add((c) => [...c, errorText(e)]);
     } finally {
       wait(false);
     }
   }
   return (
-    <Modal
-      title="Nhật ký quét & MCP"
-      subtitle={
-        apply
-          ? "Bàn chấm BTC · Kiểm tra link & trích dẫn"
-          : "Thí sinh · Nhật ký soi bài"
-      }
-      drawer={"drawer" + (wide ? " wide" : "")}
-      close={close}
-      tools={
+    <div className="jstack">
+      <h3>{t(s.title)}</h3>
+      {[
+        t("Kiểm tra lại bản chạy thử", "Recheck demo"),
+        t("So sánh đội trùng ý", "Compare related teams"),
+        t("Gợi ý 3 câu hỏi vấn đáp", "Suggest 3 interview questions"),
+        t("Viết lại nhận xét mềm hơn", "Soften feedback"),
+      ].map((x, i) => (
         <button
-          className="btn btn-ghost btn-sm"
-          id="drawerWideBtn"
-          onClick={() => expand(!wide)}
+          key={i}
+          disabled={busy || (!i && !s.demoUrl)}
+          onClick={() =>
+            ask(x, ["probe", "compare", "questions", "rewrite"][i])
+          }
         >
-          {wide ? "Thu gọn" : "Mở rộng"}
+          {x}
         </button>
-      }
-    >
-      <div className="drawer-body" id="drawerBody">
-        <div className="log-box" style={{ gap: 8 }}>
-          <div className="xs muted">
-            Chạy quét nhanh cho bài đang mở để lấy trích dẫn và thử bấm link
-            demo:
-          </div>
-          <div className="row">
-            <button
-              disabled={busy}
-              className="btn btn-brand"
-              onClick={() => run("/feedback")}
-            >
-              Quét bài đang mở
-            </button>
-            <button disabled={busy} className="btn" onClick={() => run("/mcp")}>
-              Xem JSON /api/mcp
-            </button>
-          </div>
-        </div>
-        {steps.map((s, i) => (
-          <div key={i} className="log-box" style={{ gap: 4 }}>
-            <div className="step-row">
-              <span>
-                {i + 1}. {s.name}
-              </span>
-              <span className="muted">{s.status}</span>
-            </div>
-            {s.json && (
-              <details open={s.name === "tools/list"}>
-                <summary className="xs">POST /api/mcp</summary>
-                <pre className="json">{s.json}</pre>
-              </details>
-            )}
-          </div>
-        ))}
-        {note && (
-          <div className="log-box" style={{ gap: 8 }}>
-            <strong className="xs">Đề xuất điền nhận xét</strong>
-            <div className="xs muted" style={{ whiteSpace: "pre-line" }}>
-              {note}
-            </div>
-            <div className="row">
-              {apply && (
-                <button
-                  className="btn btn-brand"
-                  onClick={() => {
-                    apply(note);
-                    close();
-                  }}
-                >
-                  Điền vào ô nhận xét
-                </button>
-              )}
-              {jump && key && (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    close();
-                    jump(key);
-                  }}
-                >
-                  Nhảy tới dẫn chứng
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-        {error && <span role="alert">{error}</span>}
-      </div>
+      ))}
+      {mode && <AiModeBadge {...mode} />}
+      <ProbeCard probe={probe} />
+      {chat.map((x, i) => (
+        <p key={i}>{t(x)}</p>
+      ))}
       <form
-        className="drawer-foot"
-        id="drawerForm"
+        className="jrow"
         onSubmit={(e) => {
           e.preventDefault();
-          run(cmd);
-          set("");
+          ask(q);
         }}
       >
-        <div className="row" style={{ gap: 5 }}>
-          {["/probe", "/feedback", "/mcp"].map((s) => (
-            <button
-              type="button"
-              disabled={busy}
-              className="btn btn-sm mono"
-              onClick={() => run(s)}
-              key={s}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        <div className="row" style={{ flexWrap: "nowrap" }}>
-          <input
-            type="text"
-            id="drawerInput"
-            value={cmd}
-            aria-label="Lệnh MCP"
-            placeholder="Gõ /probe, /feedback hoặc /mcp..."
-            onChange={(e) => set(e.target.value)}
-          />
-          <button type="submit" className="btn btn-brand" disabled={busy}>
-            Chạy
-          </button>
-        </div>
+        <input
+          required
+          placeholder={t("Hỏi về hồ sơ…", "Ask about the entry…")}
+          value={q}
+          onChange={(e) => write(e.target.value)}
+        />
+        <button disabled={busy}>{t("Gửi", "Send")}</button>
       </form>
-    </Modal>
+      <details>
+        <summary>
+          {t(
+            "Chế độ kỹ thuật · Nhật ký công cụ MCP",
+            "Technical mode · MCP tool log",
+          )}{" "}
+          (/api/mcp)
+        </summary>
+        <pre>
+          {JSON.stringify(
+            trace,
+            (k, v) =>
+              typeof v === "string" && v.length > 2000
+                ? v.slice(0, 2000) + "…"
+                : v,
+            2,
+          )}
+        </pre>
+      </details>
+    </div>
   );
 }

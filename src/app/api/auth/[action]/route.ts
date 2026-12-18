@@ -15,7 +15,10 @@ export async function POST(
       return;
     }
     if (action === "demo" && process.env.DEMO_LOGIN === "true") {
-      const id = "demo-" + z.enum(["student", "organizer"]).parse(b.role);
+      const id =
+        b.role === "echo"
+          ? "seed-member-sub_04"
+          : "demo-" + z.enum(["student", "organizer", "judge"]).parse(b.role);
       await db.user.findUniqueOrThrow({ where: { id } });
       return login(id);
     }

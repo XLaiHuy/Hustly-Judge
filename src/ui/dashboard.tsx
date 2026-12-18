@@ -43,7 +43,11 @@ function csv(rows: any[]) {
 }
 export default function Dashboard({ c, role }: any) {
   const [tab, set] = useState(0),
-    { v, field, run, alert } = useForm({ round: "All", role: "VIEWER" });
+    { v, field, run, alert } = useForm({
+      round: "All",
+      role: "VIEWER",
+      audienceScope: "all_teams",
+    });
   useEffect(() => set(Number(location.hash.slice(1)) || 0), []);
   const admin = ["OWNER", "ADMIN"].includes(role);
   function act(action: string, data: any) {
@@ -80,12 +84,12 @@ export default function Dashboard({ c, role }: any) {
       </a>
       <h1>{c.title}</h1>
       <div className="row">
-        {role === "OWNER" && (
+        {(admin || role === "JUDGE") && (
           <a
             className="btn"
             href={judge.route + "?competitionId=" + encodeURIComponent(c.id)}
           >
-            Chấm bài (Judge Desk)
+            <T s="Open Judge Desk" />
           </a>
         )}
         <a href={"/c/" + c.id}>
@@ -215,7 +219,9 @@ export default function Dashboard({ c, role }: any) {
           ])}
           {entries
             .filter(
-              (s: any) => !v.round || v.round === "All" || s.round === v.round,
+              (s: any) =>
+                (tab === 2 || s.advancing) &&
+                (!v.round || v.round === "All" || s.round === v.round),
             )
             .map((s: any) => (
               <section className="panel stack" key={s.id}>
@@ -233,38 +239,26 @@ export default function Dashboard({ c, role }: any) {
                   <T s={"Score"} /> {s.score ?? "—"} · {s.feedback}{" "}
                   {s.advancing && <T s={"Advancing"} />}
                 </strong>
-                {tab === 2 && role !== "VIEWER" && (
-                  <>
-                    {field(s.id, "Score (0–100)", "number", {
-                      min: 0,
-                      max: 100,
-                    })}
-                    {field(s.id + "feedback", "Judge Feedback", "textarea")}
-                    <button
-                      className="btn"
-                      onClick={() =>
-                        act("judge", {
-                          teamId: s.team.id,
-                          id: s.id,
-                          score: v[s.id],
-                          feedback: v[s.id + "feedback"],
-                        })
-                      }
-                    >
-                      <T s={"Save score"} />
-                    </button>
-                  </>
-                )}
-                {tab === 3 && admin && !s.advancing && (
-                  <button
-                    className="btn"
-                    onClick={() =>
-                      act("advance", { teamId: s.team.id, id: s.id })
-                    }
-                  >
-                    <T s={"Mark Advancing"} />
-                  </button>
-                )}
+                <div>
+                  v{s.versionNumber} · <T s={s.revisionStatus} />{" "}
+                  {s.advancing &&
+                    " · Top " +
+                      c.rounds.find((r: any) => r.id === s.roundId)?.judgeRound
+                        ?.topN}
+                </div>
+                <a
+                  className="btn alt"
+                  href={
+                    judge.route +
+                    "?competitionId=" +
+                    c.id +
+                    "&roundId=" +
+                    (c.rounds.find((r: any) => r.id === s.roundId)?.judgeRound
+                      ?.id ?? s.roundId)
+                  }
+                >
+                  <T s="Open on Judge Desk" />
+                </a>
               </section>
             ))}
         </>
@@ -273,19 +267,43 @@ export default function Dashboard({ c, role }: any) {
         <>
           {admin && (
             <>
-              {field("round", "Audience", [
-                "All",
-                ...c.rounds.map((r: any) => r.name),
+              {field("audienceScope", "Audience", [
+                "all_teams",
+                "approved_teams",
+                "advancing_teams",
+                "round_submitters",
               ])}
+              {v.audienceScope === "round_submitters" &&
+                field(
+                  "target",
+                  "Round",
+                  c.rounds.map((r: any) => r.name),
+                )}
               {field("message", "Announcement", "textarea")}
-              <button className="btn" onClick={() => act("announce", v)}>
+              <button
+                className="btn"
+                onClick={() =>
+                  act("announce", {
+                    ...v,
+                    targetRoundId: c.rounds.find(
+                      (r: any) => r.name === v.target,
+                    )?.id,
+                  })
+                }
+              >
                 <T s={"Post announcement"} />
               </button>
             </>
           )}
           {c.announcements.map((a: any) => (
             <p key={a.id}>
-              <T s={a.round} /> · {a.message}
+              <strong>
+                <T s={a.audienceScope} /> · <T s={a.round} /> ·{" "}
+                {a.recipientCount} <T s="recipients" /> · {a.readers.length}/
+                {a.recipientCount} <T s="read" /> · <T s={a.emailStatus} />
+              </strong>
+              <br />
+              {a.message}
             </p>
           ))}
         </>

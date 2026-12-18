@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { body, handle, fail } from "@/lib/session";
-import { managed } from "@/features/judge-engine/server";
+import { requireJudgeAccess } from "@/features/judge-engine/accessControl";
+import { syncReviewToSubmission } from "@/features/judge-engine/syncSubmission";
 import { score, rubric, total, label } from "@/features/judge-engine/contracts";
 export function PATCH(req: Request) {
   return handle(async () => {
@@ -10,14 +11,20 @@ export function PATCH(req: Request) {
         submissionId: label,
         scores: z.array(score),
         feedback: z.string().max(6000),
-        optInShowcase: z.boolean(),
+        optInShowcase: z.boolean().optional(),
         decision: z.enum(["pending", "selected_top_n", "not_selected"]),
       })
       .parse(await body(req));
     const row =
       (await db.judgeSubmission.findUnique({ where: { id: submissionId } })) ??
       fail("Không có bài", 404);
-    const round = await managed(row.roundId);
+    const { round, user, manage } = await requireJudgeAccess(
+      row.roundId,
+      "grade",
+    );
+    if (row.revisionStatus === "superseded") fail("Superseded", 409);
+    if (!manage && (decision !== "pending" || optInShowcase)) fail();
+    if (optInShowcase) fail("Use the nomination workflow", 400);
     const criteria = rubric.parse(round.rubricJson);
     if (criteria.length !== scores.length) fail("Kiểm tra lại barem", 400);
     return db.$transaction(
@@ -26,14 +33,17 @@ export function PATCH(req: Request) {
           decision === "selected_top_n" &&
           (await tx.judgeReview.count({
             where: {
-              submission: { roundId: round.id },
+              submission: {
+                roundId: round.id,
+                revisionStatus: { not: "superseded" },
+              },
               submissionId: { not: submissionId },
               decision,
             },
           })) >= round.topN
         )
           fail("Đã đủ Top " + round.topN, 409);
-        return tx.judgeReview.update({
+        const review = await tx.judgeReview.update({
           where: { submissionId },
           data: {
             humanScoresJson: Object.fromEntries(
@@ -41,10 +51,13 @@ export function PATCH(req: Request) {
             ),
             humanFeedback: feedback,
             totalScore: total(criteria, scores),
-            decision,
-            optInShowcase,
+            decision: manage ? decision : undefined,
+            gradedByName: user.name,
+            gradedByUserId: user.id,
           },
         });
+        await syncReviewToSubmission(submissionId, tx);
+        return review;
       },
       { isolationLevel: "Serializable" },
     );

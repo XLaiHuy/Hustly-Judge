@@ -45,6 +45,7 @@ export const types = [
   "Pitch / Startup",
   "Research / Paper",
   "Debate / MUN",
+  "Thiết kế / Sáng tạo",
 ];
 export const categories: Record<string, string[]> = {
   "Technology & Engineering": ["AI", "Software", "Robotics"],

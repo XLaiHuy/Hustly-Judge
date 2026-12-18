@@ -2,11 +2,11 @@ import { z } from "zod";
 export { default as presets } from "./presets.json";
 export const category = z.enum([
   "Hackathon",
-  "Case",
-  "Custom",
-  "Pitch",
-  "Debate",
-  "Research",
+  "Case Competition",
+  "Pitch / Startup",
+  "Research / Paper",
+  "Debate / MUN",
+  "Thiết kế / Sáng tạo",
 ]);
 export const label = z.string().trim().min(1).max(160);
 export const criterion = z.object({
@@ -33,16 +33,25 @@ export const assessment = z.object({
   note: z.string().max(450),
   confidence: z.number().min(0).max(1),
 });
+export const publicLink = z.union([
+  z.literal(""),
+  z
+    .url({ protocol: /^https?$/ })
+    .max(2048)
+    .refine((x) => !new URL(x).username && !new URL(x).password),
+]);
 export const links = {
-  demoUrl: z.string().trim().max(2048).optional(),
-  repoUrl: z.string().trim().max(512).optional(),
+  demoUrl: publicLink.optional(),
+  repoUrl: publicLink.optional(),
+  slideOrDriveUrl: publicLink.optional(),
 };
 export const draft = z.object({
   ...links,
   roundId: label.default("hack-2026"),
-  draftText: z.string().trim().min(1).max(24000),
+  draftText: z.string().trim().min(1).max(150000),
+  lang: z.enum(["vi", "en"]).default("vi"),
   smallPool: z.boolean().default(false),
-  question: z.string().max(2000).optional(),
+  question: z.string().max(3500).optional(),
   history: z.array(z.string().max(2000)).max(6).default([]),
 });
 export type Rubric = z.infer<typeof rubric>;
@@ -85,4 +94,10 @@ export function flagsFor(reasons: string[]) {
       0,
     ),
   };
+}
+
+export function stripQuestionNumber(q: string) {
+  return q
+    .replace(/^(?:\s*(?:(?:(?:câu|question)\s*)?\d+[.)\-:]|[-•*])\s*)+/i, "")
+    .trim();
 }

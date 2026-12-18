@@ -49,7 +49,9 @@ export async function extractEvidence(text: string, file?: File) {
           fail("Không đọc được PDF, DOCX hoặc TXT", 400),
         )
       : text
-  ).replaceAll("\0", "");
+  )
+    .concat(file?.size && text ? "\n" + text : "")
+    .replaceAll("\0", "");
   if (!rawText.trim() || rawText.length > 150000)
     fail("Cần văn bản có thể đọc được, tối đa 150.000 ký tự", 400);
   const chunks = rawText.split("\f").flatMap((page, i) =>
@@ -121,10 +123,28 @@ export async function comparePool(
   small = false,
   excludeTeam = "",
 ) {
+  const round = await db.judgeRound.findUniqueOrThrow({
+    where: { id: roundId },
+    select: { competitionId: true },
+  });
   const pool = await db.judgeSubmission.findMany({
     where: {
-      roundId,
-      OR: [{ sourceType: "public_demo" }, { review: { optInShowcase: true } }],
+      ...(round.competitionId
+        ? { round: { competitionId: round.competitionId } }
+        : { roundId }),
+      revisionStatus: { not: "superseded" },
+      ...(excludeTeam
+        ? {}
+        : {
+            OR: [
+              { sourceType: "public_demo" },
+              {
+                teamConsentStatus: "approved",
+                review: { optInShowcase: true },
+                round: { showcasePublished: true },
+              },
+            ],
+          }),
     },
     select: { teamName: true, rawText: true, embeddingJson: true },
     orderBy: { createdAt: "desc" },

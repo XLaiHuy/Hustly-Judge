@@ -1,0 +1,36 @@
+.deck {
+  width: min(960px, 92%);
+  margin: 4vh auto;
+  font: 1rem/1.55 system-ui;
+}
+.deck nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.deck a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.deck section {
+  margin-block: 2rem;
+  padding: clamp(24px, 6vw, 80px);
+  min-height: min(54vw, 480px);
+  background: #f6f1e9;
+  color: #242622;
+  border-left: 5px solid #aa502f;
+  scroll-margin: 4vh;
+  break-inside: avoid;
+}
+.deck section p {
+  font-size: clamp(18px, 2.5vw, 28px);
+}
+.deck section small {
+  color: #8e4129;
+}
+@media print {
+  .deck section {
+    break-before: page;
+  }
+}

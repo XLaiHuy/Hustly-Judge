@@ -1,163 +1,651 @@
-[
-  {
-    "id": "sub_01",
-    "team": "Team Nova",
-    "title": "Hustly Mentor Clinic",
-    "probe": {
-      "ok": true,
-      "isStatic": false,
-      "url": "https://nova-clinic.vercel.app",
-      "tag": "200 OK · 9 nút bấm thật",
-      "desc": "Mở được form đặt lịch và luồng chọn mentor."
+{
+  "hack": [
+    {
+      "id": "sub_01",
+      "team": "Team Nova",
+      "title": "Hustly Mentor Clinic",
+      "scores": [
+        5,
+        5,
+        4,
+        5,
+        5
+      ],
+      "problem": "Trong 80 lượt nộp thử, 18 đội gửi liên kết chỉ chủ tài khoản mới mở được. Nhóm phỏng vấn 12 đội và thấy 9 đội chỉ kiểm tra trên máy đã đăng nhập. Đến lúc cố vấn báo lỗi, thời hạn sửa bài thường đã qua.",
+      "solution": "Mentor Clinic mở bản chạy thử trong một phiên sạch, thử thao tác chính rồi trả ảnh tại bước hỏng. Hai trình duyệt độc lập giúp đối chiếu lỗi theo thiết bị. Một thẻ hướng dẫn chỉ rõ cách sửa quyền xem trước khi gửi lại.",
+      "evidence": "Ở 40 lượt có hướng dẫn, 37 đội sửa được lỗi ngay lần đầu so với 24 đội trong nhóm 40 lượt chỉ nhận mã lỗi. Trung vị thời gian xử lý giảm từ 12 xuống 4 phút. Nhóm giữ cả ba trường hợp thất bại trong báo cáo.",
+      "plan": "Hai kỹ sư dành 6 tuần và 9 triệu đồng để chạy thử tại ba trường. Mỗi phiên chỉ được đọc trang công khai và xóa ảnh sau 24 giờ. Nếu cảnh báo nhầm vượt 5%, cố vấn sẽ kiểm tra thủ công trước khi gửi nhận xét.",
+      "consent": "approved",
+      "demoUrl": "https://playwright.dev/",
+      "repoUrl": "https://github.com/microsoft/playwright",
+      "badge": "winner"
     },
-    "pages": [
-      {
-        "page": 1,
-        "chunks": [
-          {
-            "id": "p1_1",
-            "text": "Gắn vào tab /pool qua 2 API REST, đội 2 người làm được trong 6 tuần."
-          },
-          {
-            "id": "p1_2",
-            "text": "Hỏi 12 bạn sinh viên thì 9 bạn từng bỏ thi vòng 1 vì không biết bài mình thiếu gì."
-          }
-        ]
-      },
-      {
-        "page": 2,
-        "chunks": [
-          {
-            "id": "p2_1",
-            "text": "[Chưa thấy đoạn nào nói rõ ai trả tiền để giữ mentor hoạt động sau giải.]"
-          }
-        ]
-      }
-    ],
-    "scores": [4, 4, 2, 4, 4],
-    "feedback": "Số liệu hỏi 9/12 sinh viên khá thuyết phục, demo chạy được thật. Nhóm nên bổ sung thêm ai sẽ trả phí để giữ mentor sau giải.",
-    "decision": "pending",
-    "optIn": true,
-    "critChunks": ["p1_1", "p1_2", "p2_1", "p1_1", "p1_1"],
-    "critNotes": [
-      "Trang 1 · Rõ lộ trình 6 tuần",
-      "Trang 1 · Khảo sát 9/12 sinh viên",
-      "Trang 2 · Chưa rõ ai trả tiền",
-      "Trang 1 · Gắn đúng lúc ghép đội",
-      "Link demo · 200 OK, bấm được 9 nút"
-    ]
-  },
-  {
-    "id": "sub_02",
-    "team": "Team Pixel",
-    "title": "Hustly Auto-FAQ Bot",
-    "probe": {
-      "ok": true,
-      "isStatic": true,
-      "url": "https://pixel-bot.example.com",
-      "tag": "Ảnh tĩnh",
-      "desc": "Mở ra chỉ có 1 tấm ảnh mockup, chưa bấm được."
+    {
+      "id": "sub_02",
+      "team": "Team Pixel",
+      "title": "CampusSwap — Trạm trao đổi giáo trình",
+      "scores": [
+        3,
+        4,
+        3,
+        4,
+        1
+      ],
+      "problem": "Có 32 trong 55 sinh viên được hỏi từng mua nhầm phiên bản giáo trình. Trong 11 cuộc phỏng vấn, người mua thường chỉ nhìn ảnh bìa. Hai lần tái bản liền nhau có thể khác cả chương bài tập.",
+      "solution": "CampusSwap ghép người mua và người bán bằng mã ISBN cùng học phần. Khi hai bản in khác năm, hệ thống đánh dấu chương cần hỏi lại. Sinh viên hẹn nhận sách ở một trong 4 trạm thay vì chia sẻ địa chỉ nhà.",
+      "evidence": "Nhóm ghép đúng 42 trong 50 cặp sách mẫu và phát hiện 6 bản thiếu phụ lục. Thời gian tìm sách giảm từ 17 xuống 8 phút. Liên kết thử nghiệm hiện trả HTTP 404 nên giám khảo chưa thể lặp lại phép đo.",
+      "plan": "Nhóm dự trù 5 triệu đồng cho 2 trạm đầu trong 4 tuần. Trước khi nhận thêm sách, đội sẽ khôi phục đường dẫn và thử trong phiên đăng xuất. Sách không xác định được mã sẽ chuyển sang duyệt tay.",
+      "consent": "none",
+      "demoUrl": "https://example.com/not-found"
     },
-    "pages": [
-      {
-        "page": 1,
-        "chunks": [
-          {
-            "id": "px_1",
-            "text": "Gắn chatbot hỏi đáp luật thi ở góc phải màn hình dựa trên Booklet PDF."
-          },
-          {
-            "id": "px_2",
-            "text": "Link prototype: https://pixel-bot.example.com"
-          }
-        ]
-      }
-    ],
-    "scores": [3, 2, 2, 1, 1],
-    "feedback": "Ý tưởng chatbot hỏi đáp chưa đủ khác biệt với lưu ý của giải, link demo hiện chưa bấm được.",
-    "decision": "pending",
-    "optIn": false,
-    "critChunks": ["px_1", "px_1", "px_1", "px_1", "px_2"],
-    "critNotes": [
-      "Trang 1 · Dễ làm",
-      "Trang 1 · Chưa có số liệu hỏi user",
-      "Trang 1 · Chưa rõ đường dài",
-      "Trang 1 · Trùng lối mòn chatbot",
-      "Link demo · Mới là ảnh tĩnh"
-    ]
-  },
-  {
-    "id": "sub_03",
-    "team": "Team Atlas",
-    "title": "Hustly Rubric Radar",
-    "probe": {
-      "ok": false,
-      "isStatic": true,
-      "url": "https://atlas-app.example.com",
-      "tag": "Lỗi 404",
-      "desc": "Không mở được link demo."
+    {
+      "id": "sub_03",
+      "team": "Team Ink",
+      "title": "NaviAccess — Bản đồ tiếp cận đa tầng",
+      "scores": [
+        4,
+        4,
+        3,
+        4,
+        2
+      ],
+      "problem": "Trong 23 lượt đi thử từ cổng đến thư viện, 8 lượt gặp cầu thang ngoài dự kiến. Sáu sinh viên cho biết tuyến ngắn nhất thường không có thang máy. Bản đồ hiện có chỉ chỉ dẫn đến cửa tòa nhà.",
+      "solution": "NaviAccess mô hình hóa 4 tầng thành đồ thị với cạnh dành riêng cho đường dốc và thang máy. Khi một thang ngừng hoạt động, thuật toán tìm đường vòng. Độ dốc và bề rộng cửa được ghi cạnh từng chặng.",
+      "evidence": "Trên 18 tuyến mẫu, phương án mới tránh được 15 đoạn có bậc cao. Ba tuyến còn lại thiếu dữ liệu độ dốc. Đường dẫn mới chỉ là ảnh tĩnh nên chưa thể kiểm tra thao tác đổi tầng.",
+      "plan": "Bốn tình nguyện viên sẽ đo lại lối đi trong 3 tuần với 6 triệu đồng. Đội sẽ công bố thời điểm xác minh của từng tuyến và thêm nút báo sai. Khi dữ liệu quá 7 ngày, bản đồ sẽ nhắc người dùng kiểm tra lại.",
+      "consent": "none",
+      "demoUrl": "https://playwright.dev/img/playwright-logo.svg"
     },
-    "pages": [
-      {
-        "page": 1,
-        "chunks": [
-          {
-            "id": "pa_1",
-            "text": "Hỏi 4 chủ nhiệm CLB thì đều mất 12–18 tiếng mỗi vòng để lọc file PDF lộn xộn."
-          },
-          {
-            "id": "pa_2",
-            "text": "Hệ thống tự động vào Google Drive cá nhân của toàn bộ thí sinh để lấy bài."
-          }
-        ]
-      }
-    ],
-    "scores": [2, 5, 3, 4, 1],
-    "feedback": "Insight từ 4 chủ nhiệm CLB rất thật. Nhóm bỏ phần đọc Drive cá nhân và kiểm tra lại link 404 nhé.",
-    "decision": "pending",
-    "optIn": true,
-    "critChunks": ["pa_2", "pa_1", "pa_1", "pa_1", "pa_2"],
-    "critNotes": [
-      "Trang 1 · Vướng quyền Drive",
-      "Trang 1 · Phỏng vấn 4 chủ nhiệm CLB",
-      "Trang 1 · Rõ nhu cầu CLB",
-      "Trang 1 · Góc nhìn mới",
-      "Link demo · Lỗi 404"
-    ]
-  },
-  {
-    "id": "sub_04",
-    "team": "Team Delta",
-    "title": "Hustly Helper Chat",
-    "probe": {
-      "ok": true,
-      "isStatic": false,
-      "url": "https://delta-chat.example.com",
-      "tag": "200 OK · 4 nút thật",
-      "desc": "Chat chạy ổn định."
+    {
+      "id": "sub_04",
+      "team": "Team Echo",
+      "title": "Briefly — Tra cứu sổ tay cuộc thi",
+      "scores": [
+        3,
+        3,
+        3,
+        2,
+        1
+      ],
+      "problem": "Có 24 trong 40 đội hỏi lại thời hạn dù đã nhận sổ tay. Qua 8 cuộc phỏng vấn, đội nhận thấy ngày nộp xuất hiện ở ba trang khác nhau. Bản sửa đổi gửi sau thường bị bỏ sót.",
+      "solution": "Briefly tách sổ tay PDF thành đoạn theo tiêu đề rồi tìm ba đoạn sát câu hỏi nhất. Chatbot trả lời kèm trang và ngày cập nhật. Phiên bản này chưa tạo nhắc việc từ câu trả lời.",
+      "evidence": "Ở bộ 60 câu hỏi, chatbot trích đúng trang cho 47 câu. Có 8 câu trỏ vào bản cũ và 5 câu không đủ dữ kiện. Nhóm chưa so sánh với chức năng tìm kiếm sẵn có trong PDF.",
+      "plan": "Hai thành viên dành 4 triệu đồng để gắn phiên bản cho 10 tài liệu trong một tháng. Khi hai ngày nộp mâu thuẫn, hệ thống sẽ hiện cả hai và yêu cầu BTC xác nhận. Đội sẽ thử nút thêm hạn nộp vào lịch cá nhân.",
+      "consent": "pending_team",
+      "badge": "highlight"
     },
-    "pages": [
-      {
-        "page": 1,
-        "chunks": [
-          {
-            "id": "pd_1",
-            "text": "Chatbot trả lời câu hỏi thể lệ 24/7 từ PDF."
-          }
-        ]
-      }
-    ],
-    "scores": [4, 2, 3, 2, 3],
-    "feedback": "Demo chạy mượt nhưng hướng giải quyết đang trùng với nhiều đội khác.",
-    "decision": "not_selected",
-    "optIn": false,
-    "critChunks": ["pd_1", "pd_1", "pd_1", "pd_1", "pd_1"],
-    "critNotes": [
-      "Trang 1 · Chạy ổn",
-      "Trang 1 · Chưa có khảo sát",
-      "Trang 1 · Mức trung bình",
-      "Trang 1 · Trùng Team Pixel",
-      "Link demo · 200 OK"
-    ]
-  }
-]
+    {
+      "id": "sample-0",
+      "team": "Team Orbit",
+      "title": "RuleLens — Trợ lý đọc thể lệ",
+      "scores": [
+        3,
+        3,
+        3,
+        2,
+        1
+      ],
+      "problem": "Qua khảo sát 52 đội, 31 đội từng bỏ sót phụ lục định dạng bài nộp. Chín trưởng nhóm mô tả việc dò lại từng trang ngay trước giờ đóng cổng. Họ muốn mở đúng đoạn quy định trong một lần bấm.",
+      "solution": "RuleLens tách sổ tay PDF thành đoạn theo tiêu đề rồi tìm ba đoạn sát câu hỏi nhất. Chatbot trả lời kèm trang và ngày cập nhật. Điểm dự kiến bổ sung là danh sách việc còn thiếu theo vòng.",
+      "evidence": "Nhóm thử 45 câu hỏi về định dạng và nhận được 36 câu trả lời đúng. Sáu câu nhầm quy định giữa hai vòng và ba câu không tìm được trang. Đội chưa đo thời gian so với tìm kiếm từ khóa.",
+      "plan": "Ngân sách 3 triệu đồng dành cho bộ câu hỏi đối chứng và 2 buổi thử. Đội sẽ ẩn kết luận khi tài liệu không ghi rõ vòng áp dụng. Bước tiếp theo là kiểm tra trực tiếp tên tệp do người dùng chọn.",
+      "consent": "none"
+    },
+    {
+      "id": "sample-1",
+      "team": "Team Vault",
+      "title": "VaultNote — Thư viện học liệu nhóm",
+      "scores": [
+        1,
+        4,
+        3,
+        3,
+        1
+      ],
+      "problem": "Có 17 trong 28 nhóm học từng mở nhầm bản ghi chú cũ. Phỏng vấn 7 lớp trưởng cho thấy tài liệu thường nằm rải rác ở nhiều thư mục cá nhân. Không ai biết bản nào đã được giảng viên duyệt.",
+      "solution": "VaultNote đề xuất xin quyền đọc Google Drive cá nhân của tất cả thành viên để lập chỉ mục. Hệ thống đối chiếu tiêu đề và ngày chỉnh sửa rồi gộp bản trùng. Cách này cũng có thể đọc nhầm tệp riêng không liên quan đến môn học.",
+      "evidence": "Trong 120 tệp giả lập, bộ lọc phát hiện 19 bản trùng và gộp nhầm 4 tệp cùng tên. Hai tệp riêng tư cũng xuất hiện trong kết quả. Nhóm chưa kiểm chứng cơ chế thu hồi quyền truy cập.",
+      "plan": "Đội dành 5 triệu đồng cho 3 tuần thiết kế lại quyền truy cập. Bản sau chỉ nhận tệp do người học chọn và xóa chỉ mục khi kết thúc phiên. Đội sẽ dừng thử nếu còn một tệp ngoài phạm vi.",
+      "consent": "none"
+    },
+    {
+      "id": "sample-2",
+      "team": "Team Lotus",
+      "title": "MentorLoop — Lịch cố vấn theo nhóm",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "problem": "Trong 64 lịch hẹn thử, 21 lịch bị bỏ vì hai đội đặt trùng khung giờ. Tám cố vấn cho biết họ phải dò ít nhất 3 kênh nhắn tin. Một lần đổi lịch thường làm cả nhóm mất lượt.",
+      "solution": "MentorLoop giữ chỗ trong 90 giây và tự chuyển lượt trống cho đội kế tiếp. Cơ sở dữ liệu khóa theo cặp cố vấn và giờ hẹn. Đội có thể xác nhận hoặc nhường lịch ngay trên một màn hình.",
+      "evidence": "Trong 100 lượt đặt đồng thời, hệ thống không ghi nhận lịch trùng. Thời gian lấp chỗ trống giảm từ 26 xuống 7 phút. Hai trường hợp mất mạng vẫn phải chờ hết thời gian giữ chỗ.",
+      "plan": "Đội triển khai với 8 cố vấn và ngân sách 7 triệu đồng trong 4 tuần. Mỗi tuần sẽ đối chiếu số lượt trống với bảng lịch cũ. Nếu độ trễ vượt 2 giây, hệ thống tạm ngừng chuyển lịch tự động.",
+      "consent": "approved",
+      "demoUrl": "https://cal.com/",
+      "repoUrl": "https://github.com/calcom/cal.com",
+      "badge": "reference"
+    },
+    {
+      "id": "sample-3",
+      "team": "Team Lime",
+      "title": "GreenCup — Cốc quay vòng",
+      "scores": [
+        4,
+        4,
+        3,
+        3,
+        1
+      ],
+      "problem": "Tại 3 quầy nước, 46 trong 70 người được hỏi từng quên trả cốc. Phỏng vấn 12 khách cho thấy họ không biết có thể trả ở quầy khác. Tiền cọc vì thế ít tác dụng vào giờ tan học.",
+      "solution": "GreenCup dùng mã QR cho từng cốc và đồng bộ số dư giữa các quầy. Khách nhìn thấy trạm trả gần nhất ngay trên biên nhận. Một mã chỉ hoàn cọc được một lần dù quét ở 2 nơi.",
+      "evidence": "Trong 240 lượt mượn, tỷ lệ trả trong ngày tăng từ 62% lên 81%. Có 9 cốc mất mã sau khi rửa. Chưa thể tách tác động của bản đồ khỏi lời nhắc của nhân viên.",
+      "plan": "Nhóm dành 8 triệu đồng cho 300 nhãn chống nước và 2 máy quét. Tuần thứ ba sẽ thử hai quầy cùng giá cọc và khác cách nhắc. Nếu mất mã vượt 3%, nhóm sẽ chuyển sang khắc mã lên đáy cốc.",
+      "consent": "none"
+    },
+    {
+      "id": "sample-4",
+      "team": "Team Lens",
+      "title": "PitchTempo — Luyện nói theo nhịp",
+      "scores": [
+        4,
+        3,
+        3,
+        4,
+        1
+      ],
+      "problem": "Trong 30 buổi diễn tập, 19 đội hết giờ trước phần chứng minh kết quả. Bảy người thuyết trình nói đồng hồ đếm ngược không cho biết nên cắt đoạn nào. Phần giới thiệu thường chiếm hơn 90 giây.",
+      "solution": "PitchTempo chia thời lượng 5 phút theo các mốc chuyển trang. Bộ đếm chạy ngay trên máy và báo rung khi một phần vượt hạn. Không có bản ghi âm nào được đưa lên máy chủ.",
+      "evidence": "Tám đội dùng công cụ đã dành trung bình thêm 34 giây cho số liệu. Sáu đội kết thúc đúng giờ ở lần thử thứ hai. Hiệu ứng luyện tập lặp lại chưa được loại trừ.",
+      "plan": "Đội dành 2 triệu đồng để mời 20 nhóm thử trong 2 tuần. Thứ tự dùng công cụ sẽ được đảo giữa hai nhóm. Người nói có thể tắt báo rung nếu tín hiệu khiến họ mất tập trung.",
+      "consent": "none"
+    },
+    {
+      "id": "sample-5",
+      "team": "Team Reef",
+      "title": "GatePass — Vé sự kiện ngoại tuyến",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "problem": "Có 37 lượt xếp hàng trên 10 phút trong đợt đón 180 khách. Sáu tình nguyện viên cho biết mạng thường ngắt ở cổng phụ. Danh sách giấy khiến cùng một vé có thể được ghi nhận hai lần.",
+      "solution": "GatePass lưu danh sách vé đã ký trên 3 thiết bị kiểm soát. Mỗi lượt quét ghi vào hàng đợi và chỉ đồng bộ thay đổi khi mạng trở lại. Vé chưa xác minh được chuyển sang quầy hỗ trợ.",
+      "evidence": "Bài thử 500 vé xử lý được 470 vé trước khi có mạng. Đối chiếu sau đó phát hiện 3 vé quét trùng ở hai cổng. Đội đã ghi lại thứ tự sự kiện để tái hiện lỗi.",
+      "plan": "Ngân sách 6 triệu đồng dành cho pin dự phòng và một ngày chạy thử. Hai cổng sẽ dùng dải vé riêng khi mất mạng quá 30 giây. Nhóm sẽ xóa danh sách cục bộ sau khi đối soát.",
+      "consent": "none"
+    },
+    {
+      "id": "sample-6",
+      "team": "Team Vector",
+      "title": "SkillAtlas — Ghép đội theo năng lực",
+      "scores": [
+        4,
+        4,
+        4,
+        3,
+        1
+      ],
+      "problem": "Trong 48 hồ sơ giả lập, 29 hồ sơ chỉ ghi chức danh chung chung. Qua 10 cuộc phỏng vấn, trưởng nhóm muốn xem việc từng làm trước khi mời. Tự chấm kỹ năng theo sao khiến người mới ngại ứng tuyển.",
+      "solution": "SkillAtlas gắn từng kỹ năng với một đầu việc có sản phẩm minh họa. Thuật toán gợi ý 3 người có kinh nghiệm bổ sung cho nhóm. Ứng viên tự chọn minh chứng nào được chia sẻ.",
+      "evidence": "Trong 24 lượt ghép thử, có 16 cặp nhận lời trao đổi so với 10 cặp chọn theo chức danh. Nhóm mới học chưa có sản phẩm nhận ít đề xuất hơn. Chưa có theo dõi sau tuần đầu.",
+      "plan": "Đội dành 4 triệu đồng cho 2 buổi làm bài mẫu ngắn. Hồ sơ thiếu minh chứng sẽ có lựa chọn giải bài thử thay thế. Nhóm theo dõi tỷ lệ nhận lời theo kinh nghiệm để tránh bỏ sót người mới.",
+      "consent": "none"
+    },
+    {
+      "id": "sample-7",
+      "team": "Team Pulse",
+      "title": "OpsBook — Sổ tay vận hành CLB",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "problem": "Phỏng vấn 15 chủ nhiệm cho thấy 11 câu lạc bộ mất mẫu dự toán sau khi đổi ban điều hành. Tân chủ nhiệm mất trung bình 9 ngày để tìm lại quyền truy cập. Tài liệu cũ không ghi người chịu trách nhiệm.",
+      "solution": "OpsBook biến mỗi quy trình thành một trang có lịch sử thay đổi, người phụ trách và bước bàn giao. Bản nháp chỉ được xuất bản sau khi 2 người xác nhận. Liên kết hỏng được đánh dấu ngay trong danh sách công việc.",
+      "evidence": "Ba câu lạc bộ thử chuyển giao 42 quy trình và hoàn thành 38 quy trình trong tuần đầu. Thời gian tìm mẫu giảm từ 14 phút xuống 3 phút. Bốn quy trình còn thiếu người tiếp nhận đã được tách riêng.",
+      "plan": "Nhóm dành 5 triệu đồng cho 6 tuần hướng dẫn ban mới. Trước khi mở rộng, mỗi câu lạc bộ sẽ thử khôi phục một phiên bản đã xóa. Trang chứa tài khoản cá nhân sẽ bị loại khỏi bản công khai.",
+      "consent": "approved",
+      "demoUrl": "https://docusaurus.io/",
+      "repoUrl": "https://github.com/facebook/docusaurus",
+      "badge": "highlight"
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-demo-0",
+      "team": "Delta",
+      "title": "Refill Chợ Sớm — Đổi chai theo tuyến",
+      "scores": [
+        4,
+        4,
+        3,
+        4
+      ],
+      "problem": "Trong 72 người mua ở chợ Cái Răng, 41 người ngại mang chai rỗng cả buổi. Phỏng vấn 10 tiểu thương cho thấy khách thường mua nước rửa chén cuối chuyến. Trạm nạp lại nằm ngay cổng vào.",
+      "solution": "Đội nhận chai tại cổng, phát thẻ số và giao chai đã nạp khi khách ra về. Video TikTok dài 20 giây chỉ đường tới quầy. Tại chợ, nhân viên ghi rõ chi phí cho mỗi lần rửa trên bảng giá.",
+      "evidence": "Thử A/B ở 2 dãy sạp giữ nguyên giá và dung tích. Nhóm nhận chai sớm có 31 lượt quay lại trong 80 khách, nhóm đối chứng có 19 lượt. Khác biệt về giờ mở cửa có thể làm sai lệch kết quả.",
+      "plan": "Trong 6 tuần, 18 triệu đồng dành cho quầy, 9 triệu cho TikTok và 5 triệu để đo lượt mua lại. Mỗi chai được niêm phong theo số thẻ. Dừng nhận thêm chai khi thời gian chờ vượt 8 phút.",
+      "consent": "approved",
+      "badge": "highlight",
+      "slideOrDriveUrl": "/sample-deck/case-demo-0"
+    },
+    {
+      "id": "case-demo-1",
+      "team": "Sen",
+      "title": "Sen Lab — Thử mùi trước khi nạp",
+      "scores": [
+        4,
+        2,
+        4,
+        4
+      ],
+      "problem": "Trong 48 gia đình thử sản phẩm, 26 gia đình lo mùi còn bám trên bát đĩa. Bảy khách mua lại nói họ kiểm tra bằng cách ngửi sau khi tráng. Mô tả hương trên nhãn chưa giải đáp được lo ngại này.",
+      "solution": "Sen Lab tổ chức thử mù hai mùi ở quầy offline với cùng lượng dung dịch. TikTok mời khách chọn mã hương trước khi xem tên sản phẩm. Đội chưa tách thông điệp cho người nhạy cảm với mùi.",
+      "evidence": "Thử A/B với 120 khách cùng giá cho thấy 28 người ở nhóm thử mù nạp lại so với 17 người đối chứng. Nhân viên dùng cùng liều 3 ml cho mỗi bát. Lượt quay lại được tính bằng phiếu riêng thay vì lượt xem video.",
+      "plan": "Đội dành 16 triệu đồng cho mẫu, 12 triệu cho nhân viên và 8 triệu cho TikTok. Sau 3 tuần sẽ so sánh chi phí trên mỗi lần mua lại. Nếu trên 10% phiếu bị thất lạc, đội sẽ đổi cách ghi nhận.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/case-demo-1"
+    },
+    {
+      "id": "case-demo-2",
+      "team": "Kite",
+      "title": "Bảy Ngày Xanh — Gói dùng thử",
+      "scores": [
+        4,
+        4,
+        5,
+        3
+      ],
+      "problem": "Phỏng vấn 16 người ở trọ cho thấy 11 người e ngại mua cả lít khi chưa biết độ đậm đặc. Chi phí mỗi lần rửa bị che khuất bởi kích cỡ chai. Khách muốn thử trọn một tuần trước khi đổi nhãn.",
+      "solution": "Một gói 70 ml đi kèm vạch chia liều và phiếu nạp lại ở cửa hàng. TikTok minh họa số lần rửa bằng cùng một bộ bát. Quầy offline cho người mua tự cân lượng còn lại vào ngày thứ bảy.",
+      "evidence": "Thử A/B tại 4 cửa hàng so sánh gói có vạch chia và gói trơn cùng giá. Số lượt nạp tiếp đạt 36 trên 90 khách so với 25 trên 90 ở nhóm đối chứng. Nhóm chưa đo lượng nước dùng khi tráng.",
+      "plan": "Chi phí 42 triệu đồng gồm 20 triệu đóng gói, 14 triệu cho quầy và 8 triệu cho TikTok. Điểm hòa vốn đặt tại 3 lần nạp lại cho mỗi khách. Nếu lượng bao bì tăng sau 6 tuần, đội sẽ thay gói bằng chai mượn.",
+      "consent": "approved",
+      "badge": "reference",
+      "slideOrDriveUrl": "/sample-deck/case-demo-2"
+    },
+    {
+      "id": "case-demo-3",
+      "team": "Bay",
+      "title": "TraceDrop — Tem theo dõi mẻ nạp",
+      "scores": [
+        4,
+        4,
+        3,
+        4
+      ],
+      "problem": "Trong 56 khách từng mua hàng chiết rót, 33 khách không nhớ nguồn gốc sản phẩm. Chín chủ cửa hàng phải giải thích bằng lời cho từng lượt mua. Một nhãn in chung không cho biết ngày mở can.",
+      "solution": "TraceDrop in mã lô và ngày mở trên tem tại quầy offline. TikTok hướng dẫn khách đối chiếu mã với sổ giao nhận trong 15 giây. Người không có điện thoại có thể tra trên bảng tại chỗ.",
+      "evidence": "Thử A/B giữ cùng giá tại 6 điểm bán và chỉ đổi thông tin tem. Nhóm tem mới có 44 lượt nạp lại trên 110 khách so với 32 lượt của nhóm đối chứng. Hai điểm nhập ngày không đồng nhất đã được ghi riêng.",
+      "plan": "Đội dành 12 triệu đồng cho máy in, 9 triệu cho nhân viên và 6 triệu cho TikTok. Hằng tuần nhân viên đối chiếu ngẫu nhiên 20 tem với sổ gốc. Tạm dừng in nếu phát hiện mã lô không tồn tại.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/case-demo-3"
+    },
+    {
+      "id": "case-demo-4",
+      "team": "Mây",
+      "title": "Mây Refill — Hẹn nạp theo cụm nhà",
+      "scores": [
+        4,
+        4,
+        4,
+        3
+      ],
+      "problem": "Có 35 trong 61 hộ được hỏi thường hết nước rửa chén giữa tuần. Phỏng vấn 8 hộ cho thấy một lần đi nạp riêng tốn tới 25 phút. Họ đã quen nhận rau vào sáng thứ bảy.",
+      "solution": "Mây ghép lịch nhận chai vào tuyến giao rau với 2 khung giờ cố định. TikTok giới thiệu lịch, còn quầy offline nhận đăng ký bằng phiếu. Chai được vận chuyển trong thùng riêng có mã hộ.",
+      "evidence": "Thử A/B ở hai cụm 50 hộ có cùng giá nạp và cùng ngày giao rau. Nhóm được nhắc lịch có 29 hộ quay lại, nhóm đối chứng có 21 hộ. Quãng đường giao khác nhau nên chưa thể kết luận về lợi nhuận.",
+      "plan": "Ngân sách gồm 24 triệu đồng cho giao nhận, 8 triệu cho thùng và 7 triệu cho TikTok. Sau 6 tuần, đội tính lãi theo từng tuyến. Tuyến dưới 12 đơn mỗi chuyến sẽ chuyển sang nhận tại quầy.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/case-demo-4"
+    },
+    {
+      "id": "case-demo-5",
+      "team": "Gốm",
+      "title": "Gốm Studio — Một liều, hai chiếc đĩa",
+      "scores": [
+        4,
+        4,
+        5,
+        4
+      ],
+      "problem": "Trong 80 lượt quan sát, 47 khách rót dung dịch theo cảm giác. Mười người được phỏng vấn cho rằng nhiều bọt luôn rửa sạch hơn. Họ khó so sánh giá giữa chai đậm đặc và can nạp.",
+      "solution": "Đội dựng quầy offline để khách rửa hai đĩa có cùng lượng dầu với liều 3 ml. Video TikTok quay liền mạch toàn bộ thao tác. Bảng giá quy đổi về một lần rửa đạt tiêu chí sạch đã công bố.",
+      "evidence": "Thử A/B trên 160 khách cùng giá cho thấy 34 lượt quay lại ở nhóm trực tiếp thử và 23 ở nhóm chỉ xem bảng. Người kiểm tra không biết nhãn dung dịch. Đội lưu cả 12 lượt phải rửa lại lần hai.",
+      "plan": "Trong 6 tuần, đội dùng 22 triệu đồng cho quầy, 10 triệu cho TikTok và 8 triệu cho đối soát. Ngưỡng dừng là 90 nghìn đồng cho một khách mua lại. Cần luân phiên người hướng dẫn để tránh hiệu ứng thuyết phục cá nhân.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/case-demo-5"
+    }
+  ],
+  "startup": [
+    {
+      "id": "startup-1",
+      "team": "Team Lantern",
+      "title": "FinGuard — Soi hợp đồng sinh viên",
+      "scores": [
+        4,
+        4,
+        5,
+        4
+      ],
+      "problem": "Trong 58 sinh viên thuê trọ, 31 người bỏ qua điều kiện hoàn cọc. Phỏng vấn 9 chủ nhà cho thấy mỗi mẫu trình bày khoản phí ở một vị trí khác. Nhóm chọn ký túc xá tư nhân làm thị trường đầu tiên.",
+      "solution": "FinGuard đánh dấu đoạn có số tiền và cho người đọc tự so sánh hai bản hợp đồng. Khác với tìm từ khóa trong trình đọc PDF, công cụ nối từng khoản với kỳ thanh toán. Gói cho ban quản lý có giá 300 nghìn đồng mỗi tháng.",
+      "evidence": "Doanh thu pilot đạt 6 triệu đồng từ 10 đơn vị trong 2 tháng. CAC là 420 nghìn đồng và LTV ước tính 1,8 triệu nếu hợp đồng duy trì 9 tháng. Ba đơn vị chỉ dùng tính năng so sánh bản sửa đổi.",
+      "plan": "Hai kỹ sư và một phụ trách đối tác dành 18 triệu đồng cho 6 tuần mở rộng. Nhóm chỉ thử bằng hợp đồng giả lập và không lưu bản gốc. Nếu tỷ lệ nhận sai điều khoản vượt 5%, đội sẽ tắt đánh dấu tự động.",
+      "consent": "approved",
+      "demoUrl": "https://mozilla.github.io/pdf.js/web/viewer.html",
+      "badge": "highlight",
+      "slideOrDriveUrl": "/sample-deck/startup-1"
+    },
+    {
+      "id": "startup-2",
+      "team": "Team Mint",
+      "title": "ClassLedger — Sổ quỹ theo học phần",
+      "scores": [
+        4,
+        5,
+        4,
+        4
+      ],
+      "problem": "Có 18 trong 27 thủ quỹ lớp mất hơn 2 giờ để chốt quỹ mỗi tháng. Bảy người thường phải giải thích lại các khoản thu gộp. Sai lệch chủ yếu xuất hiện khi thành viên học nhiều lớp.",
+      "solution": "ClassLedger tách giao dịch theo học phần và cho hai người đồng xác nhận trước khi công bố. So với Google Sheets, lịch sử sửa đổi được gắn ngay dưới từng khoản thu. Gói 90 nghìn đồng mỗi tháng hỗ trợ 3 lớp.",
+      "evidence": "Doanh thu pilot đạt 2,7 triệu đồng với 15 lớp trong 2 tháng. CAC đo tại ngày hội là 75 nghìn đồng, LTV dự kiến 360 nghìn theo hai học kỳ. Có 4 lớp chưa quay lại sau kỳ thi.",
+      "plan": "Nhóm 3 người dự trù 8 triệu đồng cho hướng dẫn và hỗ trợ. Bản công khai chỉ hiển thị tổng theo nhóm chi. Nếu số ngày chốt quỹ không giảm sau 2 tháng, nhóm sẽ bỏ tính năng nhắc tự động.",
+      "consent": "approved",
+      "demoUrl": "https://www.gnucash.org/",
+      "badge": "reference",
+      "slideOrDriveUrl": "/sample-deck/startup-2"
+    },
+    {
+      "id": "startup-3",
+      "team": "Team Nook",
+      "title": "SeatMate — Đặt chỗ học theo giờ",
+      "scores": [
+        4,
+        3,
+        4,
+        4
+      ],
+      "problem": "Qua 90 lượt quan sát tại 3 quán, nhóm ghi nhận 26 khách rời đi vì hết ổ cắm. Tám chủ quán lại có nhiều bàn trống trước 10 giờ. Hai phía đều thiếu thông tin về chỗ ngồi phù hợp.",
+      "solution": "SeatMate cho quán mở từng cụm bàn theo giờ và khóa chỗ trong 10 phút. Khác với đặt bàn ăn trên ứng dụng giao đồ, người học lọc được độ ồn và ổ cắm. Nhóm thu 4 nghìn đồng mỗi lượt đến thực tế.",
+      "evidence": "Doanh thu pilot là 3,2 triệu đồng từ 800 lượt nhận bàn. CAC của một khách là 18 nghìn đồng và LTV giả định 48 nghìn sau 16 lượt. Mới có 26 khách dùng trên 5 lần nên dự báo còn yếu.",
+      "plan": "Hai phụ trách bán hàng dành 12 triệu đồng cho 5 quán mới. Đội sẽ đo lại tỷ lệ khách vắng trong 4 tuần. Khi quá 15% lượt đặt bị bỏ, quán có thể rút ngắn thời gian giữ bàn.",
+      "consent": "none",
+      "demoUrl": "https://cal.com/",
+      "slideOrDriveUrl": "/sample-deck/startup-3"
+    },
+    {
+      "id": "startup-4",
+      "team": "Team Rivet",
+      "title": "Stockroom — Kho vật tư cho xưởng nhỏ",
+      "scores": [
+        4,
+        4,
+        4,
+        3
+      ],
+      "problem": "Mười một trong 16 xưởng in sinh viên từng mua dư giấy vì không biết tồn kho. Bốn người quản lý ước tính mất 3 giờ kiểm kê mỗi tuần. Các cuộn giấy dở dang thường không được nhập lại.",
+      "solution": "Stockroom dùng mã theo lô để trừ vật tư sau mỗi đơn in. So với Odoo, màn hình dành cho xưởng nhỏ chỉ cần ba thao tác cho một lần xuất kho. Mức phí là 250 nghìn đồng cho mỗi điểm in mỗi tháng.",
+      "evidence": "Doanh thu pilot đạt 4 triệu đồng với 8 xưởng trong 2 tháng. CAC ban đầu là 310 nghìn đồng, LTV dự kiến 1,2 triệu theo mức lãi gộp hiện tại. Hai xưởng vẫn giữ bảng tính để kiểm tra chéo.",
+      "plan": "Nhóm chi 10 triệu đồng cho tem thử và đào tạo tại điểm bán. Một kỹ sư đang phụ trách cả đồng bộ lẫn hỗ trợ khách hàng. Nhóm sẽ hoãn mở rộng nếu thời gian xử lý lỗi vượt 24 giờ.",
+      "consent": "none",
+      "demoUrl": "https://www.odoo.com/app/inventory",
+      "slideOrDriveUrl": "/sample-deck/startup-4"
+    },
+    {
+      "id": "startup-5",
+      "team": "Team Comet",
+      "title": "GrantMap — Săn học bổng theo lộ trình",
+      "scores": [
+        5,
+        4,
+        3,
+        4
+      ],
+      "problem": "Trong 140 lượt khảo sát, 83 sinh viên bỏ dở hồ sơ vì thiếu thư giới thiệu. Mười cố vấn cho biết sinh viên thường hỏi quá sát hạn. Các khoa muốn biết bước nào khiến nhiều người dừng nhất.",
+      "solution": "GrantMap tính ngược lịch chuẩn bị từ ngày đóng đơn và chia đầu việc cho sinh viên cùng cố vấn. So với lịch cá nhân, khoa xem được tỷ lệ hoàn thành theo bước. Gói thử có giá 2 triệu đồng cho một khoa mỗi quý.",
+      "evidence": "Doanh thu pilot là 6 triệu đồng từ 3 khoa. CAC tại hội thảo đạt 1,1 triệu mỗi khoa và LTV dự kiến 4,8 triệu nếu gia hạn bốn quý. Chưa khoa nào đi hết một chu kỳ gia hạn.",
+      "plan": "Đội dành 15 triệu đồng cho cập nhật lịch và tích hợp thư viện học bổng. Một biên tập viên kiểm tra nguồn trước khi gửi nhắc hạn. Tin quá 14 ngày chưa xác nhận sẽ tự ẩn.",
+      "consent": "none",
+      "demoUrl": "https://www.scholarshipportal.com/",
+      "slideOrDriveUrl": "/sample-deck/startup-5"
+    }
+  ],
+  "research": [
+    {
+      "id": "research-1",
+      "team": "Lab Delta",
+      "title": "TideTrace — Nhiệt độ mặt biển theo mùa",
+      "scores": [
+        4,
+        4,
+        4,
+        5
+      ],
+      "problem": "Qua 8 cuộc phỏng vấn, 5 người quan trắc nhận thấy số ngày nóng ven bờ tăng vào cuối mùa khô. Nhóm đặt giả thuyết chênh lệch giữa hai mùa vượt 1°C ở vùng nước nông. Độ sâu trạm đo có thể gây nhiễu so sánh.",
+      "solution": "Nhóm đối chiếu 24 ô lưới theo tháng từ World Ocean Atlas của NOAA. Mỗi ô được ghép với chính nó ở mùa còn lại trước khi tính chênh lệch. Sổ phân tích lưu phiên bản dữ liệu, tọa độ và ngưỡng loại giá trị khuyết.",
+      "evidence": "Với dữ liệu mô phỏng, chênh lệch trung bình là 1,3°C và khoảng tin cậy 95% từ 0,7 đến 1,9°C. Bỏ 3 ô gần cửa sông làm kết quả giảm còn 1,1°C. Chưa đủ căn cứ để khẳng định ngưỡng 1°C cho toàn vùng.",
+      "plan": "Kinh phí 12 triệu đồng dành cho 2 đợt kiểm tra tại chỗ. Một nhóm độc lập sẽ chạy lại mã với cùng mặt nạ độ sâu. Nếu trạm bị mất tín hiệu, nhóm giữ giá trị khuyết thay vì tự nội suy.",
+      "consent": "none",
+      "slideOrDriveUrl": "https://www.ncei.noaa.gov/products/world-ocean-atlas"
+    },
+    {
+      "id": "research-2",
+      "team": "Lab Brine",
+      "title": "SaltLens — Biến thiên độ mặn ở cửa sông",
+      "scores": [
+        4,
+        5,
+        4,
+        4
+      ],
+      "problem": "Trong 12 cuộc trao đổi với người đo mẫu, 7 người nghi ngờ lịch lấy mẫu nghiêng về buổi sáng. Nhóm dự đoán độ mặn sau mưa giảm rõ hơn ở trạm gần bờ. Sự khác nhau về thời điểm thủy triều là yếu tố cần kiểm soát.",
+      "solution": "Nhóm ghép 64 cặp quan sát theo giờ và độ sâu dựa trên cấu trúc World Ocean Database của NOAA. Bốn trạm xa bờ làm nhóm đối chiếu. Bộ lọc gắn cờ thiết bị sai chuẩn trước khi tính trung vị.",
+      "evidence": "Ở dữ liệu mô phỏng, độ mặn giảm 1,8 đơn vị tại nhóm gần bờ và 0,5 ở vùng đối chiếu. Sai số chuẩn của chênh lệch là 0,4 đơn vị. Sáu cặp thiếu giờ thủy triều được loại và liệt kê trong phụ lục.",
+      "plan": "Nhóm dành 9 triệu đồng để hiệu chuẩn 3 cảm biến trong 5 tuần. Tệp cấu hình sẽ lưu cả quy tắc ghép cặp và danh sách bản ghi bị loại. Đội chưa mở rộng kết luận ra ngoài mùa mưa.",
+      "consent": "none",
+      "slideOrDriveUrl": "https://www.ncei.noaa.gov/products/world-ocean-database"
+    },
+    {
+      "id": "research-3",
+      "team": "Lab Drift",
+      "title": "BlueLayers — Độ sâu lớp nước hòa trộn",
+      "scores": [
+        4,
+        3,
+        4,
+        4
+      ],
+      "problem": "Sáu trong 9 trợ lý nghiên cứu dùng ngưỡng nhiệt độ khác nhau khi đọc cùng một mặt cắt. Nhóm muốn biết việc đổi ngưỡng có làm đảo chiều xu thế theo mùa hay không. Mẫu khảo sát giới hạn trong một dải vĩ độ.",
+      "solution": "Nhóm lấy cấu trúc hồ sơ nhiệt theo độ sâu từ chương trình Argo và dựng 96 mặt cắt thử. Hai thuật toán dùng ngưỡng chênh nhiệt 0,2 và 0,5°C. Để tránh phụ thuộc, mỗi lần lấy mẫu lại chỉ giữ một hồ sơ trên mỗi phao.",
+      "evidence": "Kết quả mô phỏng cho thấy trung vị độ sâu đổi từ 22 sang 29 mét. Có 14 mặt cắt đổi chiều xu thế giữa hai ngưỡng. Khoảng bất định lớn nhất nằm ở vùng chỉ có 3 phao hoạt động.",
+      "plan": "Ngân sách 7 triệu đồng đủ cho 6 tuần chuẩn hóa và lưu trữ. Nhóm sẽ công bố danh sách mã phao, hạt giống ngẫu nhiên và phiên bản thư viện. Các vùng có dưới 5 phao được đánh dấu riêng để tránh suy rộng.",
+      "consent": "none",
+      "slideOrDriveUrl": "https://argo.ucsd.edu/data/"
+    }
+  ],
+  "policy": [
+    {
+      "id": "policy-1",
+      "team": "Phái đoàn Bình Minh",
+      "title": "NightLink — Chuyến xe cuối cho sinh viên",
+      "scores": [
+        4,
+        4,
+        4,
+        5
+      ],
+      "problem": "Phỏng vấn 36 sinh viên học tối cho thấy 21 người tan lớp sau chuyến xe buýt cuối. Phái đoàn kiến nghị kéo dài giờ phục vụ trên 2 tuyến qua cụm trường. Lập luận dựa vào mục tiêu tiếp cận giao thông công cộng trong SDG 11 của Liên Hợp Quốc.",
+      "solution": "Đề xuất thêm 4 chuyến từ 21 giờ đến 23 giờ thay vì kéo dài toàn mạng lưới. Nhà trường hỗ trợ điểm đón có chiếu sáng và nhà xe công bố giờ đến. Đội vận tải được quyền ghép chuyến nếu hai khung giờ liên tiếp vắng khách.",
+      "evidence": "Mô hình thử với 120 lượt dự kiến đạt 18 khách mỗi chuyến. Đại diện nhà xe phản đối vì tính theo trung bình che mất chuyến chỉ có 5 khách. Nhóm chấp nhận báo cáo riêng từng khung giờ để hai bên cùng giám sát.",
+      "plan": "Gói thử 8 tuần có trần hỗ trợ 48 triệu đồng. Hội đồng sinh viên và nhà xe đối chiếu lượt lên xe mỗi tuần. Tuyến dưới 10 khách trong 3 tuần sẽ đổi giờ thay vì gia hạn mặc định.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/policy-1",
+      "source": "https://sdgs.un.org/goals/goal11"
+    },
+    {
+      "id": "policy-2",
+      "team": "Phái đoàn Hợp Lưu",
+      "title": "LoopMarket — Trách nhiệm thu hồi bao bì",
+      "scores": [
+        4,
+        5,
+        4,
+        4
+      ],
+      "problem": "Trong 45 tiểu thương được hỏi, 29 người muốn giảm túi dùng một lần nhưng sợ tăng chi phí. Đề xuất dựa trên SDG 12 của Liên Hợp Quốc về tiêu dùng có trách nhiệm. Tranh luận tập trung vào bên phải trả chi phí thu gom.",
+      "solution": "Ban quản lý bố trí 3 trạm trả hộp dùng chung và cho phép nhà bán lẻ thuê theo ngày. Nhà cung cấp chịu phí vệ sinh theo số hộp thực nhận. Quầy nhỏ được tham gia theo nhóm để không phải mua thiết bị riêng.",
+      "evidence": "Kịch bản 600 suất ăn cho thấy có thể thu lại 470 hộp trong ngày. Đại diện người bán lo khoản cọc khiến khách ít tiền phải trả trước quá nhiều. Nhóm đề xuất thử phiếu mượn miễn cọc với giới hạn 1 hộp mỗi lượt.",
+      "plan": "Gói thương lượng dành 32 triệu đồng cho 2 tháng vệ sinh và vận chuyển. Tổ độc lập cân lượng rác mỗi tuần và ghi riêng số hộp thất lạc. Nếu tỷ lệ trả thấp hơn 70%, các bên sẽ bàn lại cơ chế cọc.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/policy-2",
+      "source": "https://sdgs.un.org/goals/goal12"
+    },
+    {
+      "id": "policy-3",
+      "team": "Phái đoàn Gió Nam",
+      "title": "CoolBlock — Không gian tránh nóng cộng đồng",
+      "scores": [
+        4,
+        4,
+        4,
+        3
+      ],
+      "problem": "Có 19 trong 32 người làm việc ngoài trời được hỏi không tìm thấy chỗ nghỉ gần nơi làm. Nhóm viện dẫn SDG 13 của Liên Hợp Quốc để đề xuất thích ứng với nắng nóng. Vấn đề cần biểu quyết là mở công trình công cộng vào giờ trưa.",
+      "solution": "Phương án dùng lại 5 phòng sinh hoạt có sẵn và công bố giờ mở trên bản đồ khu phố. Phường phụ trách điện nước, đoàn thể điều phối ca trực. Mỗi phòng giới hạn 25 chỗ và có quy trình chuyển người sang điểm kế bên.",
+      "evidence": "Kịch bản 10 ngày ghi nhận 340 lượt dùng giả lập và 42 lượt phải chuyển điểm. Bên phản đối nêu rủi ro tăng tiền điện và bỏ trống phòng vào ngày mát. Nhóm đồng ý chỉ mở khi có thông báo nắng nóng và công khai lượng điện tiêu thụ.",
+      "plan": "Đội đề nghị ngân sách 28 triệu đồng cho 6 tuần thử. Cơ sở có dưới 8 lượt mỗi ngày sẽ giảm giờ trực. Hội đồng cần thống nhất trước ai chịu trách nhiệm khi thiếu nhân lực.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/policy-3",
+      "source": "https://sdgs.un.org/goals/goal13"
+    },
+    {
+      "id": "policy-4",
+      "team": "Phái đoàn Bến Sông",
+      "title": "RiverWatch — Công khai lịch kiểm tra kênh rạch",
+      "scores": [
+        4,
+        4,
+        5,
+        4
+      ],
+      "problem": "Trong 25 hộ ven kênh được phỏng vấn, 16 hộ không biết địa phương lấy mẫu ở đâu. Phái đoàn muốn công khai lịch quan trắc theo định hướng SDG 6 của Liên Hợp Quốc. Đơn vị vận hành lo lịch cố định làm sai lệch mẫu.",
+      "solution": "Kiến nghị công khai khu vực và tháng kiểm tra nhưng giữ ngẫu nhiên ngày lấy mẫu. Hai phòng thí nghiệm luân phiên xác minh kết quả. Người dân có thể đăng ký quan sát qua tổ dân phố mà không phải công khai danh tính.",
+      "evidence": "Mô phỏng 30 đợt đo phát hiện 4 trường hợp hai đơn vị ghi kết quả khác nhau. Đại diện doanh nghiệp lo công bố sớm gây hiểu nhầm khi thiết bị lỗi. Nhóm bổ sung thời hạn phản hồi 72 giờ và nhãn chờ xác minh.",
+      "plan": "Ngân sách 60 triệu đồng cho 3 tháng gồm lấy mẫu, đối chiếu và in bảng tin. Hai bên chấp nhận đánh giá lại sau 12 tuần bằng tỷ lệ mẫu có hồ sơ đầy đủ. Kết quả tranh chấp phải lưu cả hai biên bản.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/policy-4",
+      "source": "https://sdgs.un.org/goals/goal6"
+    },
+    {
+      "id": "policy-5",
+      "team": "Phái đoàn Đồng Thuận",
+      "title": "OpenWard — Ngân sách có sự tham gia",
+      "scores": [
+        4,
+        3,
+        4,
+        5
+      ],
+      "problem": "Qua 38 cuộc phỏng vấn, 24 cư dân chưa từng dự họp chọn dự án khu phố. Phái đoàn đề nghị mở thêm kênh góp ý theo SDG 16 của Liên Hợp Quốc. Người ở trọ và người khó tiếp cận mạng là hai nhóm dễ bị bỏ sót.",
+      "solution": "Đề xuất bỏ phiếu tại 4 điểm dân cư song song với cổng trực tuyến. Mỗi người dùng một mã ngẫu nhiên và có thể đổi phiếu trước giờ chốt. Ban kiểm đếm chỉ công khai tổng theo từng đề xuất.",
+      "evidence": "Phiên thử với 180 phiếu giả lập cho thấy 42 phiếu đến từ điểm trực tiếp. Nhóm phản biện đặt vấn đề một người có thể bỏ phiếu hai lần. Phái đoàn chấp nhận đối soát mã độc lập và cho phép khiếu nại trong 48 giờ.",
+      "plan": "Đội phân bổ 24 triệu đồng cho thiết bị và nhân sự ở 4 điểm. Hội đồng sẽ thử trong một quý với 3 dự án nhỏ. Nếu có mã trùng chưa xử lý, việc công bố sẽ được hoãn để kiểm đếm lại.",
+      "consent": "none",
+      "slideOrDriveUrl": "/sample-deck/policy-5",
+      "source": "https://sdgs.un.org/goals/goal16"
+    }
+  ],
+  "design": [
+    {
+      "id": "design-1",
+      "team": "Studio Lối Mở",
+      "title": "Wayfind — Chỉ đường trong khuôn viên",
+      "scores": [
+        5,
+        4,
+        5
+      ],
+      "problem": "Mười bốn trong 20 tân sinh viên đi nhầm cổng khi chỉ đọc mã phòng. Sáu người phỏng vấn nhớ màu cầu thang tốt hơn số tòa nhà. Đội đặt mục tiêu giúp khách lạ tìm đúng phòng trong 5 phút.",
+      "solution": "Bản mẫu có 3 bước từ chọn tòa, xác định tầng đến đối chiếu ảnh cửa phòng. Mỗi màu đi kèm ký hiệu hình học để người khó phân biệt màu vẫn theo được. Tất cả biểu tượng do nhóm vẽ trên lưới 24 điểm.",
+      "evidence": "Trong 24 lượt thử, 20 người tới đúng phòng mà không cần hỏi đường. Thời gian trung vị giảm từ 7 xuống 4 phút. Bốn người còn lại gặp khó khi biển bị ánh nắng phản chiếu.",
+      "plan": "Nhóm dành 6 triệu đồng cho 2 vòng in thử trên giấy mờ. Phiên bản tiếp theo sẽ kiểm tra độ đọc ở khoảng cách 8 mét. Nhóm lưu giấy phép phông chữ cùng tệp thiết kế trước khi bàn giao.",
+      "consent": "approved",
+      "demoUrl": "https://www.openstreetmap.org/",
+      "slideOrDriveUrl": "https://design.penpot.app/",
+      "badge": "reference"
+    },
+    {
+      "id": "design-2",
+      "team": "Studio Chớp",
+      "title": "Sau hồi chuông — Phim ngắn 90 giây",
+      "scores": [
+        4,
+        5,
+        5
+      ],
+      "problem": "Tám trong 13 sinh viên làm thêm nói họ hiếm khi thấy ca trực đêm xuất hiện trên phim về trường. Nhóm chọn kể một ca trực qua góc nhìn người giữ chìa khóa. Mốc chuyển cảm xúc là tiếng chuông lúc 22 giờ.",
+      "solution": "Phim dùng 12 cảnh tĩnh và một cú máy theo chân nhân vật qua hành lang. Nửa đầu giữ ánh sáng lạnh, nửa sau dùng đèn bàn màu hổ phách. Tiếng động tại chỗ thay nhạc nền để giữ nhịp thở của nhân vật.",
+      "evidence": "Trong buổi chiếu thử, 17 trên 21 người hiểu vì sao nhân vật quay lại lớp. Bốn người nhầm đoạn hồi tưởng với thời gian thực. Nhóm rút cảnh mở đầu 6 giây và dùng tiếng khóa cửa để nối hai mốc.",
+      "plan": "Kinh phí 8 triệu đồng chia cho 2 đêm quay, thu âm và phụ đề. Nhạc kết do nhóm tự sáng tác và lưu tệp gốc cùng giấy đồng ý của diễn viên. Phương án dự phòng là quay nội cảnh nếu hành lang không được cấp phép.",
+      "consent": "approved",
+      "demoUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "slideOrDriveUrl": "https://peach.blender.org/",
+      "badge": "highlight"
+    },
+    {
+      "id": "design-3",
+      "team": "Studio Dâu",
+      "title": "Mộc Mạc — Nhận diện cho quầy nạp lại",
+      "scores": [
+        4,
+        4,
+        5
+      ],
+      "problem": "Tại 4 quầy nạp, 26 trong 40 khách nhầm chai mẫu với chai bán sẵn. Năm chủ quầy cho biết nhãn giá bị lẫn vào tranh minh họa. Đội chọn giải bài toán đọc nhanh trong 3 giây.",
+      "solution": "Bộ nhận diện dùng một nét vòng lặp làm dấu hiệu nhận biết điểm trả chai. Ba cỡ chữ tách giá, dung tích và hướng dẫn. Mẫu một màu vẫn giữ đủ thông tin khi in bằng máy nhiệt.",
+      "evidence": "Trong 60 lượt so sánh hai bộ nhãn, 46 người đọc đúng giá của mẫu mới. Mẫu cũ có 31 lượt trả lời đúng. Dưới ánh đèn vàng, hai sắc xanh vẫn khó phân biệt nên nhóm bổ sung sọc chéo.",
+      "plan": "Ngân sách 4 triệu đồng dành cho thử mực và in 500 nhãn. Tác giả bàn giao tệp vector, bảng màu và quyền sử dụng minh họa cho quầy. Mỗi lần đổi giá chỉ thay một ô để tránh in lại toàn bộ.",
+      "consent": "none",
+      "demoUrl": "https://www.behance.net/galleries/graphic-design/branding"
+    },
+    {
+      "id": "design-4",
+      "team": "Studio Mực",
+      "title": "Silent Seats — Đặt chỗ không cần âm thanh",
+      "scores": [
+        4,
+        5,
+        4
+      ],
+      "problem": "Trong 18 lượt thử với điện thoại tắt tiếng, 11 người bỏ lỡ tín hiệu giữ chỗ. Sáu bạn đọc cho biết họ luôn để máy im lặng tại thư viện. Nhóm tập trung vào phút cuối trước khi ghế được trả lại.",
+      "solution": "Bản mẫu dùng một dải thời gian, số phút còn lại và nút gia hạn luôn ở cùng vị trí. Có 3 mức cảnh báo với biểu tượng và nhãn chữ riêng. Người dùng có thể hoàn tất toàn bộ luồng bằng bàn phím.",
+      "evidence": "Ở vòng thử thứ hai, 15 trên 18 người nhận ra cảnh báo mà không bật âm thanh. Hai người dùng màn hình nhỏ bỏ sót nút gia hạn khi phóng chữ. Nhóm đã đưa nút về cùng khối với số phút còn lại.",
+      "plan": "Đội dành 3 triệu đồng cho 2 vòng thử trên 5 kích thước màn hình. Bộ biểu tượng dùng giấy phép mở và được ghi nguồn trong tệp bàn giao. Nhóm sẽ bỏ hiệu ứng chuyển động khi thiết bị yêu cầu giảm chuyển động.",
+      "consent": "none",
+      "demoUrl": "https://www.figma.com/community/"
+    },
+    {
+      "id": "design-5",
+      "team": "Studio Frame",
+      "title": "Chuyến cuối — Ký sự bến xe",
+      "scores": [
+        4,
+        3,
+        4
+      ],
+      "problem": "Trong 9 cuộc phỏng vấn, 6 hành khách nhớ âm thanh của bến xe rõ hơn biển hiệu. Nhóm dùng ký ức này để kể câu chuyện chia tay qua chiếc vé giấy. Thử thách là giữ mạch truyện trong 2 phút mà không có lời thoại.",
+      "solution": "Kịch bản chia thành 3 hồi gắn với tiếng loa, tiếng máy và khoảng im lặng sau khi xe rời bến. Khung hình chính giữ nhân vật ở rìa để dành chỗ cho dòng người. Phụ đề mô tả cả âm thanh quan trọng.",
+      "evidence": "Trong buổi chiếu thử có 16 người, 12 người nhận ra chiếc vé xuất hiện ở cả ba hồi. Bốn người bỏ lỡ cảnh chuyển xe do hình quá tối. Đội tăng thời lượng cận cảnh thêm 2 giây và thử lại trên máy chiếu cũ.",
+      "plan": "Nhóm bố trí 7 triệu đồng cho quay, hậu kỳ và dự phòng mưa. Hai thành viên chịu trách nhiệm ghi âm gốc và lưu giấy đồng ý ghi hình. Cảnh có người qua đường nhận diện được sẽ bị cắt trước khi phát hành.",
+      "consent": "none",
+      "demoUrl": "https://studio.blender.org/films/"
+    }
+  ]
+}

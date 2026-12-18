@@ -4,15 +4,38 @@ function nim(key: string) {
   return new OpenAI({
     apiKey: key,
     baseURL: "https://integrate.api.nvidia.com/v1",
-    timeout: 12000,
+    timeout: 18000,
     maxRetries: 0,
   });
 }
 type Options = {
   maxTokens?: number;
+  retryTransient?: boolean;
   imageBase64?: string;
+  mimeType?: string;
   signal?: AbortSignal;
 };
+// Extract one complete object without confusing braces in quoted strings for delimiters.
+export function parseModelJson(text: string): unknown {
+  const start = text.indexOf("{");
+  if (start >= 0) {
+    let depth = 0,
+      quoted = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (quoted && c === "\\") {
+        i++;
+        continue;
+      }
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === "{") depth++;
+      if (c === "}" && --depth === 0)
+        return JSON.parse(text.slice(start, i + 1));
+    }
+  }
+  throw new SyntaxError("Missing JSON object");
+}
 export async function generateJsonWithFallback<T>(
   prompt: string,
   schema: z.ZodType<T>,
@@ -22,15 +45,42 @@ export async function generateJsonWithFallback<T>(
   const gemini = process.env.GEMINI_API_KEY?.trim();
   const maxTokens = opts.maxTokens ?? 1500;
   const image = opts.imageBase64;
-  const parse = (text: string) => schema.parse(JSON.parse(text));
+  const parse = (text: string) => schema.parse(parseModelJson(text));
+  const timeout = image ? 12000 : 18000;
+  let reason =
+    nvidia || gemini ? "AI unavailable or invalid response" : "AI keys missing";
+  function classify(e: unknown) {
+    if (e instanceof z.ZodError) {
+      const issue = e.issues[0];
+      const field = [
+        "scores",
+        "feedback",
+        "questions",
+        "dossier",
+        "summary",
+        "answer",
+      ].find((k) => k === issue?.path[0]);
+      reason = ["Invalid AI output", field, issue?.code]
+        .filter(Boolean)
+        .join(" · ");
+    } else if (e instanceof SyntaxError) reason = "Invalid AI output · JSON";
+    else if (e instanceof Error && /timeout|abort/i.test(e.name))
+      reason = "AI timeout";
+    else reason = "AI unavailable";
+  }
   if (nvidia)
     try {
+      const model = image
+        ? process.env.NVIDIA_VISION_MODEL ||
+          "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        : process.env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct";
       const r = await nim(nvidia).chat.completions.create(
         {
-          model: image
-            ? process.env.NVIDIA_VISION_MODEL ||
-              "meta/llama-3.2-11b-vision-instruct"
-            : process.env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct",
+          model,
+          // Reserve the output budget for the structured answer.
+          ...(model.startsWith("nvidia/nemotron-3")
+            ? { chat_template_kwargs: { enable_thinking: false } }
+            : {}),
           messages: [
             {
               role: "user",
@@ -39,7 +89,13 @@ export async function generateJsonWithFallback<T>(
                     { type: "text", text: prompt },
                     {
                       type: "image_url",
-                      image_url: { url: "data:image/png;base64," + image },
+                      image_url: {
+                        url:
+                          "data:" +
+                          (opts.mimeType ?? "image/png") +
+                          ";base64," +
+                          image,
+                      },
                     },
                   ]
                 : prompt,
@@ -49,15 +105,19 @@ export async function generateJsonWithFallback<T>(
           max_tokens: maxTokens,
           response_format: { type: "json_object" },
         },
-        { signal: opts.signal },
+        {
+          signal: opts.signal,
+          timeout,
+          maxRetries: opts.retryTransient ? 1 : 0,
+        },
       );
       return {
         mode: "live",
         provider: "nvidia",
         data: parse(r.choices[0].message.content ?? ""),
       } as const;
-    } catch {
-      /* Retry with the second provider even on schema violations. */
+    } catch (error) {
+      classify(error);
     }
   if (gemini && !opts.signal?.aborted)
     try {
@@ -67,7 +127,12 @@ export async function generateJsonWithFallback<T>(
       const parts = image
         ? [
             { text: prompt },
-            { inlineData: { mimeType: "image/png", data: image } },
+            {
+              inlineData: {
+                mimeType: opts.mimeType ?? "image/png",
+                data: image,
+              },
+            },
           ]
         : [{ text: prompt }];
       const r = await fetch(
@@ -77,7 +142,9 @@ export async function generateJsonWithFallback<T>(
         {
           method: "POST",
           redirect: "error",
-          signal: opts.signal ?? AbortSignal.timeout(12000),
+          signal: opts.signal
+            ? AbortSignal.any([opts.signal, AbortSignal.timeout(timeout)])
+            : AbortSignal.timeout(timeout),
           headers: {
             "x-goog-api-key": gemini,
             "Content-Type": "application/json",
@@ -98,16 +165,13 @@ export async function generateJsonWithFallback<T>(
           provider: "gemini",
           data: parse((await r.json()).candidates[0].content.parts[0].text),
         } as const;
-    } catch {
-      /* Never return provider errors or credentials to the browser. */
+    } catch (error) {
+      classify(error);
     }
   return {
     mode: "manual",
     provider: "fallback",
-    reason:
-      nvidia || gemini
-        ? "AI unavailable or invalid response"
-        : "AI keys missing",
+    reason,
     data: null,
   } as const;
 }
@@ -117,8 +181,15 @@ export function analyzeScreenshotVision<T>(
   prompt: string,
   schema: z.ZodType<T>,
   signal?: AbortSignal,
+  mimeType?: string,
 ) {
-  return generateJsonWithFallback(prompt, schema, { imageBase64, signal });
+  return generateJsonWithFallback(prompt, schema, {
+    imageBase64,
+    // The browser probe owns its deadline. Standalone uploads can retry once.
+    signal: signal ?? AbortSignal.timeout(26000),
+    retryTransient: !signal,
+    mimeType,
+  });
 }
 function normalize(v: number[]) {
   const norm = Math.sqrt(v.reduce((s, n) => s + n * n, 0)) || 1;

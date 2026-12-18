@@ -1,707 +1,698 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
+import {
+  RefreshCw,
+  BookOpen,
+  SlidersHorizontal,
+  MessageSquareText,
+} from "lucide-react";
 import {
   api,
-  JudgeHeader,
-  Modal,
-  Tag,
-  probeLabel,
   errorText,
+  Modal,
+  Analysis,
+  ExpertVerdict,
+  CriterionHeading,
+  ProbeCard,
+  BadgeSelect,
   type Round,
   type Entry,
 } from "./common";
-import { total, scoreValues } from "../contracts";
-import { ScoreSummary } from "./Charts";
-import { RubricEditor } from "./Rubric";
+
 import { AgentMcpDrawer } from "./AgentMcpDrawer";
-import { Upload, Heatmap } from "./DeskActions";
-
-function flag(s: Entry, i: number) {
-  const f = s.triageReasons;
-  return [
-    true,
-    f.includes("missing_evidence") || f.includes("broken_demo"),
-    f.includes("borderline_top_n"),
-    f.includes("similar_content"),
-    f.includes("score_variance"),
-  ][i];
-}
-function primary(s: Entry) {
-  return [2, 1, 3, 4].find((i) => flag(s, i)) ?? 5;
-}
+import { Library } from "./Library";
+import { Heatmap, Upload } from "./DeskActions";
+import { RubricEditor } from "./Rubric";
+import { presets, total, scoreValues } from "../contracts";
+import { useCopy } from "../i18n";
+type Competition = {
+  id: string;
+  title: string;
+  role: string;
+  type: string;
+  rounds: { id: string; name: string; judgeId?: string }[];
+};
 export function Desk({
-  roundId,
   competitions,
+  competitionId,
+  roundId,
 }: {
+  competitions: Competition[];
+  competitionId?: string;
   roundId?: string;
-  competitions: { id: string; title: string; roundId?: string }[];
 }) {
-  const [round, change] = useState<Round>(),
-    [rows, list] = useState<Entry[]>([]),
-    [id, open] = useState(""),
-    [draftScores, setDraftScores] = useState<Record<string, number[]>>({}),
-    [filter, choose] = useState(0),
-    [search, query] = useState(""),
-    [modal, show] = useState(""),
-    [msg, notify] = useState(""),
-    [busy, wait] = useState(false);
-  const [competitionId, pick] = useState(
-    competitions.find((c) => c.roundId === roundId)?.id ?? competitions[0]?.id,
-  );
-  async function refresh(rid: string, focus?: string) {
-    const data = await api<{ submissions: Entry[] }>(
-      "judge/submissions?roundId=" + encodeURIComponent(rid),
-    );
-    list(data.submissions);
-    if (focus) open(focus);
-  }
-  useEffect(() => {
-    if (!roundId) return;
-    api<{ round: Round }>(
-      "judge/rounds?desk=1&id=" + encodeURIComponent(roundId),
-    )
-      .then(async (r) => {
-        change(r.round);
-        await refresh(r.round.id);
-      })
-      .catch((e) => notify(errorText(e)));
-  }, [roundId]);
-  useEffect(() => {
-    if (!msg) return;
-    const timer = setTimeout(() => notify(""), 3500);
-    return () => clearTimeout(timer);
-  }, [msg]);
-  const selector = (
-    <select
-      aria-label="Cuộc thi"
-      value={competitionId}
-      onChange={(e) => {
-        const c = competitions.find((x) => x.id === e.target.value)!;
-        if (c.roundId) location.assign("?roundId=" + c.roundId);
-        else {
-          notify("");
-          pick(c.id);
-          change(undefined);
-        }
-      }}
-    >
-      {competitions.map((c) => (
-        <option value={c.id} key={c.id}>
-          {c.title}
-        </option>
-      ))}
-    </select>
-  );
-  if (!round)
-    return (
-      <main className="judge wrap stack">
-        <h1>Judge Desk</h1>
-        {msg ||
-          (!competitionId ? (
-            <a href="/create-competition">Tạo cuộc thi để mở vòng chấm →</a>
-          ) : competitions.find((c) => c.id === competitionId)?.roundId ? (
-            "Đang tải vòng chấm…"
-          ) : (
-            <>
-              {selector}
-              <button
-                className="btn"
-                onClick={() =>
-                  api<{ round: Round }>("judge/rounds", {
-                    competitionId,
-                    name: competitions.find((c) => c.id === competitionId)
-                      ?.title,
-                    preset: "Hackathon",
-                  })
-                    .then((r) => location.assign("?roundId=" + r.round.id))
-                    .catch((e) => notify(errorText(e)))
-                }
-              >
-                Tạo vòng chấm
-              </button>
-            </>
-          ))}
-      </main>
-    );
-
-  const labels = ["Tất cả", "Lỗi", "Sát Top " + round.topN, "Trùng"];
-  const filtered = rows.filter(
-    (s) =>
-      flag(s, filter) &&
-      (s.teamName + " " + s.title)
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
-  );
-  const current = filtered.find((s) => s.id === id) ?? filtered[0];
-  const close = () => show("");
-  const values = (s: Entry) =>
-    draftScores[s.id] ??
-    scoreValues(
-      round.rubricJson,
-      s.review.aiScoresJson,
-      s.review.humanScoresJson,
-    );
-  return (
-    <main>
-      <div className="judge">
-        <JudgeHeader
-          competitionId={round.competitionId}
-          showDrawer={() => show("agent")}
-          disabled={!current}
-        />
-        <div id="btcView" className="wrap view-enter">
-          <div
-            className="between"
-            style={{ marginBottom: 14, flexWrap: "wrap" }}
-          >
-            <div className="row" style={{ gap: 10 }}>
-              <h1 style={{ margin: 0, fontSize: 20 }}>{round.name}</h1>
-            </div>
-            <div className="row">
-              <select
-                id="presetSelect"
-                style={{ width: "auto", height: 36, padding: "0 12px" }}
-                aria-label="Preset"
-                value={round.categoryType}
-                disabled={busy}
-                onChange={async (e) => {
-                  wait(true);
-                  try {
-                    const data = await api<{ round: Round }>("judge/rounds", {
-                      roundId: round.id,
-                      preset: e.target.value,
-                    });
-                    setDraftScores({});
-                    change(data.round);
-                    await refresh(round.id);
-                    notify(
-                      "Đã đổi barem. Hãy kiểm tra lại điểm theo tiêu chí mới.",
-                    );
-                  } catch (error) {
-                    notify(errorText(error));
-                  } finally {
-                    wait(false);
-                  }
-                }}
-              >
-                <option>Hackathon</option>
-                <option value="Case">Case Marketing</option>
-                <option value="Custom">Phim ngắn</option>
-              </select>
-              <button
-                className="btn"
-                id="openRubricBtn"
-                onClick={() => show("rubric")}
-              >
-                Thang điểm &amp; Lưu ý
-              </button>
-              <button
-                className="btn"
-                id="openHeatmapBtn"
-                onClick={() => show("heat")}
-              >
-                Lỗi hay gặp cả giải
-              </button>
-            </div>
-          </div>
-          {msg && (
-            <div className="toast-stack" role="status">
-              <div className="toast">{msg}</div>
-            </div>
-          )}
-          <div className="desk-split">
-            <aside className="rail-left">
-              <div className="between" style={{ flexWrap: "nowrap" }}>
-                <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-                  <strong style={{ fontSize: 14, whiteSpace: "nowrap" }}>
-                    Danh sách chấm
-                  </strong>
-                  <span className="tab-count" id="queueCount">
-                    {rows.length}
-                  </span>
-                </div>
-                <button
-                  className="btn btn-sm"
-                  id="addPdfBtn"
-                  onClick={() => show("upload")}
-                >
-                  + Thêm
-                </button>
-              </div>
-              <div className="filter-pills" id="queueFilterPills">
-                {labels.map((name, i) => (
-                  <button
-                    key={name}
-                    className={"f-pill" + (filter === i ? " active" : "")}
-                    aria-pressed={filter === i}
-                    onClick={() => choose(i)}
-                  >
-                    {`${name} · ${rows.filter((s) => flag(s, i)).length}`}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="text"
-                id="qSearch"
-                aria-label="Tìm đội"
-                placeholder="Tìm tên đội hoặc bài thi..."
-                value={search}
-                onChange={(e) => query(e.target.value)}
-              />
-              <div
-                id="qList"
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 4,
-                  borderTop: "1px solid var(--hairline)",
-                  paddingTop: 10,
-                  overflowY: "auto",
-                }}
-              >
-                {filtered.map((s) => {
-                  const chosen = s.review.decision === "selected_top_n";
-                  return (
-                    <button
-                      className={"q-row" + (s === current ? " active" : "")}
-                      key={s.id}
-                      onClick={() => open(s.id)}
-                      title={s.title}
-                    >
-                      <span className="between">
-                        <span
-                          className="row"
-                          style={{ gap: 8, flexWrap: "nowrap" }}
-                        >
-                          <span
-                            className="dot"
-                            style={{
-                              background: [
-                                "",
-                                "var(--red)",
-                                "var(--amber)",
-                                "var(--blue)",
-                                "var(--brand)",
-                                "var(--green)",
-                              ][primary(s)],
-                            }}
-                          />
-                          <strong style={{ fontSize: 14 }}>{s.teamName}</strong>
-                        </span>
-                        <span
-                          className={"mono xs " + (chosen ? "badge-ok" : "dim")}
-                          style={
-                            chosen
-                              ? { padding: "2px 8px", borderRadius: 6 }
-                              : undefined
-                          }
-                        >
-                          {chosen
-                            ? "Top N"
-                            : s.review.decision === "not_selected"
-                              ? "Loại"
-                              : Math.round(total(round.rubricJson, values(s)))}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-                {rows.some((s) => flag(s, 4)) && (
-                  <button
-                    className={"f-pill" + (filter === 4 ? " active" : "")}
-                    aria-pressed={filter === 4}
-                    onClick={() => choose(filter === 4 ? 0 : 4)}
-                  >
-                    Lệch điểm · {rows.filter((s) => flag(s, 4)).length}
-                  </button>
-                )}
-              </div>
-            </aside>
-            {current ? (
-              <Review
-                key={current.id + JSON.stringify(round.rubricJson)}
-                entry={current}
-                scores={values(current)}
-                set={(next) =>
-                  setDraftScores((prev) => ({ ...prev, [current.id]: next }))
-                }
-                round={round}
-                drawer={modal === "agent"}
-                close={close}
-                notify={notify}
-                refresh={() => refresh(round.id)}
-              />
-            ) : (
-              <section className="canvas-center">Không có bài phù hợp.</section>
-            )}
-          </div>
-        </div>
-        {modal === "rubric" && (
-          <Modal title="Thang điểm & Lưu ý cho thí sinh" close={close}>
-            <RubricEditor
-              round={round}
-              saved={(r) => {
-                setDraftScores({});
-                change(r);
-                refresh(r.id).catch((e) => notify(errorText(e)));
-                close();
-                notify("Đã lưu barem và lưu ý công khai.");
-              }}
-            />
-          </Modal>
-        )}
-        {modal === "heat" && (
-          <Modal title="Lỗi hay gặp cả giải (ẩn danh)" close={close}>
-            <Heatmap roundId={round.id} />
-          </Modal>
-        )}
-        {modal === "upload" && (
-          <Modal title="Nạp bài thi" close={close}>
-            <Upload
-              round={round}
-              done={(focus, mode) => {
-                close();
-                choose(0);
-                query("");
-                notify(
-                  mode === "manual"
-                    ? "Đã nạp · Chấm thủ công, AI không khả dụng."
-                    : "Đã nạp · AI đã đề xuất điểm.",
-                );
-                refresh(round.id, focus).catch((e) => notify(errorText(e)));
-              }}
-            />
-          </Modal>
-        )}
-      </div>
-    </main>
-  );
-}
-function Review({
-  entry: s,
-  scores,
-  set,
-  round,
-  drawer,
-  close,
-  notify,
-  refresh,
-}: {
-  entry: Entry;
-  scores: number[];
-  set: (next: number[]) => void;
-  round: Round;
-  drawer: boolean;
-  close: () => void;
-  notify: (s: string) => void;
-  refresh: () => Promise<void>;
-}) {
-  const { review, webProbeJson: probe } = s,
-    r = round.rubricJson;
-  const [idx, select] = useState(0),
-    [note, write] = useState(review.humanFeedback ?? review.aiFeedback),
-    [share, check] = useState(review.optInShowcase),
-    [busy, wait] = useState(false);
-  const pages = useRef<HTMLDivElement>(null);
-  const rows = r.map((c) => review.aiScoresJson.find((a) => a.name === c.name));
-  const [key, highlight] = useState<string | null | undefined>(
-    rows[0]?.chunkKey,
-  );
-  function jump(target?: string | null) {
-    highlight(target);
-    if (target)
-      pages.current
-        ?.querySelector("#" + CSS.escape(target))
-        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-  function focus(i: number) {
-    select(i);
-    jump(rows[i]?.chunkKey);
-  }
-  async function update(decision?: string) {
+  const t = useCopy(),
+    c = competitions.find((c) => c.id === competitionId),
+    r = c?.rounds.find((r) => r.id === roundId);
+  const manage = c?.role === "ADMIN" || c?.role === "OWNER",
+    grade = manage || c?.role === "JUDGE";
+  const [round, set] = useState<Round>(),
+    [entries, list] = useState<Entry[]>([]),
+    [id, select] = useState(""),
+    [tab, filter] = useState(0),
+    [msg, tell] = useState(""),
+    [panel, show] = useState(""),
+    [busy, wait] = useState(false),
+    [revision, refresh] = useState(0);
+  const [category, pick] = useState(c?.type ?? "Hackathon");
+  const preview =
+    busy && round && category !== round.categoryType
+      ? presets[category as keyof typeof presets]?.rubric
+      : undefined;
+  async function run(work: () => Promise<void>) {
     wait(true);
+    tell("");
     try {
-      if (decision)
-        await api(
-          "judge/evaluate",
-          {
-            submissionId: s.id,
-            scores,
-            feedback: note,
-            optInShowcase: share,
-            decision,
-          },
-          "PATCH",
-        );
-      else await api("judge/probe", { submissionId: s.id });
-      await refresh();
-      notify(
-        decision
-          ? "Đã lưu đánh giá cho " + s.teamName
-          : "Đã kiểm tra lại link demo.",
-      );
+      await work();
     } catch (e) {
-      notify(errorText(e));
+      tell(errorText(e));
     } finally {
       wait(false);
     }
   }
+  const rid = r?.judgeId;
+  useEffect(() => {
+    if (!rid) return;
+    let active = true;
+    Promise.all([
+      api<{ round: Round }>("judge/rounds?desk=1&id=" + rid),
+      api<{ submissions: Entry[] }>("judge/submissions?roundId=" + rid),
+    ])
+      .then(([a, b]) => {
+        if (active) {
+          set(a.round);
+          pick(a.round.categoryType);
+          list(b.submissions);
+          select((id) => id || b.submissions[0]?.id || "");
+        }
+      })
+      .catch((e) => tell(errorText(e)));
+    return () => {
+      active = false;
+    };
+  }, [rid, revision]);
+  // Refresh the queue on focus without remounting the score editor or losing unsaved marks.
+  useEffect(() => {
+    if (!rid) return;
+    let active = true;
+    const update = () => {
+      if (document.visibilityState !== "visible") return;
+      api<{ submissions: Entry[] }>("judge/submissions?roundId=" + rid)
+        .then((x) => {
+          if (active) list(x.submissions);
+        })
+        .catch((e) => tell(errorText(e)));
+    };
+    window.addEventListener("focus", update);
+    const timer = setInterval(update, 30000);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", update);
+      clearInterval(timer);
+    };
+  }, [rid]);
+  function sync() {
+    refresh((x) => x + 1);
+  }
+  function visit(cid: string, rid?: string) {
+    location.assign("?competitionId=" + cid + (rid ? "&roundId=" + rid : ""));
+  }
+  async function changed(next: Round, recheck = true) {
+    set(next);
+    pick(next.categoryType);
+    show("");
+    if (
+      entries.length &&
+      recheck &&
+      confirm(
+        t(
+          "Rà lại toàn bộ bài theo thang điểm mới? Điểm người chấm được giữ nguyên.",
+          "Recheck all entries? Human grades will be preserved.",
+        ),
+      )
+    ) {
+      await api("judge/recheck", {
+        roundId: next.id,
+        confirm: true,
+        lang: t("vi", "en"),
+      });
+      sync();
+    }
+  }
+  const results = entries.filter(
+    (s) =>
+      !tab ||
+      (tab === 1
+        ? s.triageReasons.some((x) =>
+            ["broken_demo", "missing_evidence", "score_variance"].includes(x),
+          )
+        : s.triageReasons.includes(
+            tab === 2 ? "borderline_top_n" : "similar_content",
+          )),
+  );
+  const current = results.find((s) => s.id === id) ?? results[0];
+  const titles: Record<string, string> = {
+    rubric: t("Thang điểm, Đề bài & Lưu ý", "Rubric, Brief & Notes"),
+    heat: t("Lỗi hay gặp cả giải", "Common issues"),
+    library: t("Thư viện bài làm", "Project library"),
+    assistant: t("Trợ lý giám khảo", "Judge assistant"),
+    upload: t("Nhập bài từ ngoài", "Import entries"),
+  };
   return (
-    <>
-      <section className="canvas-center">
-        <div className="between">
-          <h2 id="docTitle" style={{ margin: 0, fontSize: 18.5 }}>
-            {`${s.teamName} — ${s.title}`}
-          </h2>
-          <Tag
-            id="docStatus"
-            tone={
-              review.decision === "selected_top_n"
-                ? "ok"
-                : review.decision === "pending"
-                  ? ""
-                  : "err"
-            }
-          >
-            {review.decision === "selected_top_n"
-              ? "Top N"
-              : review.decision === "pending"
-                ? "Chưa chốt"
-                : "Chưa qua vòng"}
-          </Tag>
-        </div>
-        <div
-          className="probe-bar"
-          title={
-            String(probe?.status) === "sample"
-              ? "Mẫu giả lập · " + s.demoUrl
-              : (s.demoUrl ?? undefined)
-          }
+    <main className="judge desk jstack">
+      <div className="jrow">
+        <h1>{t("Judge Desk")}</h1>
+        <select
+          aria-label={t("Cuộc thi", "Competition")}
+          value={competitionId}
+          onChange={(e) => visit(e.target.value)}
         >
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="row" style={{ gap: 8 }}>
-              <span
-                className="dot"
-                id="probeDot"
-                style={{
-                  background: !probe
-                    ? "var(--dim)"
-                    : probe.isBrokenOrStatic
-                      ? "var(--red)"
-                      : "var(--green)",
-                }}
-              />
-              <strong style={{ fontSize: 14 }}>Kiểm tra bản chạy thử</strong>
-              <Tag
-                id="probeTag"
-                tone={!probe ? "" : probe.isBrokenOrStatic ? "err" : "ok"}
-              >
-                {probeLabel(probe)}
-              </Tag>
-            </div>
-          </div>
-          <button
-            className="btn btn-ghost btn-sm"
-            id="reprobeBtn"
-            disabled={!s.demoUrl || busy}
-            onClick={() => update()}
-          >
-            Kiểm tra lại
-          </button>
-        </div>
-        {probe?.screenshotDataUrl && (
-          <details className="xs muted">
-            <summary>
-              Xem ảnh Chromium · {probe.consoleErrors.length} lỗi console
-            </summary>
-            <img
-              style={{ maxWidth: 320, width: "100%" }}
-              src={probe.screenshotDataUrl}
-              alt="Ảnh chụp demo"
-            />
-            <div>{probe.visionSummary || probe.reason}</div>
-            <div>{probe.consoleErrors.join(" · ")}</div>
-          </details>
-        )}
-        {s.repoInspectJson && (
-          <details>
-            <summary>GitHub · {s.repoInspectJson.status}</summary>
-            <p>{s.repoInspectJson.topFiles?.join(", ")}</p>
-            {s.repoInspectJson.readmeExcerpt}
-          </details>
-        )}
-        {s.similarRefsJson.length > 0 && (
-          <details>
-            <summary className="accent">
-              Có đoạn nội dung tương tự để giám khảo rà lại
-            </summary>
-            {s.similarRefsJson.map((x) => (
-              <p key={x.teamName}>
-                {x.teamName} · {x.content}
-              </p>
-            ))}
-          </details>
-        )}
-
-        <div id="pdfPages" className="doc-sheet" ref={pages}>
-          {[...new Set(s.chunks.map((c) => c.pageNumber))].map((n) => (
-            <div key={n} className="page-block">
-              <div className="page-head">
-                <span className="page-label">Trang {n}</span>
-              </div>
-              <div className="page-body">
-                {s.chunks
-                  .filter((c) => c.pageNumber === n)
-                  .map((c) => {
-                    const cited = c.chunkKey === key,
-                      missing =
-                        c.content.trim().startsWith("[") &&
-                        c.content.trim().endsWith("]");
-                    return (
-                      <div
-                        id={c.chunkKey}
-                        key={c.chunkKey}
-                        className={
-                          "passage" +
-                          (cited ? " cited" : "") +
-                          (missing ? " missing-ev" : "")
-                        }
-                      >
-                        {(cited || missing) && (
-                          <div
-                            className="row"
-                            style={{ gap: 8, marginBottom: 8 }}
-                          >
-                            {cited && (
-                              <span className="cite-tag">
-                                {rows[idx]?.chunkKey === key
-                                  ? r[idx].name + " · " + r[idx].weight + "%"
-                                  : key}
-                              </span>
-                            )}
-                            {missing && (
-                              <span className="missing-tag">
-                                Thiếu dẫn chứng
-                              </span>
-                            )}
-                          </div>
-                        )}
-                        <div style={{ fontSize: 15, lineHeight: 1.75 }}>
-                          {missing ? c.content.trim().slice(1, -1) : c.content}
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
+          {competitions.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.title}
+            </option>
           ))}
-        </div>
-      </section>
-      <aside className="rail-right">
-        <ScoreSummary rubric={r} scores={scores} />
-        <div
-          id="critRows"
-          style={{ display: "flex", flexDirection: "column", gap: 8 }}
+        </select>
+        <select
+          aria-label={t("Vòng thi", "Round")}
+          value={roundId}
+          onChange={(e) => visit(competitionId!, e.target.value)}
         >
-          {r.map((c, i) => (
-            <div
-              key={c.name}
-              className={"crit-card" + (idx === i ? " active" : "")}
-              onClick={() => focus(i)}
-              title={rows[i]?.note}
-            >
-              <div className="between">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    focus(i);
-                  }}
-                >
-                  <strong
-                    style={{ fontSize: 14 }}
-                  >{`${c.name} · ${c.weight}%`}</strong>
-                </button>
-                <div className="seg-15" role="group" aria-label={c.name}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      type="button"
-                      key={n}
-                      className={scores[i] === n ? "active" : ""}
-                      aria-pressed={scores[i] === n}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        select(i);
-                        highlight(rows[i]?.chunkKey);
-                        set(scores.map((v, j) => (j === i ? n : v)));
-                      }}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+          {c?.rounds.map((x, i) => (
+            <option key={x.id} value={x.id}>
+              {x.name.startsWith("Round " + (i + 1))
+                ? t(x.name)
+                : t("Vòng", "Round") + " " + (i + 1) + " · " + t(x.name)}
+            </option>
           ))}
-        </div>
-        <div
-          className="stack"
-          style={{
-            borderTop: "1px solid var(--hairline)",
-            paddingTop: 14,
-            marginTop: "auto",
+        </select>
+        <select
+          aria-label={t("Thể loại", "Category")}
+          disabled={!manage || busy}
+          value={category}
+          onChange={(e) => {
+            const preset = e.target.value;
+            pick(preset);
+            if (round)
+              run(async () => {
+                let res: { round: Round };
+                try {
+                  res = await api<{ round: Round }>("judge/rounds", {
+                    roundId: round.id,
+                    preset,
+                  });
+                } catch (e) {
+                  pick(round.categoryType);
+                  throw e;
+                }
+                await changed(res.round);
+              });
           }}
         >
+          {Object.keys(presets).map((x) => (
+            <option key={x} value={x}>
+              {t(x)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {msg && <p role="status">{t(msg)}</p>}
+      {busy && <progress />}
+      {!round &&
+        (!rid && manage && r ? (
+          <button
+            onClick={() =>
+              run(async () => {
+                await api("judge/rounds", {
+                  competitionId,
+                  competitionRoundId: r.id,
+                  preset: category,
+                });
+                location.reload();
+              })
+            }
+          >
+            {t("Thiết lập vòng chấm", "Set up judging")}
+          </button>
+        ) : (
+          <p>
+            {rid
+              ? t("Đang tải…", "Loading…")
+              : t("Chưa có vòng chấm", "No judging round yet")}
+          </p>
+        ))}
+      {round && (
+        <>
+          <div className="jrow" inert={!!preview}>
+            {manage && (
+              <button onClick={() => show("rubric")}>
+                <SlidersHorizontal size={15} />
+                {titles.rubric}
+              </button>
+            )}
+            <button onClick={() => show("heat")}>{titles.heat}</button>
+            <button onClick={() => show("library")}>
+              <BookOpen size={15} />
+              {titles.library}
+            </button>
+            {grade && current && (
+              <button className="primary" onClick={() => show("assistant")}>
+                <MessageSquareText size={15} />
+                {titles.assistant}
+              </button>
+            )}
+          </div>
+          <div className="jgrid" inert={!!preview} aria-busy={!!preview}>
+            <aside className="jcard jstack">
+              <h3>
+                {t("Danh sách chấm", "Review queue")} · {entries.length}
+              </h3>
+              <div className="jrow">
+                {grade && (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await api("judge/sync", {
+                          roundId: round.id,
+                          action: "sync",
+                        });
+                        sync();
+                      })
+                    }
+                  >
+                    <RefreshCw size={14} />
+                    {t("Đồng bộ bài mới", "Sync submissions")}
+                  </button>
+                )}
+                {manage && (
+                  <button onClick={() => show("upload")}>
+                    {titles.upload}
+                  </button>
+                )}
+              </div>
+              <div className="jrow">
+                {[
+                  t("Tất cả", "All"),
+                  t("Cần chú ý", "Needs attention"),
+                  t("Sát Top ", "Near Top ") + round.topN,
+                  t("Ý tương tự", "Similar ideas"),
+                ].map((x, i) => (
+                  <button
+                    key={x}
+                    className={tab === i ? "selected" : ""}
+                    onClick={() => filter(i)}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+              <div className="queue">
+                {results.map((s) => (
+                  <button
+                    key={s.id}
+                    className={current?.id === s.id ? "selected" : ""}
+                    onClick={() => select(s.id)}
+                  >
+                    <strong>
+                      {s.teamName}{" "}
+                      {s.versionNumber > 1 && (
+                        <small className="version">v{s.versionNumber}</small>
+                      )}
+                    </strong>
+                    <b>{s.review.totalScore}</b>
+                    <small>
+                      {t(s.title)}
+                      {s.review.decision === "selected_top_n"
+                        ? " · Top " + round.topN
+                        : s.review.decision === "not_selected"
+                          ? " · " + t("Chưa qua vòng", "Not selected")
+                          : null}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            </aside>
+            {current ? (
+              <Review
+                key={current.id + JSON.stringify(round.rubricJson) + revision}
+                s={current}
+                preview={preview}
+                round={round}
+                grade={grade}
+                manage={manage}
+                refresh={sync}
+              />
+            ) : (
+              <p>{t("Chưa có bài phù hợp", "No matching entries")}</p>
+            )}
+          </div>
+          {panel && (
+            <Modal
+              title={titles[panel]}
+              drawer={panel === "assistant" ? "drawer" : ""}
+              close={() => show("")}
+            >
+              {panel === "rubric" && (
+                <RubricEditor
+                  round={round}
+                  done={(r, b) => run(() => changed(r, b))}
+                />
+              )}
+              {panel === "heat" && <Heatmap round={round} manage={manage} />}
+              {panel === "library" && (
+                <Library
+                  competitionId={round.competitionId}
+                  round={round}
+                  manage={manage}
+                  update={set}
+                />
+              )}
+              {panel === "upload" && (
+                <Upload
+                  round={round}
+                  done={(id) => {
+                    select(id);
+                    filter(0);
+                    show("");
+                    sync();
+                  }}
+                />
+              )}
+              {panel === "assistant" && current && (
+                <AgentMcpDrawer round={round} entry={current} />
+              )}
+            </Modal>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+function Review({
+  preview,
+  s,
+  round,
+  grade,
+  manage,
+  refresh,
+}: {
+  preview?: Round["rubricJson"];
+  s: Entry;
+  round: Round;
+  grade: boolean;
+  manage: boolean;
+  refresh: () => void;
+}) {
+  const t = useCopy(),
+    r = s.review,
+    criteria = preview ?? round.rubricJson,
+    d = s.structuredDossierJson ?? { problem: s.rawText };
+  const [draftScores, mark] = useState(
+      scoreValues(criteria, r.aiScoresJson, r.humanScoresJson),
+    ),
+    [feedback, write] = useState(r.humanFeedback ?? ""),
+    [badge, choose] = useState(r.showcaseBadge),
+    [active, expand] = useState(-1),
+    [hint, note] = useState(""),
+    [msg, tell] = useState(""),
+    [busy, wait] = useState(false);
+  // Preserve unsaved scores until the server commits the new rubric.
+  const scores = preview
+    ? scoreValues(preview, r.aiScoresJson, r.humanScoresJson)
+    : draftScores;
+  const [details, setDetails] = useState(r.aiCriteriaDetailsJson),
+    [ai, mode] = useState({
+      mode: r.aiMode,
+      provider: r.aiProvider,
+      reason: r.aiModeReason,
+    });
+  const selected = details?.find((x) => x.name === criteria[active]?.name);
+  async function act(path: string, data: object, method = "POST") {
+    wait(true);
+    tell("");
+    try {
+      const res = await api<{
+        results: {
+          details: NonNullable<typeof details>;
+          mode: string;
+          provider: string;
+          reason: string | null;
+        }[];
+      }>("judge/" + path, { submissionId: s.id, ...data }, method);
+      if (path === "recheck") {
+        const x = res.results[0];
+        mode(x);
+        if (!r.humanScoresJson)
+          mark((old) =>
+            old.map((v, i) =>
+              criteria[i].name === x.details[0].name &&
+              v ===
+                r.aiScoresJson.find((a) => a.name === x.details[0].name)?.score
+                ? x.details[0].score
+                : v,
+            ),
+          );
+        setDetails([
+          ...(details ?? []).filter((d) => d.name !== x.details[0].name),
+          ...x.details,
+        ]);
+      } else refresh();
+    } catch (e) {
+      tell(errorText(e));
+    } finally {
+      wait(false);
+    }
+  }
+  const save = (decision: string) =>
+    act("evaluate", { decision, feedback, scores }, "PATCH");
+  return (
+    <>
+      <section className="jcard jstack">
+        <div className="jrow">
+          <h2>{t(s.title)}</h2>
+          {s.revisionStatus === "locked" ? (
+            <small className="version">{t("Đã khóa", "Locked")}</small>
+          ) : (
+            s.versionNumber > 1 && (
+              <small className="version">
+                {t("Bản", "Version")} v{s.versionNumber}
+              </small>
+            )
+          )}
+        </div>
+        {s.demoUrl && (
+          <div>
+            <ProbeCard probe={s.webProbeJson} />
+            {grade && (
+              <button disabled={busy} onClick={() => act("probe", {})}>
+                {t("Kiểm tra bản chạy thử", "Test demo")}
+              </button>
+            )}
+          </div>
+        )}
+        {s.similarRefsJson.map((x, i) => (
+          <div className="jcard" key={i}>
+            {t("Ý tương tự", "Similar idea")} · {x.teamName}
+            <p>{t(x.content)}</p>
+          </div>
+        ))}
+        {selected && (
+          <div className="highlight">
+            <b>
+              {t(selected.name)} · {t(selected.verdict)}
+            </b>
+            <p>{t(selected.evidenceQuote) || t("Thiếu dẫn chứng")}</p>
+          </div>
+        )}
+        {[
+          t("Bài toán & Insight", "Problem & insight"),
+          t("Giải pháp & Điểm khác biệt", "Solution & differentiation"),
+          t("Dẫn chứng & Kế hoạch", "Evidence & plan"),
+          t("Tài liệu đính kèm", "Attachments"),
+        ].map((title, i) => (
+          <div key={i}>
+            <h3>
+              {i + 1}. {title}
+            </h3>
+            {i === 3 ? (
+              <>
+                {s.sourceSubmissionId && (
+                  <a href={"/api/judge/attachment?submissionId=" + s.id}>
+                    {t(
+                      "Tải tài liệu hoặc ghi chú",
+                      "Download document or notes",
+                    )}{" "}
+                    ↓<br />
+                  </a>
+                )}
+                {[
+                  ...new Set([
+                    s.demoUrl,
+                    s.repoUrl,
+                    s.slideOrDriveUrl,
+                    s.sourceSubmission?.link,
+                  ]),
+                ].map((v, j) =>
+                  v && /^https?:\/\//i.test(v) ? (
+                    <a key={j} href={v} target="_blank" rel="noreferrer">
+                      {v} ↗<br />
+                    </a>
+                  ) : null,
+                )}
+                <details>
+                  <summary>{t("Văn bản gốc", "Source text")}</summary>
+                  {s.rawText}
+                </details>
+              </>
+            ) : (
+              [[d.problem], [d.solution], [d.evidence, d.plan]][i].map(
+                (v, j) => (
+                  <p
+                    key={j}
+                    className={
+                      selected?.evidenceQuote &&
+                      (v?.includes(selected.evidenceQuote) ||
+                        (v && selected.evidenceQuote.includes(v)))
+                        ? "highlight"
+                        : ""
+                    }
+                  >
+                    {t(v) || "—"}
+                  </p>
+                ),
+              )
+            )}
+          </div>
+        ))}
+      </section>
+      <section className="jcard jstack">
+        <div className="jrow between">
+          <h3>{t("Chấm điểm", "Scorecard")}</h3>
+          <b className="score-num">{total(criteria, scores)}/100</b>
+        </div>
+        {details?.length ? (
+          <ExpertVerdict details={details} ai={ai} compact />
+        ) : null}
+        {criteria.map((c, i) => {
+          const detail = details?.find((x) => x.name === c.name);
+          return (
+            <div className="criterion" key={c.name}>
+              <button
+                className="criterion-title"
+                aria-expanded={active === i}
+                onClick={() => {
+                  expand(active === i ? -1 : i);
+                  note("");
+                }}
+              >
+                <CriterionHeading
+                  {...c}
+                  score={detail?.score ?? scores[i]}
+                  verdict={detail?.verdict}
+                />
+                <span>{active === i ? "−" : "+"}</span>
+              </button>
+              <div className="scale">
+                {[1, 2, 3, 4, 5].map((v) => (
+                  <button
+                    key={v}
+                    className={scores[i] === v ? "selected" : ""}
+                    disabled={!grade || busy}
+                    onClick={() =>
+                      mark(scores.map((x, j) => (i === j ? v : x)))
+                    }
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              {active === i && (
+                <div className="jstack">
+                  {detail && <Analysis item={detail} />}
+                  {grade && (
+                    <>
+                      <input
+                        value={hint}
+                        placeholder={t("Ghi chú cho AI", "Review instruction")}
+                        onChange={(e) => note(e.target.value)}
+                      />
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          act("recheck", {
+                            criterionName: c.name,
+                            instruction: hint,
+                            lang: t("vi", "en"),
+                          })
+                        }
+                      >
+                        {t(
+                          "Nhờ AI rà lại tiêu chí này",
+                          "Recheck this criterion",
+                        )}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <label>
+          {t("Nhận xét", "Feedback")} · {r.gradedByName}
           <textarea
-            id="fbInput"
-            rows={4}
-            aria-label="Nhận xét"
-            placeholder="Viết vài dòng nhận xét gửi lại cho nhóm..."
-            value={note}
+            disabled={!grade}
+            value={feedback}
             onChange={(e) => write(e.target.value)}
           />
-          <label className="optin-label">
-            <input
-              type="checkbox"
-              id="optInCheck"
-              checked={share}
-              onChange={(e) => check(e.target.checked)}
-            />
-            <span>
-              Cho phép đưa tóm tắt lên Thư viện bài làm (khi nhóm đồng ý)
-            </span>
-          </label>
-          <div className="row">
+        </label>
+        {msg && <p role="alert">{t(msg)}</p>}
+        {grade && (
+          <button
+            disabled={busy}
+            onClick={() => save(manage ? r.decision : "pending")}
+          >
+            {t("Lưu điểm chấm", "Save scores")}
+          </button>
+        )}
+        {manage && (
+          <>
+            <div className="jrow">
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => save("selected_top_n")}
+              >
+                {t("Chọn vào Top ", "Select for Top ") + round.topN}
+              </button>
+              <button disabled={busy} onClick={() => save("not_selected")}>
+                {t("Chưa qua vòng", "Not selected")}
+              </button>
+            </div>
+            {s.sourceSubmissionId && s.revisionStatus === "locked" && (
+              <button
+                disabled={busy}
+                onClick={() => act("sync", { action: "reopen" })}
+              >
+                {t("Mở lại cho đội nộp bổ sung", "Reopen for resubmission")}
+              </button>
+            )}
+            <label>
+              {t("Nhãn thư viện", "Library badge")} · {t(s.teamConsentStatus)}
+              <BadgeSelect value={badge} onChange={choose} n={round.topN} />
+            </label>
             <button
-              className="btn btn-primary"
-              style={{ flex: 1 }}
-              id="approveBtn"
-              title={"Top " + round.topN}
               disabled={busy}
-              onClick={() => update("selected_top_n")}
+              onClick={() => act("consent", { showcaseBadge: badge })}
             >
-              Chọn vào Top N
+              {badge === "none"
+                ? t("Gỡ đề cử", "Remove nomination")
+                : t("Đề cử lên Thư viện", "Nominate for library")}
             </button>
-            <button
-              className="btn"
-              id="rejectBtn"
-              disabled={busy}
-              onClick={() => update("not_selected")}
-            >
-              Chưa qua vòng
-            </button>
-          </div>
-        </div>
-      </aside>
-      {drawer && (
-        <AgentMcpDrawer
-          close={close}
-          round={round}
-          text={s.rawText}
-          url={s.demoUrl}
-          apply={write}
-          jump={jump}
-        />
-      )}
+          </>
+        )}
+      </section>
     </>
   );
 }

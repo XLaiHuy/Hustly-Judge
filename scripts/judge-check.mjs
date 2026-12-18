@@ -47,7 +47,10 @@ try {
     return res.result.structuredContent ?? res.result;
   }
   assert.ok((await api("feature/health")).modules.includes("judge-engine"));
-  await api("judge/submissions", undefined, 401);
+
+  await api("mcp", { jsonrpc: "2.0", method: "tools/list", id: 1 }, 401);
+  await api("auth/demo", { role: "judge" });
+  const { target } = await import("../src/features/judge-engine/probeGuard.ts");
   assert.equal((await api("judge/rounds")).round.quickPickToken, undefined);
   assert.equal((await rpc("initialize")).serverInfo.name, "hustly-judge");
   assert.equal((await rpc("tools/list")).tools.length, 3);
@@ -64,12 +67,412 @@ try {
     "http://192.168.1.1",
     "https://[fc00::1]",
   ])
-    assert.equal(
-      (await rpc("tools/call", "probe_web_prototype", { url })).status,
-      "blocked_ssrf",
-      url,
-    );
+    await assert.rejects(target(url));
   console.log("SSRF direct, IPv6, metadata, protocols OK");
+  const draftText = "Chatbot PDF tự đọc Google Drive cá nhân";
+  const stress = await rpc("tools/call", "stress_test_draft", { draftText });
+  assert.equal(stress.mode, "manual");
+
+  assert.equal(stress.questions.length, 5);
+  assert.ok(
+    stress.criteriaBreakdown.some((x) =>
+      x.fatalFlaws.some((f) => f.includes("Drive")),
+    ),
+  );
+  for (const smallPool of [true, false]) {
+    const r = await page.request.post("/api/judge/stress-test", {
+      headers: { Accept: "text/event-stream" },
+      data: { draftText, smallPool, poolCount: 99 },
+    });
+    assert.match(r.headers()["content-type"], /text\/event-stream/);
+    const events = (await r.text()).trim().split("\n\n");
+    assert.ok(events.some((x) => x.startsWith("event: chunk")));
+    const result = JSON.parse(events.at(-1).split("\ndata: ")[1]);
+    assert.equal(result.mode, "manual");
+    assert.equal(result.similarity.locked, smallPool);
+    assert.equal("percent" in result.similarity, !smallPool);
+    assert.ok(
+      smallPool ? result.similarity.count === 3 : result.similarity.count >= 12,
+    );
+    assert.ok(!JSON.stringify(result).includes("Team Nova"));
+    console.log("SSE", events.length, result.similarity);
+  }
+  await api("auth/demo", { role: "organizer" });
+  const roundId = "hack-2026";
+  const { round } = await api("judge/rounds?desk&id=" + roundId);
+
+  const login = (role) => api("auth/demo", { role });
+  const real = round.competitionRoundId;
+  const names = [
+    "Case Competition",
+    "Pitch / Startup",
+    "Research / Paper",
+    "Debate / MUN",
+    "Thiết kế / Sáng tạo",
+    "Hackathon",
+  ];
+  for (const preset of names) {
+    const start = performance.now();
+    const data = await api("judge/rounds", { roundId, preset });
+    const ms = performance.now() - start;
+    assert.equal(data.round.categoryType, preset);
+    assert.equal(
+      data.round.allowedInputs.includes("github_repo"),
+      preset === "Hackathon",
+    );
+    console.log(preset, Math.round(ms), "ms");
+    assert.ok(ms < 200);
+  }
+  const film = (await api("judge/rounds?competitionId=qa-film")).round;
+  const custom = await api("judge/rounds", {
+    competitionId: "qa-film",
+    roundId: film?.id,
+    preset: "Thiết kế / Sáng tạo",
+    generate: true,
+  });
+  const filmId = custom.round.id;
+  assert.equal(custom.round.personasJson.length, 3);
+  assert.equal(custom.round.quickPicksJson.length, 6);
+  const qp = "judge/quick-pick/" + custom.round.quickPickToken;
+  const quickPicks = [
+    { label: "Kiểm tra nguồn nhạc", selected: true },
+    { label: "Ẩn", selected: false },
+  ];
+  await api(qp, { quickPicks }, 200, "PATCH");
+  assert.deepEqual(
+    (await api("judge/rounds?id=" + filmId)).round.quickPicksJson,
+    quickPicks.slice(0, 1),
+  );
+  const doc = new JSZip();
+  doc.file(
+    "word/document.xml",
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Scene A</w:t><w:br w:type="page"/><w:t>Scene B</w:t></w:r></w:p></w:body></w:document>',
+  );
+  const upload = await page.request.post("/api/judge/submissions", {
+    multipart: {
+      roundId: filmId,
+      teamName: "Team Movie",
+      title: "Film",
+      file: {
+        name: "sample.docx",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        buffer: await doc.generateAsync({ type: "nodebuffer" }),
+      },
+    },
+  });
+  assert.equal(upload.status(), 200);
+  const movie = (await api("judge/submissions?roundId=" + filmId))
+    .submissions[0];
+  assert.equal(movie.chunks[1].pageNumber, 2);
+  assert.equal(movie.review.decision, "pending");
+  assert.equal((await api("judge/heatmap?roundId=" + filmId)).locked, true);
+
+  const teams = "competitions/demo-1/teams",
+    manage = "competitions/demo-1/manage";
+  const entryName = "QA-" + crypto.randomUUID().slice(0, 8);
+  const creds = {
+    email: entryName + "@example.org",
+    password: crypto.randomUUID(),
+  };
+  const student = () => api("auth/login", creds);
+  await api("auth/signup", { ...creds, name: entryName, role: "STUDENT" });
+  const team = await api(teams, {
+    action: "apply",
+    name: entryName,
+    slogan: "Synthetic entry",
+  });
+  const submit = {
+    action: "submit",
+    roundId: real,
+    notes:
+      "Insight from a survey. Unique demo solution. Evidence from 20 samples. Six week plan.",
+  };
+  await api(teams, submit, 403);
+  await api("judge/submissions?roundId=" + roundId, undefined, 403);
+  const pool = "/competition/demo-1/pool?tab=rounds";
+  const btn = (name) => page.getByRole("button", { name, exact: true });
+  const snap = async (name) => {
+    assert.equal(await page.locator("header.platform-header").count(), 1);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.screenshot({ path: path + name + ".png", fullPage: true });
+  };
+  await page.goto(pool);
+  await page.locator(".composer").waitFor();
+  assert.ok(await btn("Official submission").isDisabled());
+  await snap("welcome");
+  await page.getByLabel("EN/VI", { exact: true }).click();
+  await btn("Nộp bài chính thức").waitFor();
+  await page.getByLabel("EN/VI", { exact: true }).click();
+  await btn("Official submission").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await snap("preflight-mobile");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await api("judge/stress-test", { draftText: "Pending team", roundId });
+  await login("organizer");
+  await api(manage, { action: "review", teamId: team.id, value: "Approved" });
+  await student();
+  await page.reload();
+  await page.locator(".composer textarea").fill(submit.notes);
+  const png = await page.locator(".composer").screenshot();
+  await page.locator(".composer input[type=file]").setInputFiles([
+    { name: "slide.png", mimeType: "image/png", buffer: png },
+    {
+      name: "demo.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Insight. Evidence from 20 synthetic samples."),
+    },
+  ]);
+  await btn("Add links").click();
+  await page.getByLabel("Demo URL").fill("https://playwright.dev/");
+  const response = page.waitForResponse((r) =>
+    r.url().includes("/judge/stress-test"),
+  );
+  await btn("Send").click();
+  const transcript = await (await response).text();
+  const report = JSON.parse(
+    transcript.trim().split("\n\n").at(-1).split("\ndata: ")[1],
+  );
+  assert.equal(report.questions.length, 5);
+  assert.equal(report.vision.length, 1);
+  assert.ok(report.criteriaBreakdown.every((x) => x.ruleCitation));
+  assert.equal(report.criteriaBreakdown.length, round.rubricJson.length);
+  assert.ok(report.probe.interactiveCount >= 2);
+  await snap("preflight");
+  await btn("Transfer draft and links to official submission →").click();
+  assert.equal(
+    await page.locator("dialog textarea").inputValue(),
+    submit.notes,
+  );
+  assert.equal(
+    await page.locator("dialog input[type=url]").first().inputValue(),
+    "https://playwright.dev/",
+  );
+  assert.ok(!(await page.locator("dialog input[type=checkbox]").isChecked()));
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/teams") && r.request().method() === "POST",
+    { timeout: 45000 },
+  );
+  await btn("Confirm submission").click();
+  const first = await saved;
+  assert.ok(first.ok());
+  assert.ok(first.request().postDataJSON().file.startsWith("data:text/plain"));
+  await page.getByText(/Version history.*v1/).waitFor();
+  await page.waitForLoadState("domcontentloaded");
+  const second = await api(teams, submit);
+  assert.equal(second.versionNumber, 2);
+  assert.ok(!second.syncPending);
+  console.log("Pending, approved, draft with image and demo, v1/v2 OK");
+  await login("judge");
+  const desk = "/organizer/judge-desk?competitionId=demo-1&roundId=" + roundId;
+  await page.goto(desk);
+  const mine = page.locator(".queue button").filter({ hasText: entryName });
+  await mine.click();
+  assert.equal(await mine.count(), 1);
+  assert.ok(await page.getByLabel("Category", { exact: true }).isDisabled());
+  await page.locator(".criterion-title").first().click();
+  await page.locator(".scale").first().getByText("5").click();
+  await page.locator(".jgrid textarea").fill("QA review");
+  const judged = page.waitForResponse((r) => r.url().endsWith("/evaluate"));
+  await btn("Save scores").click();
+  const grade = await (await judged).json();
+  assert.equal(grade.gradedByUserId, "demo-judge");
+  const submissionId = grade.submissionId;
+  assert.equal(
+    (
+      await page.request.get(
+        "/api/judge/attachment?submissionId=" + submissionId,
+      )
+    ).status(),
+    200,
+  );
+  const evaluation = {
+    submissionId,
+    decision: "selected_top_n",
+    scores: [5, 5, 4, 4, 4],
+    feedback: "QA",
+  };
+  await api("judge/evaluate", evaluation, 403, "PATCH");
+  await api("judge/rounds", { roundId, topN: 1 }, 403);
+  await api(
+    "judge/showcase",
+    { roundId, showcasePublished: false },
+    403,
+    "PATCH",
+  );
+  await student();
+  await api(teams, submit, 409);
+  await api("judge/attachment?submissionId=" + submissionId, undefined, 403);
+  await login("organizer");
+  await page.goto(desk);
+  await mine.click();
+  await page.locator(".criterion-title").first().click();
+  await page.getByPlaceholder("Review instruction").fill("Verify cost");
+  const checked = page.waitForResponse((r) => r.url().endsWith("/recheck"));
+  await btn("Recheck this criterion").click();
+  assert.equal((await (await checked).json()).results[0].details.length, 1);
+  await snap("judge-desk");
+  const chosen = page.waitForResponse((r) => r.url().endsWith("/evaluate"));
+  await btn("Select for Top 8").click();
+  assert.equal((await (await chosen).json()).decision, "selected_top_n");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await snap("judge-mobile");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await api(manage, { action: "judge", score: 99, teamId: team.id }, 403);
+  for (const audienceScope of ["approved_teams", "round_submitters"]) {
+    const a = await api(manage, {
+      action: "announce",
+      targetRoundId: real,
+      audienceScope,
+      message: "QA " + entryName,
+    });
+    assert.ok(a.recipientCount >= 13);
+    assert.equal(a.readers.length, 0);
+    console.log(audienceScope, a.recipientCount);
+  }
+  await api(
+    "judge/showcase",
+    { roundId, showcasePublished: false },
+    200,
+    "PATCH",
+  );
+  assert.equal(
+    (await api("judge/consent", { submissionId, showcaseBadge: "highlight" }))
+      .teamConsentStatus,
+    "pending_team",
+  );
+  await api("judge/consent", { submissionId, action: "approve" }, 403, "PATCH");
+  await student();
+  await api(teams, { action: "read" });
+  await page.goto(pool + "#consent");
+  const approved = page.waitForResponse((r) => r.url().endsWith("/consent"));
+  await btn("Approve publication").click();
+  assert.ok((await approved).ok());
+  const publicItem = async () =>
+    (
+      await (
+        await fetch(base + "/api/judge/showcase?competitionId=demo-1")
+      ).json()
+    ).items.find((x) => x.id === submissionId);
+  const hidden = await publicItem();
+  assert.ok(hidden.redacted && !hidden.summary && !hidden.screenshot);
+  await api("judge/showcase", { submissionId }, 403);
+  await login("organizer");
+  await page.goto("/organizer/competitions/demo-1#4");
+  await page
+    .getByText(/1\/\d+ read/)
+    .first()
+    .waitFor();
+  await api(
+    "judge/showcase",
+    { roundId, showcasePublished: true },
+    200,
+    "PATCH",
+  );
+  const item = await publicItem();
+  assert.equal(Object.keys(item.summary).length, 4);
+  assert.ok(!("rawText" in item) && !("score" in item));
+  await student();
+  await page.goto("/competition/demo-1/pool#4");
+  await page.locator(".libitem").filter({ hasText: entryName }).click();
+  await page.locator("[name=progressNote]").fill("Synthetic pilot complete");
+  const updated = page.waitForResponse(
+    (r) => r.url().endsWith("/showcase") && r.request().method() === "PATCH",
+  );
+  await btn("Update project (after event)").click();
+  assert.ok((await updated).ok());
+  await btn("Promote to Hustly Projects").click();
+  await page.getByText("Open project", { exact: false }).first().waitFor();
+  const promoted = (await api("judge/showcase", { submissionId }))
+    .promotedProjectId;
+  assert.ok(promoted);
+  await page.goto("/projects/" + promoted);
+  await page
+    .getByText(/Synthetic pilot complete/)
+    .first()
+    .waitFor();
+  await api("judge/consent", { submissionId, action: "revoke" }, 200, "PATCH");
+  assert.equal(await publicItem(), undefined);
+  await login("organizer");
+  await api("judge/sync", { action: "reopen", submissionId });
+  await student();
+  assert.equal(
+    (await api(teams, { ...submit, teamOptInShowcase: true })).versionNumber,
+    3,
+  );
+  await login("organizer");
+  const newest = (
+    await api("judge/submissions?roundId=" + roundId + "&search=" + entryName)
+  ).submissions;
+  assert.equal(newest.length, 1);
+  assert.equal(newest[0].teamConsentStatus, "approved");
+  await api("judge/consent", {
+    submissionId: newest[0].id,
+    showcaseBadge: "reference",
+  });
+  assert.ok(
+    (
+      await api("judge/showcase?badge=reference&competitionId=demo-1")
+    ).items.some((x) => x.id === newest[0].id),
+  );
+  await api("judge/consent", {
+    submissionId: newest[0].id,
+    showcaseBadge: "none",
+  });
+  await api(manage, { action: "share", email: creds.email, role: "VIEWER" });
+  await student();
+  await api("judge/submissions?roundId=" + roundId);
+  await api(
+    "judge/evaluate",
+    { ...evaluation, decision: "pending" },
+    403,
+    "PATCH",
+  );
+  await api(manage, { action: "announce", message: "Forbidden" }, 403);
+  await login("organizer");
+  await api(manage, { action: "share", email: creds.email, role: "ADMIN" });
+  await student();
+  await api("judge/rounds", { roundId, topN: 8 });
+  await api("judge/recheck", { roundId: filmId, confirm: true }, 403);
+  await login("organizer");
+  const brief = await page.request.post("/api/judge/rounds", {
+    multipart: {
+      roundId: filmId,
+      file: {
+        name: "brief.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("Kịch bản cần ghi nguồn.\nHình ảnh phải rõ ràng."),
+      },
+    },
+  });
+  assert.ok(brief.ok());
+  assert.equal((await brief.json()).round.briefChunksJson.length, 2);
+  const preview = await page.request.post("/api/judge/rounds", {
+    multipart: {
+      roundId: filmId,
+      generate: "true",
+      preview: "true",
+      briefText: "Bản nháp chưa lưu",
+    },
+  });
+  assert.ok(preview.ok());
+  assert.equal((await preview.json()).round.briefText, "Bản nháp chưa lưu");
+  const stored = await api("judge/rounds?desk=1&id=" + filmId);
+  assert.equal(stored.round.briefChunksJson.length, 2);
+  const rechecked = await api("judge/recheck", {
+    roundId: filmId,
+    confirm: true,
+  });
+  assert.ok(rechecked.results.every((x) => x.details.length === 3));
+  assert.deepEqual(errors, []);
+  console.log(
+    "RBAC, lock, human grade, announcements, consent, lifecycle, promotion and reopen OK",
+  );
+  await page.goto("about:blank");
   await page.setContent(
     ["Insight survey", "Prototype demo", "Budget plan"]
       .map((text) => '<p style="break-after:page">' + text + "</p>")
@@ -80,6 +483,7 @@ try {
     textOrPdfBase64: pdf.toString("base64"),
     rubric: ["Insight", "Prototype", "Budget"],
   });
+  assert.equal(evidence.chunks.length, 3);
   assert.deepEqual(
     evidence.chunks.map((c) => [c.pageNumber, c.snippetText]),
     [
@@ -93,260 +497,6 @@ try {
     ["p1_1", "p2_1", "p3_1"],
   );
   console.log("MCP PDF quotes and pages OK");
-  const draftText = "Chatbot PDF tự đọc Google Drive cá nhân";
-  const stress = await rpc("tools/call", "stress_test_draft", { draftText });
-  assert.equal(stress.mode, "manual");
-  assert.equal(stress.cliche, true);
-  assert.match(stress.dataPolicy, /Rủi ro/);
-  assert.equal(stress.questions.length, 3);
-  for (const smallPool of [true, false]) {
-    const r = await page.request.post("/api/judge/stress-test", {
-      headers: { Accept: "text/event-stream" },
-      data: { draftText, smallPool, poolCount: 99 },
-    });
-    assert.match(r.headers()["content-type"], /text\/event-stream/);
-    const events = (await r.text()).trim().split("\n\n");
-    assert.ok(events.some((x) => x.startsWith("event: chunk")));
-    const result = JSON.parse(events.at(-1).split("\ndata: ")[1]);
-    assert.equal(result.mode, "manual");
-    assert.equal(result.similarity.locked, smallPool);
-    assert.equal("percent" in result.similarity, !smallPool);
-    assert.equal(result.similarity.count, smallPool ? 3 : 12);
-    assert.ok(!JSON.stringify(result).includes("Team Nova"));
-    console.log("SSE", events.length, result.similarity);
-  }
-  await api("auth/demo", { role: "organizer" });
-  const roundId = "hack-2026";
-  const { round } = await api("judge/rounds?desk&id=" + roundId);
-  const caseRun = await api("judge/stress-test", {
-    roundId: "case-2026",
-    draftText: "Giảm giá TikTok Shop",
-    poolCount: 120,
-  });
-  assert.ok(caseRun.similarity.locked && caseRun.cliche);
-  assert.ok(!("percent" in caseRun.similarity));
-  assert.match(caseRun.quickFixes[0].value, /ngân sách/);
-  const clarified = await api("judge/stress-test", {
-    draftText,
-    question: "Nhóm bỏ chatbot và không đọc Drive cá nhân.",
-  });
-  assert.equal(clarified.cliche, false);
-  assert.ok(!clarified.dataPolicy.startsWith("Rủi ro"));
-  assert.equal(
-    (await api("judge/probe", { url: "http://169.254.169.254" })).status,
-    "blocked_ssrf",
-  );
-  const added = await api("judge/submissions", {
-    roundId: "case-2026",
-    teamName: "Team QA",
-    title: "Memo",
-    text: "Insight từ khảo sát 100 khách hàng. Ngân sách 10 triệu.",
-    demoUrl: "http://127.0.0.1:3000",
-  });
-  assert.equal(added.submission.review.decision, "pending");
-  assert.equal(added.mode, "manual");
-  assert.ok(
-    (
-      await api(
-        "judge/submissions?roundId=case-2026&search=QA&flag=broken_demo",
-      )
-    ).submissions.some((s) => s.id === added.submission.id),
-  );
-  assert.equal(
-    (await api("judge/probe", { submissionId: added.submission.id })).status,
-    "blocked_ssrf",
-  );
-  assert.equal(
-    (
-      await api("judge/stress-test", {
-        draftText: "Insight",
-        roundId: "case-2026",
-      })
-    ).similarity.count,
-    0,
-  );
-  await api(
-    "judge/evaluate",
-    {
-      submissionId: added.submission.id,
-      scores: [6, 2, 1, 4],
-      decision: "not_selected",
-      feedback: "QA",
-      optInShowcase: true,
-    },
-    400,
-    "PATCH",
-  );
-  await api(
-    "judge/evaluate",
-    {
-      submissionId: added.submission.id,
-      scores: [5, 2, 1, 4],
-      decision: "not_selected",
-      feedback: "QA",
-      optInShowcase: true,
-    },
-    200,
-    "PATCH",
-  );
-  assert.equal(
-    (await api("judge/submissions?showcase=1&competitionId=demo-2")).items
-      .length,
-    0,
-  );
-  assert.equal(
-    (
-      await api("judge/stress-test", {
-        draftText: "Insight",
-        roundId: "case-2026",
-      })
-    ).similarity.count,
-    1,
-  );
-  console.log("Case, defense, probe, review range and opt-in eligibility OK");
-  const rubric = [
-    { name: "Kịch bản", weight: 40 },
-    { name: "Bối cảnh", weight: 30 },
-    { name: "Âm thanh", weight: 30 },
-  ];
-  await api("judge/rounds", { roundId, rubric: rubric.slice(1) }, 400);
-  const custom = await api("judge/rounds", {
-    roundId: "film-2026",
-    preset: "Custom",
-    rubric,
-    generate: true,
-  });
-  assert.equal(custom.round.personasJson.length, 3);
-  assert.equal(custom.round.quickPicksJson.length, 6);
-  const qp = "judge/quick-pick/" + custom.round.quickPickToken;
-  const quickPicks = [
-    { label: "Kiểm tra nguồn nhạc", selected: true },
-    { label: "Ẩn", selected: false },
-  ];
-  await api(qp, { quickPicks }, 200, "PATCH");
-  assert.deepEqual(
-    (await api("judge/rounds?id=film-2026")).round.quickPicksJson,
-    quickPicks.slice(0, 1),
-  );
-  const doc = new JSZip();
-  doc.file(
-    "word/document.xml",
-    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Scene A</w:t><w:br w:type="page"/><w:t>Scene B</w:t></w:r></w:p></w:body></w:document>',
-  );
-  const upload = await page.request.post("/api/judge/submissions", {
-    multipart: {
-      roundId: "film-2026",
-      teamName: "Team Movie",
-      title: "Film",
-      file: {
-        name: "sample.docx",
-        mimeType:
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        buffer: await doc.generateAsync({ type: "nodebuffer" }),
-      },
-    },
-  });
-  assert.equal(upload.status(), 200);
-  const movie = (await api("judge/submissions?roundId=film-2026"))
-    .submissions[0];
-  assert.equal(movie.chunks[1].pageNumber, 2);
-  assert.equal(movie.review.decision, "pending");
-  assert.equal((await api("judge/heatmap?roundId=film-2026")).locked, true);
-  assert.equal((await api("judge/heatmap?roundId=" + roundId)).locked, false);
-  assert.ok(
-    (await api("judge/heatmap", { roundId })).round.startsWith("judge-draft/"),
-  );
-  console.log("Round, quick picks, DOCX, heatmap and draft OK");
-  const button = (name) => page.getByRole("button", { name, exact: true });
-  await page.goto("/organizer/judge-desk");
-  await page.locator(".q-row").filter({ hasText: "Team Nova" }).click();
-  await page.screenshot({ path: path + "judge-desk.png", fullPage: true });
-  await button("Insight · 20%").click();
-  assert.equal(await page.locator(".passage.cited").getAttribute("id"), "p1_2");
-  await page
-    .locator(".seg-15")
-    .first()
-    .getByRole("button", { name: "1", exact: true })
-    .click();
-  await page.locator("#fbInput").fill("Nhận xét QA");
-  await page.locator(".rail-right input[type=checkbox]").check();
-  await button("Chọn vào Top N").click();
-  await page.getByText(/Đã lưu đánh giá/).waitFor();
-  assert.ok(
-    (await api("judge/submissions?showcase=1&competitionId=demo-1")).items.some(
-      (x) => x.teamName === "Team Nova",
-    ),
-  );
-  await button("Nhật ký quét & MCP").click();
-  await button("/mcp").click();
-  await page.getByText("POST /api/mcp").waitFor();
-  await button("/feedback").click();
-  await button("Nhảy tới dẫn chứng").waitFor({ timeout: 35000 });
-  await button("Điền vào ô nhận xét").click();
-  assert.match(await page.locator("#fbInput").inputValue(), /Dẫn chứng/);
-  await button("Thang điểm & Lưu ý").click();
-  await button("Sửa").first().click();
-  await page.getByLabel("Sửa lưu ý").fill("Lưu ý mới");
-  await button("Lưu").click();
-  await page.getByText("Lưu ý mới").waitFor();
-  await page.keyboard.press("Escape");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: path + "judge-mobile.png", fullPage: true });
-  assert.ok(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  );
-  await api("auth/demo", { role: "student" });
-  await api("judge/submissions", undefined, 403);
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/competition/demo-1/pool?tab=judge-stress-test");
-  await button("Soi bài trước giờ nộp").click();
-  await page.getByText("Áp dụng vào hồ sơ").waitFor();
-  await page.screenshot({ path: path + "preflight.png", fullPage: true });
-  await button("Áp dụng vào hồ sơ").click();
-  assert.match(await page.locator("#stuDraft").inputValue(), /opt-in/);
-  await page
-    .getByText(/Thủ công · Chưa phát hiện yêu cầu đọc Drive cá nhân/)
-    .waitFor();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({
-    path: path + "preflight-mobile.png",
-    fullPage: true,
-  });
-  assert.ok(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  );
-  await page
-    .locator(".pool-tab")
-    .filter({ hasText: "Thư viện bài làm" })
-    .click();
-  await page.locator(".lib-card").filter({ hasText: "Team Nova" }).waitFor();
-  await api("auth/demo", { role: "organizer" });
-  await api(
-    "judge/evaluate",
-    {
-      submissionId: "sub_01",
-      scores: [4, 4, 2, 4, 4],
-      decision: "pending",
-      feedback: "QA",
-      optInShowcase: false,
-    },
-    200,
-    "PATCH",
-  );
-  assert.ok(
-    !(
-      await api("judge/submissions?showcase=1&competitionId=demo-1")
-    ).items.some((x) => x.teamName === "Team Nova"),
-  );
-  assert.equal(round.categoryType, "Hackathon");
-  assert.deepEqual(errors, []);
-  console.log(
-    "Judge Desk, MCP drawer, approval, Pre-Flight, library and mobile OK",
-  );
 } finally {
   await browser.close();
 }

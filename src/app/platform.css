@@ -1,6 +1,3 @@
-.platform-header:has(~ main .judge .header) {
-  display: none;
-}
 body {
   font-size: var(--size, 14px);
 }
@@ -95,10 +92,9 @@ input[type="color"] {
   color-scheme: light;
   --card: #fff;
   --line: #d8dfec;
-  --muted: #505c72;
+  --muted: #3d4a63;
 }
-.light body,
-.light .wash {
+.light body {
   background: #f3f6fc;
   color: #182239;
 }
@@ -196,8 +192,8 @@ footer a:hover {
 .light header nav > * {
   color: inherit;
 }
-.light .lang {
-  color: white;
+.light .empty {
+  color: var(--muted);
 }
 .light dialog,
 .light dialog > div {
@@ -391,4 +387,69 @@ html.light .popover {
   .controls .chip {
     font-size: 11px;
   }
+}
+
+.switch-role {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.switch-role a {
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.switch-role [aria-current] {
+  background: #ce795b29;
+  color: inherit;
+}
+.platform-header {
+  max-width: 1650px;
+  font-size: 13px;
+}
+.platform-header nav,
+.platform-header .controls {
+  gap: 12px;
+}
+.platform-header .lang {
+  white-space: nowrap;
+  width: auto;
+}
+.chip,
+.type-tag,
+.status-tag {
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .intro {
+  background: transparent;
+}
+.platform-header :is(.white-btn, .host-btn, .lang) {
+  border-radius: 10px;
+}
+.platform-header .host-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.light .platform-header :is(.host-btn, .lang) {
+  color: #17243c;
+  background: #fff;
+  border: 1px solid #c5d1e6;
+}
+.light .platform-header .lang {
+  background: #eef2ff;
+}
+.dark .platform-header .host-btn {
+  color: inherit;
+}
+.dark :is(.chip, .type-tag, .status-tag) {
+  border-color: rgba(255, 255, 255, 0.09);
+  color: inherit;
+  text-shadow: none;
+}
+.platform-header nav {
+  position: static;
+  transform: none;
 }

@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
 const base = process.env.BASE_URL || "http://127.0.0.1:3246";
+if (new URL(base).hostname !== "127.0.0.1") throw Error("Loopback required");
+const login = await fetch(base + "/api/auth/demo", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ role: "student" }),
+});
+const cookie = login.headers.get("set-cookie").split(";")[0];
 const urls = [
   "https://example.com/",
   "https://playwright.dev/",
@@ -9,7 +16,7 @@ const results = [];
 for (const url of urls) {
   const response = await fetch(base + "/api/mcp", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { cookie, "content-type": "application/json" },
     body: JSON.stringify({
       jsonrpc: "2.0",
       id: 42,

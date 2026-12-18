@@ -1,282 +1,233 @@
 "use client";
 import { useState, useEffect } from "react";
+import { api, errorText, type Round } from "./common";
+import { useCopy } from "../i18n";
 import type { PickList } from "../contracts";
-import { api, errorText, Tag, type Round } from "./common";
-
 function Notes({
-  items,
-  set,
+  notes,
+  edit,
 }: {
-  items: PickList;
-  set: (q: PickList) => void;
+  notes: PickList;
+  edit: (p: PickList) => void;
 }) {
-  const [edit, editing] = useState(-1),
-    [value, change] = useState("");
+  const t = useCopy();
   return (
-    <>
-      <div className="between">
-        <strong className="xs muted">LƯU Ý HAY NHẮC THÍ SINH</strong>
-        <button
-          className="btn btn-ghost"
-          onClick={() => set(items.map((x) => ({ ...x, selected: false })))}
-        >
-          Tạm ẩn hết
-        </button>
-      </div>
-      <div id="modalQpRows" className="stack" style={{ gap: 6 }}>
-        {items.map((q, i) => (
-          <div className="inline-row" key={i}>
-            {i === edit ? (
-              <>
-                <input
-                  type="text"
-                  aria-label="Sửa lưu ý"
-                  value={value}
-                  onChange={(e) => change(e.target.value)}
-                  maxLength={160}
-                />
-                <button
-                  className="btn btn-brand btn-sm"
-                  disabled={!value.trim()}
-                  onClick={() => {
-                    set(
-                      items.map((x, j) =>
-                        i === j ? { ...x, label: value.trim() } : x,
-                      ),
-                    );
-                    editing(-1);
-                    change("");
-                  }}
-                >
-                  Lưu
-                </button>
-                <button
-                  onClick={() => {
-                    editing(-1);
-                    change("");
-                  }}
-                >
-                  Hủy
-                </button>
-              </>
-            ) : (
-              <>
-                <label
-                  className="optin-label"
-                  style={{ cursor: "pointer", flex: 1 }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={q.selected}
-                    onChange={() =>
-                      set(
-                        items.map((x, j) =>
-                          i === j ? { ...x, selected: !x.selected } : x,
-                        ),
-                      )
-                    }
-                  />{" "}
-                  {q.label}
-                </label>
-                <button
-                  className="btn btn-ghost"
-                  style={{ height: 26, padding: "0 8px" }}
-                  onClick={() => {
-                    editing(i);
-                    change(q.label);
-                  }}
-                >
-                  Sửa
-                </button>
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-      {edit < 0 && items.length < 12 && (
-        <div className="between">
+    <div className="jstack">
+      {notes.map((n, i) => (
+        <div className="jrow" key={i}>
           <input
-            type="text"
-            aria-label="Lưu ý mới"
-            maxLength={160}
-            placeholder="Viết thêm lưu ý ngắn…"
-            value={value}
-            onChange={(e) => change(e.target.value)}
+            type="checkbox"
+            checked={n.selected}
+            onChange={() =>
+              edit(
+                notes.map((x) =>
+                  x === n ? { ...n, selected: !n.selected } : x,
+                ),
+              )
+            }
+          />
+          <input
+            value={t(n.label)}
+            onChange={(e) =>
+              edit(
+                notes.map((x) =>
+                  x === n ? { ...n, label: e.target.value } : x,
+                ),
+              )
+            }
           />
           <button
-            className="btn"
-            disabled={!value.trim()}
-            onClick={() => {
-              set([...items, { label: value.trim(), selected: true }]);
-              change("");
-            }}
+            type="button"
+            onClick={() => edit(notes.filter((x) => x !== n))}
           >
-            + Thêm
+            ×
           </button>
         </div>
-      )}
-    </>
+      ))}
+      <button
+        type="button"
+        onClick={() => edit([...notes, { label: "", selected: true }])}
+      >
+        + {t("Lưu ý", "Note")}
+      </button>
+    </div>
   );
 }
 export function RubricEditor({
   round,
-  saved,
+  done,
 }: {
   round: Round;
-  saved: (r: Round) => void;
+  done: (r: Round, changed: boolean) => void;
 }) {
-  const [rows, set] = useState(round.rubricJson),
+  const t = useCopy(),
+    [tab, set] = useState(0),
+    [rows, edit] = useState(round.rubricJson),
     [notes, update] = useState(round.quickPicksJson),
-    [msg, notify] = useState(""),
+    [top, n] = useState(round.topN),
+    [brief, write] = useState(round.briefText ?? ""),
+    [file, attach] = useState<File>(),
+    [msg, tell] = useState(""),
     [busy, wait] = useState(false);
-  const sum = rows.reduce((s, c) => s + c.weight, 0);
   async function save(generate = false) {
     wait(true);
     try {
-      const result = await api<{ round: Round; mode?: string }>(
-        "judge/rounds",
-        {
-          roundId: round.id,
-          rubric: rows,
-          quickPicks: generate ? undefined : notes,
-          generate,
-        },
-      );
+      const f = new FormData();
+      f.set("roundId", round.id);
+      f.set("topN", String(top));
+      f.set("rubric", JSON.stringify(rows));
+      f.set("quickPicks", JSON.stringify(notes));
+      if (file) f.set("file", file);
+      else if (brief !== (round.briefText ?? "")) f.set("briefText", brief);
       if (generate) {
-        update(result.round.quickPicksJson);
-        notify(
-          result.mode === "manual"
-            ? "Đã lưu barem · Gợi ý thủ công"
-            : "Đã lưu barem · Gợi ý AI",
+        f.set("generate", "true");
+        f.set("preview", "true");
+      }
+      const result = await api<{ round: Round; reason?: string }>(
+        "judge/rounds",
+        f,
+      );
+      if (!generate)
+        done(
+          result.round,
+          JSON.stringify(round.rubricJson) !== JSON.stringify(rows),
         );
-      } else saved(result.round);
+      else {
+        update(result.round.quickPicksJson);
+        write(result.round.briefText ?? "");
+
+        set(2);
+        tell(result.reason ?? "");
+      }
     } catch (e) {
-      notify(errorText(e));
+      tell(errorText(e));
     } finally {
       wait(false);
     }
   }
   return (
-    <div className="stack">
-      <div className="between">
-        <span className="xs muted">
-          Những lưu ý bật ở đây sẽ hiện ngay bên phần Soi bài của các đội.
-        </span>
-        <Tag tone={sum === 100 ? "ok" : "err"}>Tổng: {sum}%</Tag>
-      </div>
-      <div id="modalCritRows" className="stack" style={{ gap: 8 }}>
-        {rows.map((c, i) => (
-          <div className="row" key={i}>
-            <input
-              style={{ flex: 2 }}
-              type="text"
-              aria-label={"Tiêu chí " + (i + 1)}
-              value={c.name}
-              onChange={(e) =>
-                set(
-                  rows.map((x, j) =>
-                    i === j ? { ...x, name: e.target.value } : x,
-                  ),
-                )
-              }
-            />
-            <input
-              type="number"
-              style={{ width: 78 }}
-              aria-label={"Trọng số " + (i + 1)}
-              min={1}
-              max={100}
-              value={c.weight || ""}
-              onChange={(e) =>
-                set(
-                  rows.map((x, j) =>
-                    i === j ? { ...x, weight: Number(e.target.value) } : x,
-                  ),
-                )
-              }
-            />
-            <button
-              aria-label="Xóa tiêu chí"
-              disabled={rows.length <= 3}
-              onClick={() => set(rows.filter((_, j) => i !== j))}
-            >
-              ×
-            </button>
-          </div>
+    <>
+      <div className="jrow">
+        {[
+          t("Thang điểm", "Rubric"),
+          t("Đề bài", "Brief"),
+          t("Lưu ý", "Notes"),
+        ].map((x, i) => (
+          <button
+            key={x}
+            className={tab === i ? "selected" : ""}
+            onClick={() => set(i)}
+          >
+            {x}
+          </button>
         ))}
       </div>
-      <div className="row">
-        <button
-          className="btn"
-          disabled={rows.length >= 12}
-          onClick={() => set([...rows, { name: "", weight: 0 }])}
-        >
-          + Thêm tiêu chí
-        </button>
-        <button
-          className="btn"
-          disabled={sum !== 100 || busy}
-          onClick={() => save(true)}
-        >
-          Lưu barem và tạo lại gợi ý
-        </button>
-      </div>
-      <div
-        className="stack"
-        style={{ borderTop: "1px solid var(--hairline)", paddingTop: 12 }}
-      >
-        <Notes items={notes} set={update} />
-      </div>
-      <div className="between">
-        <a
-          className="xs muted"
-          href={"/judge/quick-pick/" + round.quickPickToken}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Link Quick-Pick 15s ↗
-        </a>
-        <button
-          className="btn btn-brand"
-          disabled={sum !== 100 || busy}
-          onClick={() => save()}
-        >
-          Xong
-        </button>
-      </div>
-      {msg && <p role="status">{msg}</p>}
-    </div>
-  );
-}
-export function QuickPick({ token }: { token: string }) {
-  const path = "judge/quick-pick/" + encodeURIComponent(token);
-  const [items, set] = useState<PickList>(),
-    [msg, notify] = useState("");
-  useEffect(() => {
-    api<Round>(path)
-      .then((x) => set(x.quickPicksJson))
-      .catch((e) => notify(errorText(e)));
-  }, [path]);
-  return (
-    <main className="wrap judge stack">
-      <h1>Lưu ý nhanh (15s)</h1>
-      <p>Lưu ý được chọn sẽ hiển thị cho thí sinh.</p>
-      {items && (
+      {tab === 0 && (
         <>
-          <Notes items={items} set={set} />
+          <label>
+            Top N
+            <input
+              type="number"
+              min={1}
+              value={top}
+              onChange={(e) => n(+e.target.value)}
+            />
+          </label>
+          {rows.map((x, i) => (
+            <div key={i} className="jrow">
+              <input
+                value={t(x.name)}
+                onChange={(e) =>
+                  edit(
+                    rows.map((y) =>
+                      y === x ? { ...x, name: e.target.value } : y,
+                    ),
+                  )
+                }
+              />
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={x.weight}
+                onChange={(e) =>
+                  edit(
+                    rows.map((y) =>
+                      y === x ? { ...x, weight: +e.target.value } : y,
+                    ),
+                  )
+                }
+              />
+              %
+              <button
+                disabled={rows.length <= 3}
+                onClick={() => edit(rows.filter((y) => x !== y))}
+              >
+                ×
+              </button>
+            </div>
+          ))}
           <button
-            className="btn btn-brand"
-            onClick={() =>
-              api(path, { quickPicks: items }, "PATCH")
-                .then(() => notify("Đã lưu"))
-                .catch((e) => notify(errorText(e)))
-            }
+            disabled={rows.length >= 12}
+            onClick={() => edit([...rows, { name: "", weight: 5 }])}
           >
-            Lưu thay đổi
+            + {t("Tiêu chí", "Criterion")} ·{" "}
+            {rows.reduce((a, x) => a + x.weight, 0)}/100
           </button>
         </>
       )}
-      <p role="status">{msg}</p>
+      {tab === 1 && (
+        <>
+          <label>
+            {file?.name || round.briefTitle || "PDF · DOCX · TXT"}
+            <input
+              type="file"
+              accept=".pdf,.docx,.txt"
+              onChange={(e) => attach(e.target.files?.[0])}
+            />
+          </label>
+          <textarea
+            rows={10}
+            disabled={!!file}
+            value={brief}
+            onChange={(e) => write(e.target.value)}
+          />
+          <button disabled={busy} onClick={() => save(true)}>
+            {t("Nhờ AI gợi ý lưu ý từ Thể lệ", "Generate notes from rules")}
+          </button>
+        </>
+      )}
+      {tab === 2 && <Notes notes={notes} edit={update} />}
+      {msg && <p role="alert">{t(msg)}</p>}
+      <button className="primary" disabled={busy} onClick={() => save()}>
+        {t("Lưu cấu hình", "Save settings")}
+      </button>
+    </>
+  );
+}
+export function QuickPick({ token }: { token: string }) {
+  const t = useCopy(),
+    [notes, edit] = useState<PickList>([]),
+    [msg, set] = useState("");
+  const url = "judge/quick-pick/" + encodeURIComponent(token);
+  useEffect(() => {
+    api<Round>(url)
+      .then((r) => edit(r.quickPicksJson))
+      .catch((e) => set(errorText(e)));
+  }, [url]);
+  return (
+    <main className="wrap judge jstack">
+      <Notes notes={notes} edit={edit} />
+      <button
+        onClick={() =>
+          api(url, { quickPicks: notes }, "PATCH")
+            .then(() => set(t("Đã lưu", "Saved")))
+            .catch((e) => set(errorText(e)))
+        }
+      >
+        {t("Lưu", "Save")}
+      </button>
+      {t(msg)}
     </main>
   );
 }

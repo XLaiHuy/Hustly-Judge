@@ -35,9 +35,16 @@
         "label": "Không đòi quyền đọc Drive cá nhân",
         "selected": false
       }
+    ],
+    "allowedInputs": [
+      "pdf_text",
+      "web_url",
+      "slide_or_drive",
+      "image_slide",
+      "github_repo"
     ]
   },
-  "Case": {
+  "Case Competition": {
     "rubric": [
       {
         "name": "Insight",
@@ -65,9 +72,91 @@
         "label": "Ghi rõ ngân sách & kênh chạy",
         "selected": true
       }
-    ]
+    ],
+    "allowedInputs": ["pdf_text", "web_url", "slide_or_drive", "image_slide"]
   },
-  "Custom": {
+  "Pitch / Startup": {
+    "rubric": [
+      {
+        "name": "Thị trường",
+        "weight": 25
+      },
+      {
+        "name": "Mô hình kinh doanh",
+        "weight": 25
+      },
+      {
+        "name": "Sức kéo",
+        "weight": 25
+      },
+      {
+        "name": "Đội ngũ",
+        "weight": 25
+      }
+    ],
+    "quickPicks": [
+      {
+        "label": "Đối chiếu chi phí thu hút khách hàng với lợi nhuận.",
+        "selected": true
+      }
+    ],
+    "allowedInputs": ["pdf_text", "web_url", "slide_or_drive", "image_slide"]
+  },
+  "Research / Paper": {
+    "rubric": [
+      {
+        "name": "Giả thuyết",
+        "weight": 25
+      },
+      {
+        "name": "Phương pháp",
+        "weight": 25
+      },
+      {
+        "name": "Kết quả",
+        "weight": 25
+      },
+      {
+        "name": "Khả năng tái lập",
+        "weight": 25
+      }
+    ],
+    "quickPicks": [
+      {
+        "label": "Nêu cỡ mẫu, sai số và nguồn dữ liệu.",
+        "selected": true
+      }
+    ],
+    "allowedInputs": ["pdf_text", "web_url", "slide_or_drive", "image_slide"]
+  },
+  "Debate / MUN": {
+    "rubric": [
+      {
+        "name": "Lập luận",
+        "weight": 25
+      },
+      {
+        "name": "Bằng chứng",
+        "weight": 25
+      },
+      {
+        "name": "Phản biện",
+        "weight": 25
+      },
+      {
+        "name": "Đàm phán",
+        "weight": 25
+      }
+    ],
+    "quickPicks": [
+      {
+        "label": "Dẫn nguồn và kiểm tra lập trường đối lập.",
+        "selected": true
+      }
+    ],
+    "allowedInputs": ["pdf_text", "web_url", "slide_or_drive", "image_slide"]
+  },
+  "Thiết kế / Sáng tạo": {
     "rubric": [
       {
         "name": "Kịch bản",
@@ -87,6 +176,7 @@
         "label": "Ghi rõ nguồn nhạc bản quyền",
         "selected": true
       }
-    ]
+    ],
+    "allowedInputs": ["pdf_text", "web_url", "slide_or_drive", "image_slide"]
   }
 }

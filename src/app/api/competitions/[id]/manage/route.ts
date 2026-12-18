@@ -1,3 +1,4 @@
+import { announce } from "@/features/judge-engine/announcement";
 import { db } from "@/lib/db";
 import { mutation, fail } from "@/lib/session";
 import { notify } from "@/lib/notify";
@@ -14,14 +15,7 @@ export async function POST(req: Request, { params }: Params) {
       const admin =
         c.ownerId === u.id ||
         c.access.some((x) => x.userId === u.id && x.role === "ADMIN");
-      if (
-        !admin &&
-        !(
-          b.action === "judge" &&
-          c.access.some((x) => x.userId === u.id && x.role === "JUDGE")
-        )
-      )
-        fail();
+      if (!admin || ["judge", "advance"].includes(b.action)) fail();
       const href = "/competition/" + competitionId + "/pool";
       if (b.action === "share") {
         if (u.id !== c.ownerId) fail();
@@ -44,52 +38,14 @@ export async function POST(req: Request, { params }: Params) {
           "/organizer/competitions/" + competitionId,
         );
       }
-      if (b.action === "announce") {
-        const round = z
-            .enum(["All", ...c.rounds.map((x) => x.name)])
-            .parse(b.round || "All"),
-          message = z.string().trim().min(1).max(3000).parse(b.message);
-        await tx.announcement.create({
-          data: { competitionId, round, message, readers: [] },
-        });
-        const members = await tx.teamMember.findMany({
-          where: { competitionId },
-        });
-        return notify(
-          tx,
-          members.map((m) => m.userId),
-          c.title + " · " + message,
-          href + "#2",
-        );
-      }
+      if (b.action === "announce") return announce(tx, competitionId, b);
       const team = await tx.team.findFirst({
         where: { id: z.string().parse(b.teamId), competitionId },
         include: { members: true, application: true },
       });
       if (!team?.application) fail("Application not found", 404);
       const ids = team.members.map((m) => m.userId);
-      if (b.action === "judge" || b.action === "advance") {
-        const advancing = b.action === "advance";
-        const data = advancing
-          ? { advancing: true }
-          : {
-              score: z.coerce.number().int().min(0).max(100).parse(b.score),
-              feedback: z
-                .string()
-                .max(3000)
-                .parse(b.feedback || ""),
-            };
-        await tx.submission.update({
-          where: { id: z.string().parse(b.id), teamId: team.id },
-          data,
-        });
-        return notify(
-          tx,
-          ids,
-          c.title + (advancing ? " · Advancing" : " · Score " + data.score),
-          href + "#1",
-        );
-      }
+      if (!["review", "award"].includes(b.action)) fail("Unknown action", 400);
       const award = b.action === "award";
       const value = award
         ? z

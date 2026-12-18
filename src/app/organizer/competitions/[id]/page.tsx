@@ -18,11 +18,18 @@ export default async function Page({ params }: Params) {
         include: {
           members: { include: { user: { select: { name: true } } } },
           application: true,
-          submissions: { orderBy: { createdAt: "desc" } },
+          submissions: {
+            where: { revisionStatus: { not: "superseded" } },
+            orderBy: { createdAt: "desc" },
+          },
         },
       },
-      rounds: true,
-      announcements: true,
+      rounds: { include: { judgeRound: { select: { id: true, topN: true } } } },
+      announcements: {
+        where: { NOT: { round: { startsWith: "judge-draft/" } } },
+        omit: { recipientIds: true },
+        orderBy: { createdAt: "desc" },
+      },
     },
   });
   if (!c) notFound();

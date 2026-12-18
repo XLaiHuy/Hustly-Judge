@@ -40,6 +40,7 @@ model Competition {
 }
 
 model Round {
+  judgeRound JudgeRound?
   id            String       @id @default(cuid())
   start         DateTime?
   description   String       @default("")
@@ -192,6 +193,15 @@ model Application {
 }
 
 model Submission {
+  versionNumber Int @default(1)
+  revisionStatus String @default("latest")
+  teamOptInShowcase Boolean @default(false)
+  reopenedForResubmit Boolean @default(false)
+  demoUrl String @default("")
+  repoUrl String @default("")
+  slideOrDriveUrl String @default("")
+  judgeSubmission JudgeSubmission?
+  @@unique([teamId,roundId,versionNumber])
   id        String   @id @default(cuid())
   teamId    String
   team      Team     @relation(fields: [teamId], references: [id])
@@ -200,13 +210,18 @@ model Submission {
   link      String
   file      String
   notes     String
-  score     Int?
+  score     Float?
   feedback  String?
   advancing Boolean  @default(false)
   createdAt DateTime @default(now())
 }
 
 model Announcement {
+  audienceScope String @default("all_teams")
+  targetRoundId String?
+  recipientCount Int @default(0)
+  recipientIds String[] @default([])
+  emailStatus String @default("in_app_only")
   id            String      @id @default(cuid())
   competitionId String
   competition   Competition @relation(fields: [competitionId], references: [id])
@@ -293,6 +308,12 @@ model ProjectFollow {
 }
 
 model JudgeRound {
+  competitionRoundId String? @unique
+  competitionRound Round? @relation(fields: [competitionRoundId], references: [id], onDelete: SetNull)
+  briefTitle String?
+  briefText String?
+  briefChunksJson Json @default("[]")
+  showcasePublished Boolean @default(true)
   id String @id @default(cuid())
   competitionId String?
   name String
@@ -310,6 +331,18 @@ model JudgeRound {
 }
 
 model JudgeSubmission {
+  sourceSubmissionId String? @unique
+  sourceSubmission Submission? @relation(fields:[sourceSubmissionId],references:[id],onDelete:Cascade)
+  teamId String?
+  ownerUserId String?
+  versionNumber Int @default(1)
+  revisionStatus String @default("latest")
+  reopenedForResubmit Boolean @default(false)
+  slideOrDriveUrl String?
+  structuredDossierJson Json?
+  teamConsentStatus String @default("none")
+  postEventUpdateJson Json?
+  @@index([roundId,revisionStatus])
   id String @id @default(cuid())
   roundId String
   round JudgeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
@@ -344,6 +377,14 @@ model EvidenceChunk {
 }
 
 model JudgeReview {
+  aiMode String @default("live")
+  aiProvider String @default("fallback")
+  aiModeReason String?
+  aiCriteriaDetailsJson Json?
+  gradedByUserId String?
+  gradedByName String?
+  showcaseBadge String @default("none")
+  showcaseSummaryJson Json?
   id String @id @default(cuid())
   submissionId String @unique
   submission JudgeSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
@@ -358,6 +399,7 @@ model JudgeReview {
 }
 
 model StressTestRun {
+  teamId String?
   id String @id @default(cuid())
   roundId String
   round JudgeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)

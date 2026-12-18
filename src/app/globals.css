@@ -16,10 +16,13 @@ body {
     system-ui,
     sans-serif;
 }
-.wash {
+html.dark body {
   background:
-    radial-gradient(ellipse 55% 260px at 17% -35px, #1c3c6e, transparent),
-    radial-gradient(ellipse 65% 250px at 74% -35px, #382a78, transparent);
+    radial-gradient(ellipse 65% 70% at 0 0, #c2674321, transparent),
+    radial-gradient(ellipse 65% 70% at 100% 0, #6962c126, transparent), #131317;
+  background-attachment: fixed;
+  min-height: 100dvh;
+  font-variant-numeric: tabular-nums;
 }
 h1,
 h2,

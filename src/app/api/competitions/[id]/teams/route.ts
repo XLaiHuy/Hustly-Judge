@@ -1,3 +1,6 @@
+import { throttle } from "@/features/judge-engine/rateLimit";
+import { syncSubmissionToJudgeDesk } from "@/features/judge-engine/syncSubmission";
+import { publicLink } from "@/features/judge-engine/contracts";
 import { db, detail } from "@/lib/db";
 import { mutation, fail } from "@/lib/session";
 import { notify } from "@/lib/notify";
@@ -14,8 +17,8 @@ export async function GET(_: Request, { params }: Params) {
 }
 export async function POST(req: Request, { params }: Params) {
   const competitionId = (await params).id;
-  return mutation(req, (u, b) =>
-    db.$transaction(
+  return mutation(req, async (u, b) => {
+    const result = await db.$transaction(
       async (tx) => {
         const userId = u.id;
         const c = await tx.competition.findUnique({
@@ -71,12 +74,16 @@ export async function POST(req: Request, { params }: Params) {
         }
         if (action === "read")
           return tx.announcement.updateMany({
-            where: { competitionId, NOT: { readers: { has: userId } } },
+            where: {
+              competitionId,
+              recipientIds: { has: userId },
+              NOT: { readers: { has: userId } },
+            },
             data: { readers: { push: userId } },
           });
         if (action === "submit") {
-          if (!team?.application || team.application.status === "Rejected")
-            fail("Register before submitting");
+          if (team?.application?.status !== "Approved")
+            fail("Chỉ đội được BTC duyệt mới có thể nộp bài chính thức", 403);
           const round = c.rounds.find((x) => x.id === b.roundId);
           if (
             !round ||
@@ -84,28 +91,63 @@ export async function POST(req: Request, { params }: Params) {
             (round.start && round.start > new Date())
           )
             fail("Round closed");
+          const prev = await tx.submission.findFirst({
+            where: { teamId: team.id, roundId: round.id },
+            orderBy: { versionNumber: "desc" },
+          });
+          if (prev?.revisionStatus === "locked" && !prev.reopenedForResubmit)
+            fail(
+              "Bài nộp vòng này đã được BTC chấm và khóa; hãy liên hệ BTC mở lại nộp bổ sung nếu cần",
+              409,
+            );
+          const demoUrl = publicLink.parse(b.demoUrl ?? ""),
+            repoUrl = publicLink.parse(b.repoUrl ?? ""),
+            slideOrDriveUrl = publicLink.parse(b.slideOrDriveUrl ?? "");
+          const config = await tx.judgeRound.findUnique({
+            where: { competitionRoundId: round.id },
+          });
+          if (repoUrl && (config?.categoryType ?? c.type) !== "Hackathon")
+            fail("GitHub is only available for Hackathon", 400);
+          if (prev) {
+            const data = {
+              revisionStatus: "superseded",
+              reopenedForResubmit: false,
+            };
+            await tx.submission.update({ where: { id: prev.id }, data });
+            await tx.judgeSubmission.updateMany({
+              where: { sourceSubmissionId: prev.id },
+              data,
+            });
+          }
           const link = b.link
             ? z.url({ protocol: /^https?$/ }).parse(b.link)
-            : "";
+            : demoUrl || slideOrDriveUrl || repoUrl;
           const file = b.file
             ? z
                 .string()
                 .max(7000000)
                 .regex(
-                  /^data:application\/(pdf|zip|x-zip-compressed|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|presentationml\.presentation));base64,[\w+/=]+$/,
+                  /^data:(text\/plain|application\/(pdf|vnd\.openxmlformats-officedocument\.wordprocessingml\.document));base64,[\w+/=]+$/,
                 )
                 .parse(b.file)
             : "";
-          if (!link && !file) fail("Attach a file or paste a link", 400);
+          if (!link && !file && !z.string().optional().parse(b.notes)?.trim())
+            fail("Attach a file or paste a link", 400);
+          throttle("user:" + userId, demoUrl ? "probe" : "extract");
           return tx.submission.create({
             data: {
               teamId: team.id,
               roundId: round.id,
               link,
               file,
+              demoUrl,
+              repoUrl,
+              slideOrDriveUrl,
+              versionNumber: (prev?.versionNumber ?? 0) + 1,
+              teamOptInShowcase: b.teamOptInShowcase === true,
               notes: z
                 .string()
-                .max(3000)
+                .max(24000)
                 .parse(b.notes || ""),
             },
           });
@@ -341,6 +383,14 @@ export async function POST(req: Request, { params }: Params) {
         fail("Unknown action", 400);
       },
       { isolationLevel: "Serializable" },
-    ),
-  );
+    );
+    if (b.action === "submit" && result && "id" in result) {
+      try {
+        await syncSubmissionToJudgeDesk(result.id);
+      } catch {
+        return { ...result, syncPending: true };
+      }
+    }
+    return result;
+  });
 }
