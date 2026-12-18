@@ -43,6 +43,7 @@ function csv(rows: any[]) {
 }
 export default function Dashboard({ c, role }: any) {
   const [tab, set] = useState(0),
+    [applicantFilter, setApplicantFilter] = useState("Pending"),
     { v, field, run, alert } = useForm({
       round: "All",
       role: "VIEWER",
@@ -58,6 +59,10 @@ export default function Dashboard({ c, role }: any) {
     });
   }
   const rows = c.teams.filter((t: any) => t.application);
+  const applicantRows = rows.filter(
+    (t: any) =>
+      applicantFilter === "All" || t.application.status === applicantFilter,
+  );
   const entries = rows.flatMap((team: any) =>
     team.submissions
       .filter(
@@ -152,63 +157,84 @@ export default function Dashboard({ c, role }: any) {
           <button className="btn alt" onClick={() => csv(rows)}>
             <T s={"Export CSV"} />
           </button>
-          {rows.map((t: any) => (
-            <section className="stack panel" key={t.id}>
-              <h2>
-                {t.name} · <T s={t.application.status} />
-              </h2>
-              {t.slogan}
-              <details>
-                <summary>
-                  <T s={"Application details"} />
-                </summary>
-                {t.members.map((m: any) => (
-                  <a
-                    className="block"
-                    key={m.userId}
-                    href={"/user/" + m.userId}
-                  >
-                    {m.user.name}
-                  </a>
-                ))}
-                {Object.entries(t.application.responses).map(([k, x]) => (
-                  <p key={k}>
-                    {c.registrationSchema[Number(k.split("-")[0])]?.label} ·{" "}
-                    {
-                      t.members.find((m: any) => k.endsWith(m.userId))?.user
-                        .name
-                    }{" "}
-                    ·{" "}
-                    {String(x).startsWith("data:application/") ? (
-                      <a download href={String(x)}>
-                        <T s={"Download"} />
-                      </a>
-                    ) : (
-                      String(x)
-                    )}
-                  </p>
-                ))}
-              </details>
-              {admin && (
-                <div className="row">
-                  {["Approve", "Reject"].map((x) => (
-                    <button
-                      className="btn"
-                      key={x}
-                      onClick={() =>
-                        act("review", {
-                          teamId: t.id,
-                          value: x + (x === "Approve" ? "d" : "ed"),
-                        })
-                      }
+          <div className="row">
+            {["Pending", "Approved", "Rejected", "All"].map((status) => (
+              <button
+                className={applicantFilter === status ? "btn" : "btn alt"}
+                key={status}
+                onClick={() => setApplicantFilter(status)}
+              >
+                <T s={status} /> ·{" "}
+                {status === "All"
+                  ? rows.length
+                  : rows.filter((t: any) => t.application.status === status)
+                      .length}
+              </button>
+            ))}
+          </div>
+          {applicantRows.length === 0 ? (
+            <p className="muted">
+              <T s={"No applications in this status"} />
+            </p>
+          ) : (
+            applicantRows.map((t: any) => (
+              <section className="stack panel" key={t.id}>
+                <h2>
+                  {t.name} · <T s={t.application.status} />
+                </h2>
+                {t.slogan}
+                <details>
+                  <summary>
+                    <T s={"Application details"} />
+                  </summary>
+                  {t.members.map((m: any) => (
+                    <a
+                      className="block"
+                      key={m.userId}
+                      href={"/user/" + m.userId}
                     >
-                      <T s={x} />
-                    </button>
+                      {m.user.name}
+                    </a>
                   ))}
-                </div>
-              )}
-            </section>
-          ))}
+                  {Object.entries(t.application.responses).map(([k, x]) => (
+                    <p key={k}>
+                      {c.registrationSchema[Number(k.split("-")[0])]?.label} ·{" "}
+                      {
+                        t.members.find((m: any) => k.endsWith(m.userId))?.user
+                          .name
+                      }{" "}
+                      ·{" "}
+                      {String(x).startsWith("data:application/") ? (
+                        <a download href={String(x)}>
+                          <T s={"Download"} />
+                        </a>
+                      ) : (
+                        String(x)
+                      )}
+                    </p>
+                  ))}
+                </details>
+                {admin && t.application.status === "Pending" && (
+                  <div className="row">
+                    {["Approve", "Reject"].map((x) => (
+                      <button
+                        className="btn"
+                        key={x}
+                        onClick={() =>
+                          act("review", {
+                            teamId: t.id,
+                            value: x + (x === "Approve" ? "d" : "ed"),
+                          })
+                        }
+                      >
+                        <T s={x} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ))
+          )}
         </>
       )}
       {(tab === 2 || tab === 3) && (
