@@ -12,7 +12,7 @@ Teams want to know why they missed the first cut, what to change and which entri
 
 In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fell outside the Hackathon category. We use that split as a proxy for non-coding events. Case teams have budgets to defend. Debaters need evidence for their position. A required GitHub link would miss the point of both assignments.
 
-| External registration | After the competition |
+| External registration | HustlySpace project status at the time of the snapshot |
 |---|---|
 | [MIT $50K Vietnam](docs/submission/assets/evidence-external-dropoff.png) used an external registration link. | [Projects](docs/submission/assets/evidence-projects-empty.png) showed 0 active projects and 6 completed ones at the time of capture. |
 
@@ -20,7 +20,7 @@ In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fel
 
 ## 2. Try the prototype as a judge
 
-**Prototype** · <a data-live-url href="https://hustly-judge.example.com">https://hustly-judge.example.com</a> · Placeholder pending the VPS HTTPS domain before Drive submission.
+**Prototype** · Web link
 
 Open `/auth/login` on the demo and use a quick login button. Use separate browser profiles to see both sides. The shared header switches organizer/student views and Vietnamese/English. Switching views preserves the signed-in account's permissions.
 
@@ -28,23 +28,23 @@ Open `/auth/login` on the demo and use a quick login button. Use separate browse
 |---|---|---|
 | Organizer demo | OWNER | Open `/organizer/judge-desk`, switch rounds, edit the rubric, finalize Top N and choose announcement recipients. |
 | Judge demo | JUDGE | Assign scores from 1 to 5, open a citation and recheck one criterion. The organizer controls publication. |
-| Student demo | Approved · Orbit Workshop | Visit `/competition/demo-1/pool?tab=rounds`, review a draft and transfer it to the official submission form. |
+| Student demo | Approved<br>Team: Orbit Workshop | Visit `/competition/demo-1/pool?tab=rounds`, review a draft and transfer it to the official submission form. |
 | Team Echo demo | Pending | Try the same draft. Pre-Flight works, but official submission returns HTTP 403. |
 
-| Seeded competition | Category | Scenario |
+| Demo competition | Category | Test scenario |
 |---|---|---|
-| `demo-1` · Orbit AI Challenge 2026 | Hackathon | 12 first-round entries, Top 8. Switch to the Top 3 final. Try a broken demo link and inspect the Prototype score. |
-| `demo-2` · The Green Shift · Business Case | Case Competition | 6 entries. GitHub is hidden. Open the slide deck and ask whether the budget includes bottle returns. |
-| `demo-3` · Launchpad Vietnam · Startup Pitch | Pitch / Startup | 5 entries. As a guest, compare the library before and after the organizer publishes it. |
-| `demo-4` · Ocean Data Fellowship | Research / Paper | 3 entries. Similarity percentages and the issue heatmap stay hidden when k < 5. |
-| `demo-5` · Saigon Policy Forum · MUN | Debate / MUN | 5 entries. Check the position paper, evidence and negotiation strategy. |
-| `demo-6` · Hustly Design & Film Jam | Design / Creative | 5 entries. Review narrative, visuals, production plans and public materials. |
+| `demo-1` · Orbit AI Challenge 2026 | Hackathon | 12 first-round entries, select Top 8. Move to the final round and select Top 3. Try a broken demo link and inspect its effect on the Prototype score. |
+| `demo-2` · The Green Shift · Business Case | Case Competition | 6 entries. GitHub is hidden. Review the slides and check whether the budget includes bottle-return costs. |
+| `demo-3` · Launchpad Vietnam · Startup Pitch | Pitch / Startup | 5 entries. Open the library as a guest before and after the organizer publishes the entries. |
+| `demo-4` · Ocean Data Fellowship | Research / Paper | 3 entries. With fewer than five entries, similarity percentages and the issue map are hidden to protect team privacy. |
+| `demo-5` · Saigon Policy Forum · MUN | Debate / MUN | 5 entries. Read the position paper, check its evidence and assess the negotiation strategy. |
+| `demo-6` · Hustly Design & Film Jam | Design / Creative | 5 entries. Review the script, visuals, production plan and public materials. |
 
 ## 3. From a draft to a Hustly project
 
 ![Five steps from discovery to a project that future teams can study](docs/submission/assets/hustly-3d-flow.gif)
 
-| V2.6 screenshots | What to look for |
+| Interface | Observation |
 |---|---|
 | [![Pre-Flight](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Student · Pre-Flight** — Attach an image, PDF, DOCX, TXT file or link. Read the verdict, then expand a criterion for evidence and suggested changes. Each of the five defense questions has its own reply box. The organizer cannot read the draft. |
 | [![Judge Desk](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **Organizer · Judge Desk** — Select a team on the left, inspect its four-part dossier in the middle and score it on the right. A second submission replaces v1 in the queue. Grading locks the entry until the organizer reopens it. |
@@ -54,17 +54,15 @@ Open `/auth/login` on the demo and use a quick login button. Use separate browse
 
 ![Hustly Judge Engine's four architecture layers](docs/submission/assets/architecture-stack-diagram.png)
 
-Built with [stack-diagram](https://github.com/caru-ini/stack-diagram) using logos from [SVGL](https://svgl.app/) and [Devicon](https://devicon.dev/).
+**Hybrid AI + Deterministic Guardrails**
 
-> **Hybrid AI + Deterministic Guardrails**
->
-> AI locates evidence and suggests scores. A missing or broken public demo caps the suggested Prototype score at 2/5. With no demo, repository or images, the cap is 1/5. Judges grade entries and organizers finalize Top N.
->
-> Both badge endpoints return 409 for Top N, Winner or Runner-up if the team has not advanced. Highlight and Reference remain available. Reversing advancement clears a restricted badge. Saving the same score, feedback and advancement state or repeating a pending nomination sends no duplicate notification.
->
-> Web Probe blocks SSRF. MCP enforces authentication (401) and rate limits (429). Aggregate issues and similarity percentages require at least five teams (k ≥ 5).
+AI locates evidence and suggests scores. A missing or broken public demo caps the suggested Prototype score at 2/5. With no demo, repository or images, the cap is 1/5. Judges grade entries and organizers finalize Top N.
 
-| Layer | Technology | Responsibility |
+Both badge endpoints return 409 for Top N, Winner or Runner-up if the team has not advanced. Highlight and Reference remain available. Reversing advancement clears a restricted badge. Saving the same score, feedback and advancement state or repeating a pending nomination sends no duplicate notification.
+
+Web Probe blocks SSRF. MCP enforces authentication (401) and rate limits (429). Aggregate issues and similarity percentages require at least five teams (k ≥ 5).
+
+| Layer | Technology | Function |
 |---|---|---|
 | Web | Next.js 16.5, React 19, TypeScript, Tailwind CSS 3.4 | One header, organizer and student views, VI/EN, light and dark themes. Pre-Flight streams results over SSE. |
 | API and access | Route Handlers, Zod v4, jose JWT, Playwright Chromium | OWNER / ADMIN / JUDGE / VIEWER. JSON-RPC 2.0 at `POST /api/mcp` accepts a session or a Bearer `MCP_API_KEY`. Web Probe runs at most two concurrent contexts. |
