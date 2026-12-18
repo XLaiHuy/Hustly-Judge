@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hustly Judge Engine · Đội TH · Founder Memo</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #eae6df;
+        --surface: #e2ddd4;
+        --surface-strong: #d8d1c6;
+        --border: #c5bdb0;
+        --ink: #1a1917;
+        --body: #272521;
+        --muted: #524d45;
+        --subtle: #6b655b;
+        --accent: #a64b22;
+        --hero-bg: #1e1f22;
+        --hero-card: #27292e;
+        --hero-border: #35373d;
+        --hero-ink: #f3efe8;
+        --hero-body: #d6d0c6;
+        --hero-accent: #de8456;
+        --serif: "Times New Roman", "Liberation Serif", Georgia, serif;
+        --mono: "JetBrains Mono", monospace;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 210mm;
+        height: 297mm;
+        background: var(--bg);
+        color: var(--body);
+        font: 8.45pt/1.32 var(--serif);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      main {
+        width: 210mm;
+        height: 297mm;
+        padding: 6.5mm 10mm 5.5mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-underline-offset: 2px;
+      }
+      code {
+        font: 500 7.25pt var(--mono);
+      }
+
+      /* Top bar (Booklet line 1 + Header + Team) */
+      .topline {
+        padding-bottom: 1.7mm;
+        border-bottom: 1px solid var(--border);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4mm;
+        width: 100%;
+        white-space: nowrap;
+        font-size: 8.2pt;
+      }
+      nav span {
+        color: var(--muted);
+        font-weight: 700;
+      }
+      nav code {
+        color: var(--ink);
+        font-size: 7.25pt;
+      }
+      .kicker {
+        font: 700 7.8pt/1.1 var(--serif);
+        letter-spacing: 0.9pt;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.8mm;
+      }
+      .head-main {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 5mm;
+        margin-top: 1.5mm;
+        padding-bottom: 1.8mm;
+        border-bottom: 1.5pt solid var(--ink);
+      }
+      .title-wrap {
+        flex: 1;
+        min-width: 0;
+      }
+      h1 {
+        font: 700 20.5pt/1.02 var(--serif);
+        letter-spacing: -0.3pt;
+        color: var(--ink);
+      }
+      .subtitle {
+        margin-top: 0.7mm;
+        font: italic 8.7pt/1.25 var(--serif);
+        color: var(--muted);
+      }
+      .team-strip {
+        display: flex;
+        align-items: stretch;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.8mm;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .team-badge {
+        background: var(--ink);
+        color: var(--hero-accent);
+        padding: 1.6mm 3.1mm;
+        font: 700 10.6pt/1.1 var(--serif);
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .member {
+        padding: 1.3mm 2.9mm;
+        border-left: 1px solid var(--border);
+      }
+      .member b {
+        display: block;
+        font: 700 8.8pt/1.18 var(--serif);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .member span {
+        display: block;
+        font: italic 8pt/1.15 var(--serif);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      /* Shared editorial headings */
+      section {
+        margin-top: 1.8mm;
+      }
+      h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 2mm;
+        font: 700 10.6pt/1.18 var(--serif);
+        color: var(--ink);
+        margin-bottom: 1.1mm;
+      }
+      h2 .num {
+        font: 700 9.4pt/1 var(--serif);
+        color: var(--accent);
+        letter-spacing: 0.3pt;
+      }
+      strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      /* Section 01: Observation + Causal Evidence Strip */
+      .obs-copy {
+        font-size: 8.5pt;
+        line-height: 1.32;
+        margin-bottom: 1.6mm;
+      }
+      .obs-copy strong.hl {
+        color: var(--accent);
+      }
+      .evidence-strip {
+        display: grid;
+        grid-template-columns: 41mm 1fr 3.6mm 1fr;
+        gap: 2mm;
+        align-items: stretch;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.8mm;
+        padding: 1.6mm;
+      }
+      .stat-box {
+        padding: 0.8mm 2mm 0.8mm 0.8mm;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2mm;
+      }
+      .stat-num {
+        font: 700 22pt/0.98 var(--serif);
+        letter-spacing: -0.4pt;
+        color: var(--accent);
+      }
+      .stat-num small {
+        font-size: 13pt;
+      }
+      .stat-text {
+        margin-top: 1mm;
+        font-size: 7.95pt;
+        line-height: 1.26;
+        color: var(--body);
+      }
+      .stat-bar {
+        height: 1.5mm;
+        background: var(--surface-strong);
+        overflow: hidden;
+      }
+      .stat-bar-fill {
+        width: 68.4%;
+        height: 100%;
+        background: var(--accent);
+      }
+      .stat-legend {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.9mm;
+        font: 700 7.4pt/1.1 var(--serif);
+        color: var(--muted);
+      }
+      .ev-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .ev-tag {
+        font: 700 7.2pt/1.1 var(--serif);
+        letter-spacing: 0.4pt;
+        color: var(--accent);
+        margin-bottom: 1mm;
+      }
+      .ev-card img {
+        width: 100%;
+        height: 27mm;
+        object-fit: contain;
+        background: #141619;
+        border: 1px solid #2b2d32;
+        display: block;
+      }
+      .ev-card figcaption {
+        margin-top: 0.9mm;
+        font-size: 7.75pt;
+        line-height: 1.24;
+        color: var(--body);
+      }
+      .causal-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 700 12pt/1 var(--serif);
+        color: var(--accent);
+      }
+
+      /* Editorial sections 02, 04, 05 (no boxy rounded cards) */
+      .editorial-section {
+        border-top: 1px solid var(--border);
+        padding-top: 1.7mm;
+      }
+      .two-col-ed {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+      }
+      .ed-col-left {
+        padding-right: 3.6mm;
+      }
+      .ed-col-right {
+        padding-left: 3.6mm;
+        border-left: 1px solid var(--border);
+      }
+      .ed-title {
+        font: 700 8.9pt/1.18 var(--serif);
+        color: var(--ink);
+        margin-bottom: 0.6mm;
+      }
+      .two-col-ed p {
+        font-size: 8.35pt;
+        line-height: 1.31;
+      }
+
+      /* Section 03: Dark Charcoal Hero Band */
+      .hero {
+        background: var(--hero-bg);
+        border: 1px solid var(--hero-border);
+        border-radius: 1.2mm;
+        padding: 2.3mm 3mm;
+        color: var(--hero-body);
+      }
+      .hero h2 {
+        color: var(--hero-ink);
+        margin-bottom: 0.9mm;
+      }
+      .hero h2 .num {
+        color: var(--hero-accent);
+      }
+      .hero-lead {
+        font-size: 8.45pt;
+        line-height: 1.32;
+        color: var(--hero-body);
+        margin-bottom: 1.7mm;
+      }
+      .hero-lead strong {
+        color: var(--hero-ink);
+      }
+      .direction-pill {
+        display: inline-block;
+        background: var(--hero-accent);
+        color: #191614;
+        font: 700 7.6pt/1 var(--serif);
+        padding: 0.75mm 1.6mm;
+        border-radius: 0.6mm;
+        margin-right: 1.4mm;
+        vertical-align: 0.2mm;
+      }
+      .loop-grid {
+        display: grid;
+        grid-template-columns: 1fr 3.2mm 1fr 3.2mm 1fr;
+        gap: 1mm;
+        align-items: stretch;
+      }
+      .loop-step {
+        background: var(--hero-card);
+        border: 1px solid var(--hero-border);
+        border-radius: 0.8mm;
+        padding: 1.6mm 2mm;
+      }
+      .loop-step-head {
+        font: 700 8.5pt/1.18 var(--serif);
+        color: var(--hero-accent);
+        margin-bottom: 0.6mm;
+      }
+      .loop-step p {
+        font-size: 8.05pt;
+        line-height: 1.29;
+        color: var(--hero-body);
+      }
+      .loop-step strong {
+        color: var(--hero-ink);
+      }
+      .loop-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 700 10.5pt/1 var(--serif);
+        color: var(--hero-accent);
+      }
+
+      /* Three editorial columns for 04 & 05 */
+      .three-col-ed {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0;
+      }
+      .ed-col-3 {
+        padding: 0 3mm;
+        border-left: 1px solid var(--border);
+      }
+      .ed-col-3:first-child {
+        padding-left: 0;
+        border-left: none;
+      }
+      .ed-col-3:last-child {
+        padding-right: 0;
+      }
+      .ai-col {
+        border-top: 1.5pt solid var(--accent);
+        padding-top: 1.2mm;
+      }
+      .ed-col-3 h3 {
+        font: 700 8.75pt/1.2 var(--serif);
+        color: var(--ink);
+        margin-bottom: 0.6mm;
+      }
+      .biz-col h3 {
+        color: var(--accent);
+      }
+      .ed-col-3 p {
+        font-size: 8.2pt;
+        line-height: 1.3;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 1.8mm;
+        padding-top: 1.4mm;
+        border-top: 1.2pt solid var(--ink);
+      }
+      .links {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        white-space: nowrap;
+        font-size: 8.2pt;
+        font-weight: 700;
+      }
+      .links span {
+        color: var(--muted);
+      }
+      .links code {
+        color: var(--ink);
+      }
+      .note {
+        margin-top: 0.7mm;
+        font: italic 7.8pt/1.2 var(--serif);
+        color: var(--subtle);
+      }
+      @media screen {
+        html,
+        body {
+          margin: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="topline">
+          <nav>
+            <span
+              >Prototype:
+              <a data-live-url href="https://hustly-judge.example.com"
+                ><code>https://hustly-judge.example.com</code></a
+              ></span
+            >
+            <span
+              >Repo:
+              <a href="https://github.com/XLaiHuy/Hustly-Judge"
+                ><code>https://github.com/XLaiHuy/Hustly-Judge</code></a
+              ></span
+            >
+          </nav>
+        </div>
+        <div class="head-main">
+          <div class="title-wrap">
+            <div class="kicker">HACK@HUSTLY 2026 · FOUNDER MEMO</div>
+            <h1>Hustly Judge Engine</h1>
+            <p class="subtitle">
+              Khép kín vòng đời cuộc thi và giữ chân người dùng sau giải ngay
+              trên HustlySpace
+            </p>
+          </div>
+          <div class="team-strip">
+            <div class="team-badge">Đội TH</div>
+            <div class="member">
+              <b>Phan Cao Huy</b><span>AI Energy</span>
+            </div>
+            <div class="member">
+              <b>Nguyễn Quốc Minh Tân</b><span>Technical Leader</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section>
+        <h2><span class="num">01</span>Bạn thấy gì khi dùng hustlyspace?</h2>
+        <p class="obs-copy">
+          HustlySpace giúp sinh viên tìm cuộc thi và ghép đội khá thuận tiện,
+          nhưng
+          <strong class="hl"
+            >trải nghiệm lại đứt quãng ngay khi cuộc thi bắt đầu</strong
+          >. Phần lớn đơn vị tổ chức vẫn đẩy thí sinh sang Google Forms, Drive
+          và Sheets để nộp bài và chấm điểm. Khi giải khép lại, bài thi nằm im
+          trong ổ đĩa của ban tổ chức; thí sinh không nhận được góp ý chi tiết
+          cũng chẳng có chỗ lưu hay làm tiếp sản phẩm nên rời nền tảng ngay sau
+          giải — khiến <strong>mục Dự án</strong> trên chính HustlySpace trống
+          trơn <strong class="hl">0 dự án đang hoạt động</strong> dù đã có hơn
+          200 cuộc thi.
+        </p>
+        <div class="evidence-strip">
+          <div class="stat-box">
+            <div>
+              <div class="stat-num">68,4<small>%</small></div>
+              <p class="stat-text">
+                <strong>145 trong 212 cuộc thi</strong> trên HustlySpace không
+                phải Hackathon (Giải tình huống, Khởi nghiệp, Nghiên cứu, Tranh
+                biện, Thiết kế).
+              </p>
+            </div>
+            <div>
+              <div class="stat-bar"><div class="stat-bar-fill"></div></div>
+              <div class="stat-legend">
+                <span>145 giải khác</span><span>67 Hackathon</span>
+              </div>
+            </div>
+          </div>
+          <figure class="ev-card">
+            <div class="ev-tag">1. TRONG GIẢI · RỜI KHỎI NỀN TẢNG</div>
+            <img
+              src="assets/evidence-external-dropoff.png"
+              alt="MIT $50K Vietnam — Đăng ký và nộp bài qua liên kết ngoài."
+            />
+            <figcaption>
+              <strong>MIT $50K Vietnam:</strong> Đăng ký và nộp bài văng sang
+              liên kết ngoài, đứt mạch theo dõi trên HustlySpace.
+            </figcaption>
+          </figure>
+          <div class="causal-arrow" aria-hidden="true">→</div>
+          <figure class="ev-card">
+            <div class="ev-tag">2. HỆ QUẢ SAU GIẢI · ĐỨT MẠCH DỰ ÁN</div>
+            <img
+              src="assets/evidence-projects-empty.png"
+              alt="Mục Dự án trên HustlySpace trống 0 đang hoạt động."
+            />
+            <figcaption>
+              <strong>Mục Dự án:</strong> Trống <em>0 đang hoạt động</em> vì
+              bài thi mùa trước không có đường quay lại nền tảng.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="editorial-section">
+        <h2><span class="num">02</span>Ai đang gặp vấn đề này?</h2>
+        <div class="two-col-ed">
+          <div class="ed-col-left">
+            <div class="ed-title">Sinh viên và đội thi</div>
+            <p>
+              Trước hạn nộp, các đội thường dán bài vào những công cụ AI phổ
+              thông vốn không hiểu thể lệ hay tiêu chí chấm của từng vòng nên
+              chỉ nhận lại lời khuyên chung chung. Nộp xong, đa số chỉ thấy điểm
+              tổng hoặc kết quả qua vòng mà không biết bài mình yếu ở đâu — hết
+              giải là bỏ ngang, không có lý do quay lại nền tảng.
+            </p>
+          </div>
+          <div class="ed-col-right">
+            <div class="ed-title">
+              Ban tổ chức (CLB, Trường đại học, Doanh nghiệp)
+            </div>
+            <p>
+              Phải tự gom hàng chục đến hàng trăm bài qua nhiều biểu mẫu rời
+              rạc, mở tay từng đường dẫn để xem sản phẩm có chạy thật hay không,
+              khó nhận ra những đội trùng ý tưởng và mất nhiều ngày tổng hợp
+              nhận xét; xong mùa giải là đứt hoàn toàn kết nối với cộng đồng thí
+              sinh.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="hero">
+        <h2><span class="num">03</span>Bạn đề xuất gì?</h2>
+        <p class="hero-lead">
+          <span class="direction-pill">Enhance + Expand</span>
+          Xây dựng <strong>Hustly Judge Engine</strong> ngay trong HustlySpace
+          cho <strong>mọi loại hình cuộc thi</strong>, đưa nền tảng từ bảng tin
+          tìm giải trở thành
+          <strong
+            >không gian khép kín từ lúc chuẩn bị bài, chấm thi cho tới khi nuôi
+            tiếp dự án sau giải</strong
+          >:
+        </p>
+        <div class="loop-grid">
+          <div class="loop-step">
+            <div class="loop-step-head">1. Trước khi nộp bài</div>
+            <p>
+              Đội thi gửi bản nháp (tài liệu, hình ảnh, trang trình chiếu hoặc
+              đường dẫn sản phẩm) để được rà soát theo đề bài, thang điểm và mặt
+              bằng chung của vòng thi, tự chỉnh sửa lỗ hổng rồi nộp bản chính
+              thức ngay trên HustlySpace.
+            </p>
+          </div>
+          <div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step">
+            <div class="loop-step-head">2. Trong lúc chấm thi</div>
+            <p>
+              Bài nộp được đồng bộ trực tiếp sang bàn chấm của ban tổ chức. Giám
+              khảo xem trọn hồ sơ cùng bằng chứng đi kèm, chấm theo từng tiêu
+              chí, có thể nhờ AI rà lại điểm nghi ngờ và gửi nhận xét chi tiết
+              về thẳng cho đội.
+            </p>
+          </div>
+          <div class="loop-arrow" aria-hidden="true">→</div>
+          <div class="loop-step">
+            <div class="loop-step-head">3. Sau khi kết thúc giải</div>
+            <p>
+              Ban tổ chức đề cử những bài làm giá trị (kể cả ngoài nhóm đoạt
+              giải); khi đội thi đồng ý, bài được mở trong
+              <strong>Thư viện bài làm</strong> để người xem mùa sau học hỏi
+              và tác giả có thể chuyển bài thi sang <strong>mục Dự án</strong> để
+              gọi thêm đồng đội.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="editorial-section">
+        <h2>
+          <span class="num">04</span>AI làm được gì ở đây mà cách cũ không làm
+          được?
+        </h2>
+        <div class="three-col-ed">
+          <div class="ed-col-3">
+            <div class="ai-col">
+              <h3>Phản biện theo ngữ cảnh cả mùa giải</h3>
+              <p>
+                Một đội dán bài vào công cụ AI rời chỉ nhận góp ý chung chung
+                trên từng bài lẻ. Nằm ngay trong HustlySpace, AI đối chiếu đồng
+                thời đề bài, thang điểm ban tổ chức và mặt bằng các đội cùng thi
+                (mọi lĩnh vực) để chỉ ra lối mòn hoặc điểm dễ mất điểm nhất, rồi
+                đặt <strong>5 câu hỏi phản biện sát thực tế</strong> trước giờ
+                nộp.
+              </p>
+            </div>
+          </div>
+          <div class="ed-col-3">
+            <div class="ai-col">
+              <h3>Kiểm chứng bài viết với sản phẩm và tài liệu đi kèm</h3>
+              <p>
+                Thay vì chỉ kiểm tra đường dẫn có mở được hay không, AI đọc song
+                song bài trình bày với ảnh chụp sản phẩm thực tế, trang trình
+                chiếu hoặc bảng số liệu đi kèm để vạch rõ chỗ bài viết nói có
+                nhưng bằng chứng chưa chứng minh được — áp dụng cho cả Giải tình
+                huống, Nghiên cứu, Thiết kế lẫn Hackathon.
+              </p>
+            </div>
+          </div>
+          <div class="ed-col-3">
+            <div class="ai-col">
+              <h3>Nhận diện trùng ý cả giải và hỗ trợ giám khảo rà lại</h3>
+              <p>
+                AI phát hiện những bài trùng hướng giải quyết dù diễn đạt khác
+                nhau và tổng hợp các lỗi phổ biến nhất của cả mùa giải (ẩn danh
+                hoàn toàn khi đủ số đội). Giám khảo có thể yêu cầu AI kiểm tra
+                lại từng tiêu chí theo góc nhìn riêng, còn
+                <strong>quyền chốt điểm cuối cùng luôn thuộc về con người</strong
+                >.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="editorial-section">
+        <h2><span class="num">05</span>Vì sao hustlyspace nên làm nó?</h2>
+        <div class="three-col-ed">
+          <div class="ed-col-3 biz-col">
+            <h3>Giữ chân người dùng sau mỗi mùa giải</h3>
+            <p>
+              Hết giải, thí sinh mới có sẵn kho bài chất lượng mùa trước để học
+              hỏi, còn đội nào muốn đi tiếp có thể chuyển bài thi thành một dự
+              án đang chạy ngay trên HustlySpace để tiếp tục cập nhật và tìm
+              thêm đồng đội — giúp <strong>mục Dự án</strong> thực sự có sức
+              sống thay vì bỏ trống.
+            </p>
+          </div>
+          <div class="ed-col-3 biz-col">
+            <h3>Ai dùng và ai sẵn sàng trả tiền</h3>
+            <p>
+              Sinh viên sử dụng miễn phí để nuôi lớn cộng đồng và giữ tần suất
+              quay lại tự nhiên. Nguồn thu đến từ các
+              <strong>CLB, trường đại học và doanh nghiệp tổ chức giải</strong>
+              qua gói vận hành chấm thi, rà soát chất lượng bài nộp, tổng kết
+              mùa giải và kết nối ứng viên qua sản phẩm thật.
+            </p>
+          </div>
+          <div class="ed-col-3 biz-col">
+            <h3>Lộ trình 3 tháng và tầm nhìn mở rộng sau 6 tháng</h3>
+            <p>
+              Trong <strong>1–3 tháng đầu</strong>, HustlySpace thí điểm cùng
+              các CLB và giải đa ngành để giữ trọn luồng thi trong nhà.
+              <strong>Sau 6 tháng</strong>, sản phẩm mở rộng thành
+              <strong
+                >mạng lưới chứng thực năng lực sinh viên qua sản phẩm
+                thật</strong
+              >: bài thi tốt được nuôi tiếp thành dự án dài hơi, còn doanh
+              nghiệp tìm tài năng trẻ từ những sản phẩm đã qua mắt giám khảo
+              thay vì chỉ đọc hồ sơ giấy.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="links">
+          <span
+            >Prototype:
+            <a data-live-url href="https://hustly-judge.example.com"
+              ><code>https://hustly-judge.example.com</code></a
+            ></span
+          >
+          <span
+            >Repo:
+            <a href="https://github.com/XLaiHuy/Hustly-Judge"
+              ><code>https://github.com/XLaiHuy/Hustly-Judge</code></a
+            ></span
+          >
+        </div>
+        <p class="note" data-url-placeholder>
+          Địa chỉ prototype tạm, sẽ thay bằng tên miền chính thức trước khi nộp.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
