@@ -18,12 +18,16 @@ export function eligibleBadge(value: unknown, decision: string) {
     );
   return showcaseBadge;
 }
-export const summary = z.object({
+const profile = z.object({
+  title: z.string().optional(),
   problem: z.string(),
   solution: z.string(),
-  judgeHighlight: z.string(),
+  judgeHighlight: z.string().optional(),
+  pros: z.string().optional(),
+  cons: z.string().optional(),
   takeaway: z.string(),
 });
+export const summary = profile.extend({ en: profile.optional() });
 export function clean(s: string) {
   return s
     .replace(/\[Chưa thấy[^\]]*\]/gi, "")

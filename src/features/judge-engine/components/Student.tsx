@@ -16,6 +16,7 @@ import {
   LinkFields,
   type Draft,
 } from "./PreFlightComposer";
+import { SummarySections, type Profile } from "./SummarySections";
 import { PreFlightReport, type Report } from "./PreFlightReport";
 type Revision = {
   id: string;
@@ -30,7 +31,7 @@ type Revision = {
   judgeSubmission?: {
     id: string;
     teamConsentStatus: string;
-    review: { showcaseSummaryJson: Record<string, string> };
+    review: { showcaseSummaryJson: Profile };
   };
 };
 type Props = {
@@ -383,23 +384,9 @@ export function PreFlight({
                         "Approval allows publication of the summary and submitted links.",
                       )}
                     </p>
-                    {["problem", "solution", "judgeHighlight", "takeaway"].map(
-                      (k, i) => (
-                        <p key={k}>
-                          <b>
-                            {
-                              [
-                                t("Bài toán", "Problem"),
-                                t("Giải pháp", "Solution"),
-                                t("Điểm nổi bật", "Judge highlight"),
-                                t("Bài học", "Takeaway"),
-                              ][i]
-                            }
-                          </b>{" "}
-                          · {s.judgeSubmission?.review.showcaseSummaryJson[k]}
-                        </p>
-                      ),
-                    )}
+                    <SummarySections
+                      summary={s.judgeSubmission.review.showcaseSummaryJson}
+                    />
                     {["approve", "decline"].map((action) => (
                       <button
                         key={action}

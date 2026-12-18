@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCopy } from "../i18n";
 import { api, errorText, ProbeCard, type Entry, type Round } from "./common";
-import { AiModeBadge } from "./AiModeBadge";
+import { FallbackNote } from "./FallbackNote";
 import type { Probe } from "../webProbe";
 export function AgentMcpDrawer({
   round,
@@ -22,6 +22,7 @@ export function AgentMcpDrawer({
       reason?: string;
     }>();
   async function ask(instruction: string, intent = "chat") {
+    badge(undefined);
     wait(true);
     write("");
     add((c) => [...c, instruction]);
@@ -90,7 +91,7 @@ export function AgentMcpDrawer({
           {x}
         </button>
       ))}
-      {mode && <AiModeBadge {...mode} />}
+      <FallbackNote result={mode} />
       <ProbeCard probe={probe} />
       {chat.map((x, i) => (
         <p key={i}>{t(x)}</p>

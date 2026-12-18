@@ -7,7 +7,7 @@ import {
   type Assessment,
 } from "../contracts";
 import { overview, practicalFix, repeatsRule } from "../feedback";
-import { AiModeBadge } from "./AiModeBadge";
+import { FallbackNote } from "./FallbackNote";
 import { useCopy } from "../i18n";
 import type { aiJudgeEvaluate } from "../judgeOrchestrator";
 export type Detail = Awaited<
@@ -194,7 +194,7 @@ export function ExpertVerdict({
   compact = false,
 }: {
   details: Detail[];
-  ai: { mode: string; provider: string; reason?: string | null };
+  ai?: { mode: string; reason?: string | null };
   summary?: ReturnType<typeof overview>;
   compact?: boolean;
 }) {
@@ -224,7 +224,7 @@ export function ExpertVerdict({
         <b>
           {t("Ước tính", "Estimate")} {avg.toFixed(1)}/5
         </b>
-        <AiModeBadge {...ai} />
+        <FallbackNote result={ai} />
       </div>
       <p>{report.conclusion}</p>
       <div className="verdict-grid">

@@ -290,23 +290,6 @@
   color: var(--copper);
   flex: none;
 }
-.mode-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--muted);
-}
-.mode-tag i {
-  height: 6px;
-  width: 6px;
-  border-radius: 50%;
-  background: var(--copper);
-}
-.mode-tag.live i {
-  background: #72b89c;
-}
 .judge.desk {
   max-width: 1640px;
   margin: 16px auto;
@@ -532,10 +515,14 @@
   margin-top: auto;
 }
 .judge .project-section {
-  border-left: 2px solid var(--copper);
+  border-left: 3px solid var(--tone, var(--copper));
   background: var(--surface);
   padding: 12px 16px;
   line-height: 1.65;
+}
+.judge .project-section h3 {
+  margin: 0;
+  font-size: 1.05rem;
 }
 .judge .project-section p,
 .judge .finding p {
@@ -676,9 +663,6 @@
   background: var(--surface);
   padding: 10px 14px;
   border-radius: 8px;
-}
-.judge .defense .mode-tag {
-  margin-top: 8px;
 }
 @media (max-width: 660px) {
   .judge .verdict-grid {

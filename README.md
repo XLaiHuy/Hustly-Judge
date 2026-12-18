@@ -10,9 +10,9 @@
 
 # Hustly Judge Engine
 
-![HACK@HUSTLY 2026](https://img.shields.io/badge/HACK%40HUSTLY_2026-Team_TH-c66b3d?style=flat-square)
-![Hướng phát triển](https://img.shields.io/badge/Hướng_phát_triển-Enhance_%2B_Expand-1f2937?style=flat-square)
-![Phạm vi](https://img.shields.io/badge/HustlySpace-Mọi_loại_hình_cuộc_thi-334155?style=flat-square)
+![HACK@HUSTLY 2026](https://img.shields.io/badge/%E2%9C%A6_HACK%40HUSTLY_2026-Team_TH-c68b3e?style=flat-square&labelColor=131726)
+![Hướng phát triển](https://img.shields.io/badge/H%C6%B0%E1%BB%9Bng_ph%C3%A1t_tri%E1%BB%83n-Enhance_%2B_Expand-1e2438?style=flat-square&labelColor=131726)
+![Phạm vi](https://img.shields.io/badge/HustlySpace-M%E1%BB%8Di_lo%E1%BA%A1i_h%C3%ACnh_cu%E1%BB%99c_thi-2c344e?style=flat-square&labelColor=131726)
 
 > **Bài dự thi HACK@HUSTLY 2026 của Đội TH**, trả lời câu hỏi: *"If you were hustlyspace's founder tomorrow, what would you build next?"*
 >
@@ -83,7 +83,7 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 |---|---|
 | [![Soi bài](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Thí sinh · Soi bài** — Đính kèm ảnh, PDF, DOCX, TXT hoặc link. Xem kết luận trước, mở từng tiêu chí để đọc bằng chứng và cách sửa. Năm câu phản biện có ô trả lời riêng. Nháp chưa được gửi cho BTC. |
 | [![Bàn chấm](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **BTC · Bàn chấm** — Chọn đội ở cột trái, đọc hồ sơ 4 mục ở giữa, đối chiếu gợi ý và ghi điểm bên phải. Nộp v2 thay v1 trong hàng đợi. Sau khi chấm, đội cần BTC mở khóa để nộp lại. |
-| [![Thư viện](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Thư viện · Dự án** — BTC đề cử, đội đồng ý và BTC công bố vòng. Khách xem 4 phần tóm tắt, mở bản chạy thử hoặc GitHub. Chủ bài cập nhật tiến độ, tạo Dự án Hustly hoặc thu hồi đồng ý công khai. |
+| [![Thư viện](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Thư viện · Dự án** — BTC đề cử, đội đồng ý và BTC công bố vòng. Khách xem hồ sơ 5 mục (gồm Điểm mạnh Pros, Hạn chế Cons và Bài học mùa sau), mở bản chạy thử hoặc GitHub. Chủ bài cập nhật tiến độ, tạo Dự án Hustly hoặc thu hồi đồng ý công khai. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">

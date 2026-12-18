@@ -2,9 +2,9 @@
 
 # Hustly Judge Engine
 
-![HACK@HUSTLY 2026](https://img.shields.io/badge/HACK%40HUSTLY_2026-Team_TH-c66b3d?style=flat-square)
-![Direction](https://img.shields.io/badge/Direction-Enhance_%2B_Expand-1f2937?style=flat-square)
-![Scope](https://img.shields.io/badge/HustlySpace-All_Competition_Formats-334155?style=flat-square)
+![HACK@HUSTLY 2026](https://img.shields.io/badge/%E2%9C%A6_HACK%40HUSTLY_2026-Team_TH-c68b3e?style=flat-square&labelColor=131726)
+![Direction](https://img.shields.io/badge/Direction-Enhance_%2B_Expand-1e2438?style=flat-square&labelColor=131726)
+![Scope](https://img.shields.io/badge/HustlySpace-All_Competition_Formats-2c344e?style=flat-square&labelColor=131726)
 
 > **HACK@HUSTLY 2026 entry by Team TH**, answering: *"If you were hustlyspace's founder tomorrow, what would you build next?"*
 >
@@ -65,7 +65,7 @@ Open `/auth/login` on the demo and use a quick login button. Use separate browse
 |---|---|
 | [![Pre-Flight](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Student · Pre-Flight** — Attach an image, PDF, DOCX, TXT file or link. Read the verdict, then expand a criterion for evidence and suggested changes. Each of the five defense questions has its own reply box. The organizer cannot read the draft. |
 | [![Judge Desk](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **Organizer · Judge Desk** — Select a team on the left, inspect its four-part dossier in the middle and score it on the right. A second submission replaces v1 in the queue. Grading locks the entry until the organizer reopens it. |
-| [![Library](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Library · Projects** — The organizer nominates, the team consents and the organizer publishes the round. Visitors can read four sections and open the demo or GitHub. Authors can post updates, create a Hustly project or withdraw consent. |
+| [![Library](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Library · Projects** — The organizer nominates, the team consents and the organizer publishes the round. Visitors can read a five-part breakdown (including Pros, Cons and takeaways for future teams) and open the demo or GitHub. Authors can post updates, create a Hustly project or withdraw consent. |
 
 ## 4. Architecture and grading rules
 

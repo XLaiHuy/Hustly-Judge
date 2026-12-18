@@ -426,14 +426,11 @@ function Review({
     ? scoreValues(preview, r.aiScoresJson, r.humanScoresJson)
     : draftScores;
   const [details, setDetails] = useState(r.aiCriteriaDetailsJson),
-    [ai, mode] = useState({
-      mode: r.aiMode,
-      provider: r.aiProvider,
-      reason: r.aiModeReason,
-    });
+    [ai, setRecheck] = useState<{ mode: string; reason: string | null }>();
   const selected = details?.find((x) => x.name === criteria[active]?.name);
   async function act(path: string, data: object, method = "POST") {
     wait(true);
+    setRecheck(undefined);
     tell("");
     try {
       const res = await api<{
@@ -446,7 +443,7 @@ function Review({
       }>("judge/" + path, { submissionId: s.id, ...data }, method);
       if (path === "recheck") {
         const x = res.results[0];
-        mode(x);
+        setRecheck(x);
         if (!r.humanScoresJson)
           mark((old) =>
             old.map((v, i) =>

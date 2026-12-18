@@ -18,7 +18,20 @@
       "consent": "approved",
       "demoUrl": "https://playwright.dev/",
       "repoUrl": "https://github.com/microsoft/playwright",
-      "badge": "winner"
+      "badge": "winner",
+      "profile": {
+        "pros": "Ảnh chụp đúng thao tác bị chặn giúp học viên sửa quyền xem mà không cần gửi tài khoản. Có 37 trong 40 đội sửa đúng ngay lần đầu, so với 24 đội chỉ nhận mã lỗi.",
+        "cons": "Ba đội vẫn không tự sửa được liên kết. Hai trình duyệt trên máy tính chưa đại diện cho người mở bài từ điện thoại.",
+        "takeaway": "Hãy thử liên kết bằng tài khoản khách trên cả điện thoại trước ngày nộp. Khi thử ở ba trường, gửi cảnh báo qua cố vấn nếu tỷ lệ báo nhầm vượt 5%.",
+        "en": {
+          "title": "Hustly Mentor Clinic",
+          "problem": "Of 80 trial submissions, 18 links opened only for their owners. Nine of 12 teams interviewed tested while signed in.",
+          "solution": "The tool runs the main action in two clean browsers. It returns a screenshot of the blocked step with permission instructions.",
+          "pros": "A screenshot lets teams fix access without sharing credentials. First attempts succeeded for 37 of 40 teams with guidance versus 24 with error codes alone.",
+          "cons": "Three teams still needed help. Two desktop browsers leave mobile visitors untested.",
+          "takeaway": "Test links as a guest on a phone before submission. Route warnings to a mentor if false alarms exceed 5% in the three-school pilot."
+        }
+      }
     },
     {
       "id": "sub_02",
@@ -72,7 +85,20 @@
       "evidence": "Ở bộ 60 câu hỏi, chatbot trích đúng trang cho 47 câu. Có 8 câu trỏ vào bản cũ và 5 câu không đủ dữ kiện. Nhóm chưa so sánh với chức năng tìm kiếm sẵn có trong PDF.",
       "plan": "Hai thành viên dành 4 triệu đồng để gắn phiên bản cho 10 tài liệu trong một tháng. Khi hai ngày nộp mâu thuẫn, hệ thống sẽ hiện cả hai và yêu cầu BTC xác nhận. Đội sẽ thử nút thêm hạn nộp vào lịch cá nhân.",
       "consent": "pending_team",
-      "badge": "highlight"
+      "badge": "highlight",
+      "profile": {
+        "pros": "Trích đúng trang ở 47 trong 60 câu giúp đội kiểm tra câu trả lời ngay. Ngày cập nhật đi cùng số trang giúp BTC lần lại bản nguồn.",
+        "cons": "Tám câu vẫn dẫn tới bản cũ và năm câu thiếu dữ kiện. Chưa có phép so sánh với cách tìm trực tiếp trong PDF.",
+        "takeaway": "Gắn phiên bản trước khi đánh chỉ mục mười sổ tay. Khi hai hạn nộp khác nhau, hiển thị cả hai để BTC xác nhận trước khi tạo lịch.",
+        "en": {
+          "title": "Briefly — Competition handbook search",
+          "problem": "24 of 40 teams asked about deadlines after receiving the handbook. Eight interviews traced confusion to dates spread across three pages.",
+          "solution": "Briefly splits PDFs by heading and retrieves three relevant passages. Each answer cites its page and revision date.",
+          "pros": "Correct references on 47 of 60 questions make checking fast. Dates help organizers trace the source edition.",
+          "cons": "Eight answers cited old editions and five lacked evidence. The team never benchmarked native PDF search.",
+          "takeaway": "Version ten handbooks before indexing them. Show conflicting dates to organizers before adding reminders."
+        }
+      }
     },
     {
       "id": "sample-0",
@@ -126,7 +152,20 @@
       "consent": "approved",
       "demoUrl": "https://cal.com/",
       "repoUrl": "https://github.com/calcom/cal.com",
-      "badge": "reference"
+      "badge": "reference",
+      "profile": {
+        "pros": "Khóa lịch theo cố vấn ngăn trùng giờ trong 100 lượt đặt đồng thời. Danh sách chờ giúp lấp chỗ trống trong 7 phút thay vì 26 phút.",
+        "cons": "Hai phiên mất mạng vẫn giữ chỗ hết 90 giây. Thử nghiệm chưa đo số đội bỏ hàng chờ khi kết nối chậm.",
+        "takeaway": "Chạy song song với lịch cũ của tám cố vấn trong bốn tuần. Tạm dừng chuyển lịch tự động khi độ trễ vượt hai giây và ghi lại các lượt mất kết nối.",
+        "en": {
+          "title": "MentorLoop — Team bookings",
+          "problem": "Double bookings cost teams 21 of 64 trial appointments. Eight mentors checked at least three chat channels.",
+          "solution": "A 90-second hold locks the mentor and time together. Teams confirm or release the slot to the next team in line.",
+          "pros": "No collisions occurred in 100 simultaneous bookings. Vacancies filled in seven minutes instead of 26.",
+          "cons": "Two disconnected sessions held their slots for the full 90 seconds. The trial did not measure queue abandonment on slow networks.",
+          "takeaway": "Run both schedules with eight mentors for four weeks. Pause reassignment above two seconds of latency and log disconnects."
+        }
+      }
     },
     {
       "id": "sample-3",
@@ -214,7 +253,20 @@
       "consent": "approved",
       "demoUrl": "https://docusaurus.io/",
       "repoUrl": "https://github.com/facebook/docusaurus",
-      "badge": "highlight"
+      "badge": "highlight",
+      "profile": {
+        "pros": "Gắn người tiếp nhận giúp ba CLB bàn giao 38 trong 42 quy trình ngay tuần đầu. Lịch sử phiên bản rút thời gian tìm biểu mẫu từ 14 phút xuống 3 phút.",
+        "cons": "Bốn quy trình vẫn chưa có người nhận. Quy tắc hai người duyệt dễ gây tắc khi cả ban cũ đã rời trường.",
+        "takeaway": "Chỉ định người thay thế trước kỳ bầu ban mới. Yêu cầu mỗi CLB khôi phục thử một phiên bản đã xóa và rà quyền xem tài liệu cá nhân.",
+        "en": {
+          "title": "OpsBook — Club operations",
+          "problem": "Eleven of 15 clubs lost budget templates at handover. New chairs took nine days on average to recover access.",
+          "solution": "Each procedure records its owner, revisions and handover steps. Publication requires two reviewers and the task list flags broken links.",
+          "pros": "Three clubs transferred 38 of 42 procedures in one week. Version history cut template searches from 14 minutes to three.",
+          "cons": "Four procedures still lacked successors. Dual approval can stall once former officers leave campus.",
+          "takeaway": "Appoint backups before elections. Ask each club to restore a deleted version and audit access to personal documents."
+        }
+      }
     }
   ],
   "cases": [
@@ -234,7 +286,20 @@
       "plan": "Trong 6 tuần, 18 triệu đồng dành cho quầy, 9 triệu cho TikTok và 5 triệu để đo lượt mua lại. Mỗi chai được niêm phong theo số thẻ. Dừng nhận thêm chai khi thời gian chờ vượt 8 phút.",
       "consent": "approved",
       "badge": "highlight",
-      "slideOrDriveUrl": "/sample-deck/case-demo-0"
+      "slideOrDriveUrl": "/sample-deck/case-demo-0",
+      "profile": {
+        "pros": "Thử nghiệm giữ nguyên giá và dung tích để đo riêng tác động của việc nhận chai sớm. Trong 80 khách mỗi nhóm, có 31 khách quay lại ở dãy thử nghiệm và 19 ở dãy đối chứng.",
+        "cons": "Hai dãy sạp mở cửa lệch giờ nên lượng khách đi ngang có thể khác nhau. Nhóm chưa tách khách đến từ video khỏi khách vốn đã mua tại chợ.",
+        "takeaway": "Đảo vị trí hai quầy theo tuần và ghi nguồn khách trên thẻ số. Dừng nhận chai khi hàng chờ quá tám phút rồi đối chiếu lượt mua lại sau sáu tuần.",
+        "en": {
+          "title": "Early Market Refill — Bottle collection",
+          "problem": "41 of 72 shoppers at Cái Răng disliked carrying empties. Ten vendors said shoppers bought detergent on the way out, far from the refill stand.",
+          "solution": "Shoppers drop bottles at the gate and collect numbered refills on departure. A short video gives directions and the stall lists the cost per wash.",
+          "pros": "Both aisles kept price and volume constant. Of 80 shoppers per group, 31 returned after early collection versus 19 in the control group.",
+          "cons": "Different opening hours could skew foot traffic. The test did not distinguish video referrals from regular shoppers.",
+          "takeaway": "Swap stalls weekly and record referrals on tickets. Pause collection at eight minutes of waiting and compare repeat purchases after six weeks."
+        }
+      }
     },
     {
       "id": "case-demo-1",
@@ -269,7 +334,20 @@
       "plan": "Chi phí 42 triệu đồng gồm 20 triệu đóng gói, 14 triệu cho quầy và 8 triệu cho TikTok. Điểm hòa vốn đặt tại 3 lần nạp lại cho mỗi khách. Nếu lượng bao bì tăng sau 6 tuần, đội sẽ thay gói bằng chai mượn.",
       "consent": "approved",
       "badge": "reference",
-      "slideOrDriveUrl": "/sample-deck/case-demo-2"
+      "slideOrDriveUrl": "/sample-deck/case-demo-2",
+      "profile": {
+        "pros": "Bốn cửa hàng thử hai mẫu bao bì cùng giá, chỉ thay vạch chia liều. Có 36 trong 90 khách nạp tiếp với gói có vạch, so với 25 ở nhóm đối chứng.",
+        "cons": "Nhóm chưa đo nước tráng nên chưa biết tác động môi trường tổng thể. Một lần nạp tiếp chưa đủ bù chi phí phát gói thử.",
+        "takeaway": "Cân bao bì và đo nước tráng trong cùng một tuần. Theo dõi đến lần nạp thứ ba, chuyển sang chai mượn nếu rác bao bì tăng sau sáu tuần.",
+        "en": {
+          "title": "Seven Green Days — Trial pack",
+          "problem": "Eleven of 16 renters hesitated to buy a litre without testing concentration. Bottle sizes obscured the cost per wash.",
+          "solution": "A 70 ml pack includes dose marks and a refill voucher. Shoppers compare identical dishes on video and weigh leftovers on day seven.",
+          "pros": "Four stores held price constant while testing dose marks. Refills reached 36 of 90 marked packs versus 25 in the control group.",
+          "cons": "Rinse water went unmeasured. One refill does not cover the trial pack cost.",
+          "takeaway": "Weigh packaging and measure rinse water in the same week. Track three refills and switch to loan bottles if waste grows over six weeks."
+        }
+      }
     },
     {
       "id": "case-demo-3",
@@ -341,7 +419,20 @@
       "consent": "approved",
       "demoUrl": "https://mozilla.github.io/pdf.js/web/viewer.html",
       "badge": "highlight",
-      "slideOrDriveUrl": "/sample-deck/startup-1"
+      "slideOrDriveUrl": "/sample-deck/startup-1",
+      "profile": {
+        "pros": "Mười đơn vị trả phí mang về sáu triệu đồng sau hai tháng. Ba đơn vị chỉ dùng so sánh phiên bản, gợi ý một gói riêng dễ thử.",
+        "cons": "Giá trị vòng đời dựa trên chín tháng giữ chân dù mới đo hai tháng. Hợp đồng mô phỏng chưa phản ánh lỗi nhận dạng ở bản quét mờ.",
+        "takeaway": "Theo dõi gia hạn từng tháng trước khi tăng ngân sách thu hút khách. Thử riêng bản quét mờ và tắt đánh dấu nếu nhận sai trên 5% điều khoản.",
+        "en": {
+          "title": "FinGuard — Student leases",
+          "problem": "31 of 58 renters missed deposit conditions. Nine landlords placed fees in different parts of their leases.",
+          "solution": "FinGuard pairs charges with payment dates. Managers can compare revisions side by side for VND 300,000 a month.",
+          "pros": "Ten paying clients generated VND 6 million in two months. Three used comparison alone, suggesting a smaller plan.",
+          "cons": "Lifetime value assumes nine months of retention after only two months of observation. Simulated documents leave blurred scans untested.",
+          "takeaway": "Track renewals before increasing acquisition spend. Test blurred scans and disable highlighting above a 5% error rate."
+        }
+      }
     },
     {
       "id": "startup-2",
@@ -360,7 +451,20 @@
       "consent": "approved",
       "demoUrl": "https://www.gnucash.org/",
       "badge": "reference",
-      "slideOrDriveUrl": "/sample-deck/startup-2"
+      "slideOrDriveUrl": "/sample-deck/startup-2",
+      "profile": {
+        "pros": "Hai người xác nhận giúp truy vết từng lần sửa khoản thu gộp. Mười lăm lớp đã trả tổng cộng 2,7 triệu đồng trong hai tháng.",
+        "cons": "Bốn lớp chưa quay lại sau kỳ thi. Chi phí thu hút đo trong ngày hội có thể thấp hơn chi phí tiếp cận từng lớp trong học kỳ.",
+        "takeaway": "Đo thời gian chốt quỹ trước và sau hai tháng sử dụng. Tách nhóm đăng ký ngày hội để kiểm tra tỷ lệ quay lại khi mở học phần mới.",
+        "en": {
+          "title": "ClassLedger — Course funds",
+          "problem": "18 of 27 treasurers needed over two hours to close monthly accounts. Seven repeatedly explained pooled payments across classes.",
+          "solution": "ClassLedger separates transactions by course and requires two confirmations. Each entry carries its revision history.",
+          "pros": "Two reviewers make edits to pooled payments traceable. Fifteen classes paid VND 2.7 million over two months.",
+          "cons": "Four classes did not return after exams. Campus fair acquisition costs may understate term-time outreach costs.",
+          "takeaway": "Measure closing time before and after two months. Track fair signups separately at the start of the next course."
+        }
+      }
     },
     {
       "id": "startup-3",
@@ -432,8 +536,22 @@
       "solution": "Nhóm đối chiếu 24 ô lưới theo tháng từ World Ocean Atlas của NOAA. Mỗi ô được ghép với chính nó ở mùa còn lại trước khi tính chênh lệch. Sổ phân tích lưu phiên bản dữ liệu, tọa độ và ngưỡng loại giá trị khuyết.",
       "evidence": "Với dữ liệu mô phỏng, chênh lệch trung bình là 1,3°C và khoảng tin cậy 95% từ 0,7 đến 1,9°C. Bỏ 3 ô gần cửa sông làm kết quả giảm còn 1,1°C. Chưa đủ căn cứ để khẳng định ngưỡng 1°C cho toàn vùng.",
       "plan": "Kinh phí 12 triệu đồng dành cho 2 đợt kiểm tra tại chỗ. Một nhóm độc lập sẽ chạy lại mã với cùng mặt nạ độ sâu. Nếu trạm bị mất tín hiệu, nhóm giữ giá trị khuyết thay vì tự nội suy.",
-      "consent": "none",
-      "slideOrDriveUrl": "https://www.ncei.noaa.gov/products/world-ocean-atlas"
+      "consent": "approved",
+      "slideOrDriveUrl": "https://www.ncei.noaa.gov/products/world-ocean-atlas",
+      "badge": "reference",
+      "profile": {
+        "pros": "Ghép từng ô với chính nó giúp kiểm soát khác biệt vị trí. Loại ba ô gần cửa sông làm mức chênh giảm từ 1,3 xuống 1,1°C, cho thấy độ nhạy của kết quả.",
+        "cons": "Khoảng tin cậy từ 0,7 đến 1,9°C còn chứa các mức dưới ngưỡng giả thuyết. Độ sâu trạm chưa được đối chiếu bằng đo đạc thực địa.",
+        "takeaway": "Công bố mặt nạ độ sâu cùng sổ phân tích để nhóm khác chạy lại. Dùng hai đợt đo tại chỗ kiểm tra riêng các ô cửa sông và giữ nguyên giá trị khuyết.",
+        "en": {
+          "title": "TideTrace — Seasonal sea temperatures",
+          "problem": "Five of eight observers reported more hot days near shore. The team tested whether seasonal differences exceeded 1°C in shallow water.",
+          "solution": "The team paired each of 24 NOAA grid cells across seasons. The notebook records coordinates, data versions and exclusion thresholds.",
+          "pros": "Pairing controls for location. Excluding three estuary cells lowered the gap from 1.3 to 1.1°C, revealing sensitivity.",
+          "cons": "The interval from 0.7 to 1.9°C includes values below the proposed threshold. Station depths lack field validation.",
+          "takeaway": "Publish the depth mask with the notebook. Check estuary cells on two field visits and preserve missing observations."
+        }
+      }
     },
     {
       "id": "research-2",
@@ -485,9 +603,23 @@
       "solution": "Đề xuất thêm 4 chuyến từ 21 giờ đến 23 giờ thay vì kéo dài toàn mạng lưới. Nhà trường hỗ trợ điểm đón có chiếu sáng và nhà xe công bố giờ đến. Đội vận tải được quyền ghép chuyến nếu hai khung giờ liên tiếp vắng khách.",
       "evidence": "Mô hình thử với 120 lượt dự kiến đạt 18 khách mỗi chuyến. Đại diện nhà xe phản đối vì tính theo trung bình che mất chuyến chỉ có 5 khách. Nhóm chấp nhận báo cáo riêng từng khung giờ để hai bên cùng giám sát.",
       "plan": "Gói thử 8 tuần có trần hỗ trợ 48 triệu đồng. Hội đồng sinh viên và nhà xe đối chiếu lượt lên xe mỗi tuần. Tuyến dưới 10 khách trong 3 tuần sẽ đổi giờ thay vì gia hạn mặc định.",
-      "consent": "none",
+      "consent": "approved",
       "slideOrDriveUrl": "/sample-deck/policy-1",
-      "source": "https://sdgs.un.org/goals/goal11"
+      "source": "https://sdgs.un.org/goals/goal11",
+      "badge": "reference",
+      "profile": {
+        "pros": "Bốn chuyến bổ sung tập trung đúng hai tuyến qua cụm trường. Báo cáo theo khung giờ giúp nhà xe nhận ra chuyến chỉ có năm khách.",
+        "cons": "Mức trung bình 18 khách dựa trên mô phỏng 120 lượt. Mẫu sinh viên học tối chưa phản ánh nhu cầu cuối tuần hay chi phí tài xế làm muộn.",
+        "takeaway": "Cho hội sinh viên và nhà xe đối chiếu lượt lên xe mỗi tuần. Đổi giờ chuyến dưới mười khách trong ba tuần rồi tính lại mức trợ giá trước khi gia hạn.",
+        "en": {
+          "title": "NightLink — Last bus home",
+          "problem": "21 of 36 evening students finished after the last bus. Two campus routes account for the proposed service extension.",
+          "solution": "Four trips run between 9 and 11 pm at lit stops. The operator publishes arrival times and can combine quiet departures.",
+          "pros": "The proposal targets two campus routes. Reporting each departure reveals trips carrying only five riders.",
+          "cons": "The mean of 18 riders comes from 120 simulated journeys. Evening classes tell little about weekend demand or driver overtime.",
+          "takeaway": "Review weekly boardings with students and operators. Reschedule trips below ten riders for three weeks and recalculate subsidies before renewal."
+        }
+      }
     },
     {
       "id": "policy-2",
@@ -579,7 +711,20 @@
       "consent": "approved",
       "demoUrl": "https://www.openstreetmap.org/",
       "slideOrDriveUrl": "https://design.penpot.app/",
-      "badge": "reference"
+      "badge": "reference",
+      "profile": {
+        "pros": "Ghép màu với hình học giúp người xem có thêm dấu hiệu để đối chiếu. Hai mươi trong 24 người tự tìm đúng phòng, thời gian trung vị giảm còn bốn phút.",
+        "cons": "Bốn người lạc khi ánh sáng phản chiếu trên biển. Khoảng cách đọc ngoài trời và lối đi tiếp cận cho xe lăn chưa được kiểm tra.",
+        "takeaway": "In hai phiên bản trên giấy mờ và thử từ tám mét vào buổi trưa. Đo riêng tuyến có thang máy trước khi nhân rộng sang tòa khác.",
+        "en": {
+          "title": "Wayfind — Campus directions",
+          "problem": "14 of 20 first-year students entered the wrong gate using room codes. Six interviewees recalled stair colours better than building numbers.",
+          "solution": "Visitors select a building, locate a floor and match a door photo. Geometric symbols accompany every colour.",
+          "pros": "Shapes provide a second navigation cue. Twenty of 24 visitors arrived unaided and median time fell to four minutes.",
+          "cons": "Glare confused four visitors. Outdoor reading distance and wheelchair routes remain untested.",
+          "takeaway": "Try two matte prints from eight metres at noon. Time the lift route separately before expanding to another building."
+        }
+      }
     },
     {
       "id": "design-2",
@@ -597,7 +742,20 @@
       "consent": "approved",
       "demoUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
       "slideOrDriveUrl": "https://peach.blender.org/",
-      "badge": "highlight"
+      "badge": "highlight",
+      "profile": {
+        "pros": "Tiếng khóa cửa nối hai mốc thời gian mà không cần thêm lời dẫn. Mười bảy trong 21 khán giả hiểu lý do nhân vật quay lại lớp.",
+        "cons": "Bốn người tưởng cảnh hồi tưởng diễn ra ở hiện tại. Cảnh quay dài phụ thuộc quyền sử dụng hành lang trong hai đêm liên tiếp.",
+        "takeaway": "Chiếu thử hai bản dựng có và không có tiếng khóa cửa. Chuẩn bị góc máy nội cảnh và chốt giấy phép địa điểm trước khi đặt lịch diễn viên.",
+        "en": {
+          "title": "After the Bell — 90-second short",
+          "problem": "Eight of 13 working students rarely saw night shifts in campus films. The team followed a key holder through the 10 pm bell.",
+          "solution": "Twelve static shots lead to a tracking shot in a hallway. Cool light gives way to amber desk lamps while location sound sets the pace.",
+          "pros": "A turning key links two timelines without narration. Seventeen of 21 viewers understood the return to class.",
+          "cons": "Four viewers mistook the flashback for the present. The long take depends on hallway access on two consecutive nights.",
+          "takeaway": "Screen cuts with and without the key sound. Plan an indoor angle and secure access before booking actors."
+        }
+      }
     },
     {
       "id": "design-3",
@@ -647,5 +805,23 @@
       "consent": "none",
       "demoUrl": "https://studio.blender.org/films/"
     }
-  ]
+  ],
+  "orbit": {
+    "draft": "Orbit Workshop giúp đội thi kiểm chứng nguồn trước khi nộp bài. Trong mô phỏng, 8/12 đội bỏ sót trích dẫn khi chỉ đọc PDF. Đội tìm từ khóa trên Wikipedia tiếng Việt, mở chú thích và đối chiếu với tài liệu gốc. Bản thử dùng công cụ tìm kiếm công khai của Wikipedia, chưa tự động gắn nguồn. Sau hai lượt thử, thời gian rà soát giảm từ 18 xuống 11 phút. Trong 6 tuần, nhóm dành 4 triệu đồng thử với 30 đội, dừng nếu tỷ lệ hoàn tất dưới 60%.",
+    "profile": {
+      "problem": "Trong thử nghiệm mô phỏng, 8 trong 12 đội bỏ sót trích dẫn khi chỉ đọc PDF. Khi phát hiện con số đáng ngờ, người rà bài phải lần lại từng trang để tìm bản gốc.",
+      "solution": "Orbit Workshop hướng dẫn đội tìm từ khóa trên Wikipedia tiếng Việt rồi mở chú thích ngay cạnh số liệu. Người viết đối chiếu tài liệu gốc và đánh dấu câu cần sửa trước khi nộp.",
+      "pros": "Sau hai lượt thử, thời gian rà bài giảm từ 18 xuống 11 phút. Giám khảo có thể mở lại từng chú thích và kiểm tra trực tiếp cách đội đi đến kết luận.",
+      "cons": "Mẫu 12 đội còn nhỏ và chưa có nhóm đối chứng để tách hiệu ứng làm quen. Bản thử chưa tự gắn nguồn nên người viết vẫn có thể chép nhầm chú thích.",
+      "takeaway": "Chia 30 đội thành hai nhóm trong sáu tuần và đo cả thời gian lẫn số trích dẫn đúng. Nếu dưới 60% đội hoàn tất, sửa bước tìm tài liệu gốc trước khi đầu tư tính năng tự động.",
+      "en": {
+        "title": "Orbit Workshop — Source verification",
+        "problem": "Eight of 12 teams missed citations when reviewing PDFs alone in a simulation. Reviewers had to retrace individual pages to find the original figures.",
+        "solution": "Teams look up keywords on Vietnamese Wikipedia and open the notes beside each figure. They check the original document and flag sentences to revise.",
+        "pros": "Review time fell from 18 to 11 minutes after two trials. Judges can follow each citation and reproduce the check.",
+        "cons": "Twelve teams without a control group cannot rule out a practice effect. Manual linking still leaves room for copying the wrong note.",
+        "takeaway": "Split 30 teams into two groups over six weeks and track time and citation accuracy. If fewer than 60% finish, fix source discovery before automating links."
+      }
+    }
+  }
 }

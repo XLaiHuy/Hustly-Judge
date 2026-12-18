@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { BookOpen, CodeXml, ChartNoAxesCombined } from "lucide-react";
 import { api, Modal, errorText, BadgeSelect, type Round } from "./common";
+import { SummarySections, type Profile } from "./SummarySections";
 import { useCopy } from "../i18n";
 type Item = {
   id: string;
@@ -17,7 +18,7 @@ type Item = {
   repoUrl?: string;
   slideOrDriveUrl?: string;
   sample?: boolean;
-  summary?: Record<string, string>;
+  summary?: Profile;
   postEventUpdateJson?: {
     updatedDemoUrl?: string;
     progressNote?: string;
@@ -62,7 +63,7 @@ export function Library({
   const visible = items.filter(
     (s) =>
       (!filter || s.badge === filter) &&
-      (s.teamName + " " + t(s.title))
+      (s.teamName + " " + t(s.title, s.summary?.en?.title ?? t(s.title)))
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
@@ -129,7 +130,10 @@ export function Library({
       {!current && error && <p role="alert">{t(error)}</p>}
       <div className="library">
         {visible.map((s) => {
-          const solution = s.summary?.solution ?? "";
+          const solution = t(
+            s.summary?.solution ?? "",
+            s.summary?.en?.solution ?? s.summary?.solution ?? "",
+          );
           const Icon =
             s.round.categoryType === "Hackathon"
               ? CodeXml
@@ -139,7 +143,10 @@ export function Library({
           return (
             <button className="libitem" key={s.id} onClick={() => select(s.id)}>
               {s.screenshot ? (
-                <img alt={t(s.title)} src={s.screenshot} />
+                <img
+                  alt={t(s.title, s.summary?.en?.title ?? t(s.title))}
+                  src={s.screenshot}
+                />
               ) : (
                 <div className={"art " + (Icon === CodeXml ? "code" : "")}>
                   <Icon size={56} />
@@ -148,7 +155,7 @@ export function Library({
               <small>
                 {label(s)} · {t(s.round.categoryType)}
               </small>
-              <strong>{t(s.title)}</strong>
+              <strong>{t(s.title, s.summary?.en?.title ?? t(s.title))}</strong>
               <span>{s.teamName}</span>
               {solution && (
                 <span className="teaser">
@@ -171,7 +178,13 @@ export function Library({
         })}
       </div>
       {current && (
-        <Modal title={t(current.title)} close={() => select("")}>
+        <Modal
+          title={t(
+            current.title,
+            current.summary?.en?.title ?? t(current.title),
+          )}
+          close={() => select("")}
+        >
           <b>
             {current.teamName} · {label(current)}
           </b>
@@ -234,30 +247,7 @@ export function Library({
                   )}
                 </small>
               )}
-              {["problem", "solution", "judgeHighlight", "takeaway"].map(
-                (k, i) => (
-                  <div key={k} className="project-section">
-                    <strong>
-                      {i + 1}.{" "}
-                      {
-                        [
-                          t("Bài toán & Insight", "Problem & insight"),
-                          t(
-                            "Giải pháp & Điểm khác biệt",
-                            "Solution & differentiation",
-                          ),
-                          t("Điểm giám khảo đánh giá cao", "Judge highlight"),
-                          t(
-                            "Bài học tham khảo mùa sau",
-                            "Takeaway for next season",
-                          ),
-                        ][i]
-                      }
-                    </strong>
-                    <p>{t(current.summary?.[k] ?? "")}</p>
-                  </div>
-                ),
-              )}
+              <SummarySections summary={current.summary} />
               {post && (
                 <p>
                   {post.progressNote}{" "}

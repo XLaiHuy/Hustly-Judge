@@ -644,7 +644,6 @@ export const dictionary: Record<string, string> = {
   "Invalid image": "Ảnh không hợp lệ",
   "GitHub is only available for Hackathon": "Chỉ Hackathon hỗ trợ GitHub",
   "Top N below selected count": "Số đội đã chọn vượt Top N",
-  "Synthetic sample": "Dữ liệu tổng hợp",
   "Legacy review": "Nhận xét cũ",
   "AI unavailable or invalid response":
     "AI không phản hồi hoặc dữ liệu không hợp lệ",

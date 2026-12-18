@@ -12,6 +12,7 @@ import {
   summary,
 } from "@/features/judge-engine/showcase";
 import { label } from "@/features/judge-engine/contracts";
+import samples from "../../../../../prisma/judge-samples.json";
 import { z } from "zod";
 export function POST(req: Request) {
   return mutation(req, async (_, b) => {
@@ -25,14 +26,21 @@ export function POST(req: Request) {
       .record(z.string(), z.string())
       .parse(row.structuredDossierJson ?? {});
     const previous = summary.safeParse(row.review.showcaseSummaryJson);
-    const draft = previous.success
-      ? previous.data
-      : {
-          problem: clean(d.problem || row.title),
-          solution: clean(d.solution || row.title),
-          judgeHighlight: clean(d.evidence || row.title),
-          takeaway: clean(d.plan || row.title),
-        };
+    // The sample profile only describes this exact demo draft.
+    const sample =
+      row.teamId === "seed-team-student" &&
+      row.round.competitionId === "demo-1" &&
+      row.rawText.trim() === samples.orbit.draft;
+    const draft = sample
+      ? summary.parse(samples.orbit.profile)
+      : previous.success
+        ? previous.data
+        : {
+            problem: clean(d.problem || row.title),
+            solution: clean(d.solution || row.title),
+            judgeHighlight: clean(d.evidence || row.title),
+            takeaway: clean(d.plan || row.title),
+          };
     const pending = nominate && row.teamConsentStatus !== "approved";
     const newlyPending = pending && row.teamConsentStatus !== "pending_team";
     const teamConsentStatus = pending

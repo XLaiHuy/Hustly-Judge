@@ -9,7 +9,7 @@ import {
   ExpertVerdict,
   CriterionHeading,
 } from "./common";
-import { AiModeBadge } from "./AiModeBadge";
+import { FallbackNote } from "./FallbackNote";
 export type Report = Awaited<ReturnType<typeof stressTestDraft>>;
 type Reply = (k: number, q: string, text: string) => Promise<Report>;
 function DefenseQuestion({
@@ -31,7 +31,7 @@ function DefenseQuestion({
     userReply: string;
     aiVerdict: "resolved" | "partial";
     aiFeedback: string;
-    ai: Pick<Report, "mode" | "reason" | "provider">;
+    ai: Pick<Report, "mode" | "reason">;
   }>();
   async function send() {
     const userReply = replyText.trim();
@@ -42,7 +42,6 @@ function DefenseQuestion({
       const {
         answer: aiFeedback,
         mode,
-        provider,
         reason,
         defenseResolved,
       } = await answer(k, q, userReply);
@@ -50,7 +49,7 @@ function DefenseQuestion({
         userReply,
         aiVerdict: defenseResolved ? "resolved" : "partial",
         aiFeedback,
-        ai: { mode, provider, reason },
+        ai: { mode, reason },
       });
       setOpen(false);
     } catch (e) {
@@ -83,7 +82,7 @@ function DefenseQuestion({
                   : t("! Còn hở — cần bổ sung", "! More evidence needed")}
               </strong>
               <p>{answered.aiFeedback}</p>
-              <AiModeBadge {...answered.ai} />
+              <FallbackNote result={answered.ai} />
             </div>
           </div>
         )}

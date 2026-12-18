@@ -327,6 +327,7 @@ module.exports = async (db) => {
               solution: s.solution,
               judgeHighlight: s.evidence,
               takeaway: s.plan,
+              ...s.profile,
             },
           };
           const twin =
