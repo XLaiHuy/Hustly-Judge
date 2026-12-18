@@ -20,16 +20,146 @@
       "repoUrl": "https://github.com/microsoft/playwright",
       "badge": "winner",
       "profile": {
-        "pros": "Ảnh chụp đúng thao tác bị chặn giúp học viên sửa quyền xem mà không cần gửi tài khoản. Có 37 trong 40 đội sửa đúng ngay lần đầu, so với 24 đội chỉ nhận mã lỗi.",
-        "cons": "Ba đội vẫn không tự sửa được liên kết. Hai trình duyệt trên máy tính chưa đại diện cho người mở bài từ điện thoại.",
-        "takeaway": "Hãy thử liên kết bằng tài khoản khách trên cả điện thoại trước ngày nộp. Khi thử ở ba trường, gửi cảnh báo qua cố vấn nếu tỷ lệ báo nhầm vượt 5%.",
+        "metrics": [
+          {
+            "value": "18/80",
+            "label": "Liên kết bị khóa",
+            "note": "Trong các lượt nộp thử"
+          },
+          {
+            "value": "37/40",
+            "label": "Sửa đúng lần đầu",
+            "note": "Khi nhận hướng dẫn"
+          },
+          {
+            "value": "12 → 4",
+            "label": "Phút xử lý",
+            "note": "Thời gian trung vị"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Nhận đường dẫn",
+            "detail": "Đội gửi trang công khai mà giám khảo cần mở để thử sản phẩm."
+          },
+          {
+            "step": "02",
+            "title": "Mở như khách lạ",
+            "detail": "Thử thao tác chính trên hai trình duyệt chưa đăng nhập và chụp bước bị chặn."
+          },
+          {
+            "step": "03",
+            "title": "Hướng dẫn sửa",
+            "detail": "Đội xem ảnh lỗi, đổi quyền chia sẻ rồi thử lại bằng chính liên kết đó."
+          }
+        ],
+        "problem": {
+          "lead": "Trong 80 lượt nộp thử, 18 đội gửi liên kết chỉ chủ tài khoản mới mở được.",
+          "bullets": [
+            "Nhóm phỏng vấn 12 đội và thấy 9 đội chỉ kiểm tra trên máy đã đăng nhập.",
+            "Đến lúc cố vấn báo lỗi, thời hạn sửa bài thường đã qua."
+          ]
+        },
+        "solution": {
+          "lead": "Mentor Clinic mở bản chạy thử trong một phiên sạch, thử thao tác chính rồi trả ảnh tại bước hỏng.",
+          "bullets": [
+            "Hai trình duyệt độc lập giúp đối chiếu lỗi theo thiết bị.",
+            "Một thẻ hướng dẫn chỉ rõ cách sửa quyền xem trước khi gửi lại."
+          ]
+        },
+        "pros": {
+          "lead": "Ảnh chụp đúng thao tác bị chặn giúp học viên sửa quyền xem mà không cần gửi tài khoản.",
+          "bullets": [
+            "Có 37 trong 40 đội sửa đúng ngay lần đầu, so với 24 đội chỉ nhận mã lỗi.",
+            "Giữ cùng cỡ mẫu ở hai nhóm giúp người xem so trực tiếp số đội tự khắc phục được lỗi."
+          ]
+        },
+        "cons": {
+          "lead": "Ba đội vẫn không tự sửa được liên kết.",
+          "bullets": [
+            "Hai trình duyệt trên máy tính chưa đại diện cho người mở bài từ điện thoại.",
+            "Nếu trang tải chậm, ảnh chụp sớm dễ khiến đội nhầm lỗi đường truyền với việc thiếu quyền xem."
+          ]
+        },
+        "takeaway": {
+          "lead": "Hãy thử liên kết bằng tài khoản khách trên cả điện thoại trước ngày nộp.",
+          "bullets": [
+            "Khi thử ở ba trường, gửi cảnh báo qua cố vấn nếu tỷ lệ báo nhầm vượt 5%.",
+            "Ghi thời điểm kiểm tra và giữ ảnh tối đa một ngày để đội sửa xong mà không lưu lâu nội dung bài."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "18/80",
+              "label": "Locked links",
+              "note": "Trial submissions"
+            },
+            {
+              "value": "37/40",
+              "label": "First fix worked",
+              "note": "With specific guidance"
+            },
+            {
+              "value": "12 → 4",
+              "label": "Minutes to fix",
+              "note": "Median time"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Collect the link",
+              "detail": "Submit the public page a judge needs to try."
+            },
+            {
+              "step": "02",
+              "title": "Visit as a guest",
+              "detail": "Try the main action in two signed-out browsers and capture the blocked step."
+            },
+            {
+              "step": "03",
+              "title": "Fix access",
+              "detail": "Use the screenshot to change sharing settings and retest the same link."
+            }
+          ],
           "title": "Hustly Mentor Clinic",
-          "problem": "Of 80 trial submissions, 18 links opened only for their owners. Nine of 12 teams interviewed tested while signed in.",
-          "solution": "The tool runs the main action in two clean browsers. It returns a screenshot of the blocked step with permission instructions.",
-          "pros": "A screenshot lets teams fix access without sharing credentials. First attempts succeeded for 37 of 40 teams with guidance versus 24 with error codes alone.",
-          "cons": "Three teams still needed help. Two desktop browsers leave mobile visitors untested.",
-          "takeaway": "Test links as a guest on a phone before submission. Route warnings to a mentor if false alarms exceed 5% in the three-school pilot."
+          "problem": {
+            "lead": "Of 80 trial submissions, 18 links opened only for their owners.",
+            "bullets": [
+              "Nine of 12 teams interviewed tested while signed in.",
+              "Owners could still open the page. A successful check from an owner's account hid what a guest would see."
+            ]
+          },
+          "solution": {
+            "lead": "The tool runs the main action in two clean browsers.",
+            "bullets": [
+              "It returns a screenshot of the blocked step with permission instructions.",
+              "A screenshot of the failed action gives mentors a starting point without another round of questions."
+            ]
+          },
+          "pros": {
+            "lead": "A screenshot lets teams fix access without sharing credentials.",
+            "bullets": [
+              "First attempts succeeded for 37 of 40 teams with guidance versus 24 with error codes alone.",
+              "Using equally sized groups lets reviewers compare successful first attempts without adjusting for sample size."
+            ]
+          },
+          "cons": {
+            "lead": "Three teams still needed help.",
+            "bullets": [
+              "Two desktop browsers leave mobile visitors untested.",
+              "A slow page may resemble a permission failure if the screenshot is taken before the page finishes loading."
+            ]
+          },
+          "takeaway": {
+            "lead": "Test links as a guest on a phone before submission.",
+            "bullets": [
+              "Route warnings to a mentor if false alarms exceed 5% in the three-school pilot.",
+              "Log the check time and expire screenshots after one day so teams can fix access without retaining private work."
+            ]
+          }
         }
       }
     },
@@ -87,16 +217,146 @@
       "consent": "pending_team",
       "badge": "highlight",
       "profile": {
-        "pros": "Trích đúng trang ở 47 trong 60 câu giúp đội kiểm tra câu trả lời ngay. Ngày cập nhật đi cùng số trang giúp BTC lần lại bản nguồn.",
-        "cons": "Tám câu vẫn dẫn tới bản cũ và năm câu thiếu dữ kiện. Chưa có phép so sánh với cách tìm trực tiếp trong PDF.",
-        "takeaway": "Gắn phiên bản trước khi đánh chỉ mục mười sổ tay. Khi hai hạn nộp khác nhau, hiển thị cả hai để BTC xác nhận trước khi tạo lịch.",
+        "metrics": [
+          {
+            "value": "24/40",
+            "label": "Đội hỏi lại hạn nộp",
+            "note": "Dù đã có sổ tay"
+          },
+          {
+            "value": "47/60",
+            "label": "Trích đúng trang",
+            "note": "Bộ câu hỏi thử"
+          },
+          {
+            "value": "8",
+            "label": "Câu dẫn bản cũ",
+            "note": "Cần kiểm tra phiên bản"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Nhận câu hỏi",
+            "detail": "Đội gõ điều cần biết về thời hạn hoặc quy định nộp bài."
+          },
+          {
+            "step": "02",
+            "title": "Tra sổ tay",
+            "detail": "So câu hỏi với từng đề mục để chọn ba đoạn liên quan nhất."
+          },
+          {
+            "step": "03",
+            "title": "Mở lại nguồn",
+            "detail": "Đọc câu trả lời rồi kiểm tra trang và ngày sửa gần nhất."
+          }
+        ],
+        "problem": {
+          "lead": "Có 24 trong 40 đội hỏi lại thời hạn dù đã nhận sổ tay.",
+          "bullets": [
+            "Qua 8 cuộc phỏng vấn, đội nhận thấy ngày nộp xuất hiện ở ba trang khác nhau.",
+            "Bản sửa đổi gửi sau thường bị bỏ sót."
+          ]
+        },
+        "solution": {
+          "lead": "Briefly tách sổ tay PDF thành đoạn theo tiêu đề rồi tìm ba đoạn sát câu hỏi nhất.",
+          "bullets": [
+            "Chatbot trả lời kèm trang và ngày cập nhật.",
+            "Phiên bản này chưa tạo nhắc việc từ câu trả lời."
+          ]
+        },
+        "pros": {
+          "lead": "Trích đúng trang ở 47 trong 60 câu giúp đội kiểm tra câu trả lời ngay.",
+          "bullets": [
+            "Ngày cập nhật đi cùng số trang giúp BTC lần lại bản nguồn.",
+            "Câu trả lời có thể kiểm tra ngay trong tài liệu, giúp đội tự xử lý trước khi nhờ BTC xác nhận."
+          ]
+        },
+        "cons": {
+          "lead": "Tám câu vẫn dẫn tới bản cũ và năm câu thiếu dữ kiện.",
+          "bullets": [
+            "Chưa có phép so sánh với cách tìm trực tiếp trong PDF.",
+            "Một câu trả lời nghe hợp lý nhưng lấy sai phiên bản có thể khiến cả đội lỡ hạn nộp."
+          ]
+        },
+        "takeaway": {
+          "lead": "Gắn phiên bản trước khi đánh chỉ mục mười sổ tay.",
+          "bullets": [
+            "Khi hai hạn nộp khác nhau, hiển thị cả hai để BTC xác nhận trước khi tạo lịch.",
+            "Thử lại các câu từng dẫn sai trang ngay sau khi BTC phát hành bản sửa để xem lỗi có tái diễn."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "24/40",
+              "label": "Repeated questions",
+              "note": "Teams with the handbook"
+            },
+            {
+              "value": "47/60",
+              "label": "Correct pages",
+              "note": "Test questions"
+            },
+            {
+              "value": "8",
+              "label": "Outdated references",
+              "note": "Edition mismatches"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Ask a question",
+              "detail": "Type a question about deadlines or the rules."
+            },
+            {
+              "step": "02",
+              "title": "Search the handbook",
+              "detail": "Compare each heading and select three passages that address the question."
+            },
+            {
+              "step": "03",
+              "title": "Check the source",
+              "detail": "Open the cited page and verify the date of the latest revision."
+            }
+          ],
           "title": "Briefly — Competition handbook search",
-          "problem": "24 of 40 teams asked about deadlines after receiving the handbook. Eight interviews traced confusion to dates spread across three pages.",
-          "solution": "Briefly splits PDFs by heading and retrieves three relevant passages. Each answer cites its page and revision date.",
-          "pros": "Correct references on 47 of 60 questions make checking fast. Dates help organizers trace the source edition.",
-          "cons": "Eight answers cited old editions and five lacked evidence. The team never benchmarked native PDF search.",
-          "takeaway": "Version ten handbooks before indexing them. Show conflicting dates to organizers before adding reminders."
+          "problem": {
+            "lead": "24 of 40 teams asked about deadlines after receiving the handbook.",
+            "bullets": [
+              "Eight interviews traced confusion to dates spread across three pages.",
+              "When an update only appears in a chat thread, a team may follow a date that organizers have already replaced."
+            ]
+          },
+          "solution": {
+            "lead": "Briefly splits PDFs by heading and retrieves three relevant passages.",
+            "bullets": [
+              "Each answer cites its page and revision date.",
+              "The round name helps separate similar dates. Include it in the query when several rounds share one handbook."
+            ]
+          },
+          "pros": {
+            "lead": "Correct references on 47 of 60 questions make checking fast.",
+            "bullets": [
+              "Dates help organizers trace the source edition.",
+              "A team can settle a routine question on its own and send organizers a precise reference when dates conflict."
+            ]
+          },
+          "cons": {
+            "lead": "Eight answers cited old editions and five lacked evidence.",
+            "bullets": [
+              "The team never benchmarked native PDF search.",
+              "An answer from the wrong edition may sound convincing enough to make an entire team miss its submission window."
+            ]
+          },
+          "takeaway": {
+            "lead": "Version ten handbooks before indexing them.",
+            "bullets": [
+              "Show conflicting dates to organizers before adding reminders.",
+              "Replay the failed questions after every revision and check that none still point to an obsolete page."
+            ]
+          }
         }
       }
     },
@@ -154,16 +414,146 @@
       "repoUrl": "https://github.com/calcom/cal.com",
       "badge": "reference",
       "profile": {
-        "pros": "Khóa lịch theo cố vấn ngăn trùng giờ trong 100 lượt đặt đồng thời. Danh sách chờ giúp lấp chỗ trống trong 7 phút thay vì 26 phút.",
-        "cons": "Hai phiên mất mạng vẫn giữ chỗ hết 90 giây. Thử nghiệm chưa đo số đội bỏ hàng chờ khi kết nối chậm.",
-        "takeaway": "Chạy song song với lịch cũ của tám cố vấn trong bốn tuần. Tạm dừng chuyển lịch tự động khi độ trễ vượt hai giây và ghi lại các lượt mất kết nối.",
+        "metrics": [
+          {
+            "value": "21/64",
+            "label": "Lịch bị bỏ",
+            "note": "Do đặt trùng giờ"
+          },
+          {
+            "value": "0",
+            "label": "Lịch trùng khi thử",
+            "note": "Trong 100 lượt đặt cùng lúc"
+          },
+          {
+            "value": "26 → 7",
+            "label": "Phút lấp chỗ trống",
+            "note": "Sau khi có danh sách chờ"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Chọn cố vấn",
+            "detail": "Đội chọn người hướng dẫn và khung giờ còn trống."
+          },
+          {
+            "step": "02",
+            "title": "Giữ lượt",
+            "detail": "Trong 90 giây, chỉ đội đang giữ lịch có thể xác nhận khung giờ đó."
+          },
+          {
+            "step": "03",
+            "title": "Chuyển lịch trống",
+            "detail": "Khi đội từ chối hoặc hết giờ, đội kế tiếp được mời nhận lịch."
+          }
+        ],
+        "problem": {
+          "lead": "Trong 64 lịch hẹn thử, 21 lịch bị bỏ vì hai đội đặt trùng khung giờ.",
+          "bullets": [
+            "Tám cố vấn cho biết họ phải dò ít nhất 3 kênh nhắn tin.",
+            "Một lần đổi lịch thường làm cả nhóm mất lượt."
+          ]
+        },
+        "solution": {
+          "lead": "MentorLoop giữ chỗ trong 90 giây và tự chuyển lượt trống cho đội kế tiếp.",
+          "bullets": [
+            "Cơ sở dữ liệu khóa theo cặp cố vấn và giờ hẹn.",
+            "Đội có thể xác nhận hoặc nhường lịch ngay trên một màn hình."
+          ]
+        },
+        "pros": {
+          "lead": "Khóa lịch theo cố vấn ngăn trùng giờ trong 100 lượt đặt đồng thời.",
+          "bullets": [
+            "Danh sách chờ giúp lấp chỗ trống trong 7 phút thay vì 26 phút.",
+            "Số phút cần để lấp lịch trống cho thấy cố vấn có thể lấy lại bao nhiêu thời gian trong ngày."
+          ]
+        },
+        "cons": {
+          "lead": "Hai phiên mất mạng vẫn giữ chỗ hết 90 giây.",
+          "bullets": [
+            "Thử nghiệm chưa đo số đội bỏ hàng chờ khi kết nối chậm.",
+            "Một đội có thể mất lịch dù đã bấm xác nhận nếu phản hồi tới sau thời hạn giữ chỗ."
+          ]
+        },
+        "takeaway": {
+          "lead": "Chạy song song với lịch cũ của tám cố vấn trong bốn tuần.",
+          "bullets": [
+            "Tạm dừng chuyển lịch tự động khi độ trễ vượt hai giây và ghi lại các lượt mất kết nối.",
+            "Cho đội xem thời gian giữ chỗ còn lại và thử ngắt mạng đúng lúc xác nhận để kiểm tra cách phục hồi."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "21/64",
+              "label": "Lost sessions",
+              "note": "Double bookings"
+            },
+            {
+              "value": "0",
+              "label": "Conflicts in trial",
+              "note": "In 100 concurrent bookings"
+            },
+            {
+              "value": "26 → 7",
+              "label": "Minutes to refill",
+              "note": "With the waiting list"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Choose a mentor",
+              "detail": "Pick an available time with a mentor."
+            },
+            {
+              "step": "02",
+              "title": "Hold the time",
+              "detail": "Only the team with the 90-second hold can confirm that slot."
+            },
+            {
+              "step": "03",
+              "title": "Offer the vacancy",
+              "detail": "A declined or expired hold passes to the next team in line."
+            }
+          ],
           "title": "MentorLoop — Team bookings",
-          "problem": "Double bookings cost teams 21 of 64 trial appointments. Eight mentors checked at least three chat channels.",
-          "solution": "A 90-second hold locks the mentor and time together. Teams confirm or release the slot to the next team in line.",
-          "pros": "No collisions occurred in 100 simultaneous bookings. Vacancies filled in seven minutes instead of 26.",
-          "cons": "Two disconnected sessions held their slots for the full 90 seconds. The trial did not measure queue abandonment on slow networks.",
-          "takeaway": "Run both schedules with eight mentors for four weeks. Pause reassignment above two seconds of latency and log disconnects."
+          "problem": {
+            "lead": "Double bookings cost teams 21 of 64 trial appointments.",
+            "bullets": [
+              "Eight mentors checked at least three chat channels.",
+              "A mentor may accept a booking in one channel while another team still sees the same time as available."
+            ]
+          },
+          "solution": {
+            "lead": "A 90-second hold locks the mentor and time together.",
+            "bullets": [
+              "Teams confirm or release the slot to the next team in line.",
+              "The hold belongs to a particular mentor and time, so another team cannot confirm the same booking in parallel."
+            ]
+          },
+          "pros": {
+            "lead": "No collisions occurred in 100 simultaneous bookings.",
+            "bullets": [
+              "Vacancies filled in seven minutes instead of 26.",
+              "Refill time shows how much of a mentor's day can still be used after a last-minute cancellation."
+            ]
+          },
+          "cons": {
+            "lead": "Two disconnected sessions held their slots for the full 90 seconds.",
+            "bullets": [
+              "The trial did not measure queue abandonment on slow networks.",
+              "A team may lose its booking if its confirmation reaches the server just after the hold expires."
+            ]
+          },
+          "takeaway": {
+            "lead": "Run both schedules with eight mentors for four weeks.",
+            "bullets": [
+              "Pause reassignment above two seconds of latency and log disconnects.",
+              "Display the remaining hold time and test recovery by disconnecting a device just as the team confirms."
+            ]
+          }
         }
       }
     },
@@ -255,16 +645,146 @@
       "repoUrl": "https://github.com/facebook/docusaurus",
       "badge": "highlight",
       "profile": {
-        "pros": "Gắn người tiếp nhận giúp ba CLB bàn giao 38 trong 42 quy trình ngay tuần đầu. Lịch sử phiên bản rút thời gian tìm biểu mẫu từ 14 phút xuống 3 phút.",
-        "cons": "Bốn quy trình vẫn chưa có người nhận. Quy tắc hai người duyệt dễ gây tắc khi cả ban cũ đã rời trường.",
-        "takeaway": "Chỉ định người thay thế trước kỳ bầu ban mới. Yêu cầu mỗi CLB khôi phục thử một phiên bản đã xóa và rà quyền xem tài liệu cá nhân.",
+        "metrics": [
+          {
+            "value": "11/15",
+            "label": "CLB mất biểu mẫu",
+            "note": "Khi đổi ban điều hành"
+          },
+          {
+            "value": "38/42",
+            "label": "Quy trình đã bàn giao",
+            "note": "Trong tuần đầu"
+          },
+          {
+            "value": "14 → 3",
+            "label": "Phút tìm biểu mẫu",
+            "note": "Trước và sau khi thử"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Gom quy trình",
+            "detail": "Ban cũ đưa biểu mẫu lên từng trang và ghi người phụ trách."
+          },
+          {
+            "step": "02",
+            "title": "Kiểm tra bàn giao",
+            "detail": "Hai người đối chiếu phiên bản và các đường dẫn còn mở được."
+          },
+          {
+            "step": "03",
+            "title": "Nhận quyền quản lý",
+            "detail": "Ban mới mở mẫu mới nhất và xem ai đã sửa trước đó."
+          }
+        ],
+        "problem": {
+          "lead": "Phỏng vấn 15 chủ nhiệm cho thấy 11 câu lạc bộ mất mẫu dự toán sau khi đổi ban điều hành.",
+          "bullets": [
+            "Tân chủ nhiệm mất trung bình 9 ngày để tìm lại quyền truy cập.",
+            "Tài liệu cũ không ghi người chịu trách nhiệm."
+          ]
+        },
+        "solution": {
+          "lead": "OpsBook biến mỗi quy trình thành một trang có lịch sử thay đổi, người phụ trách và bước bàn giao.",
+          "bullets": [
+            "Bản nháp chỉ được xuất bản sau khi 2 người xác nhận.",
+            "Liên kết hỏng được đánh dấu ngay trong danh sách công việc."
+          ]
+        },
+        "pros": {
+          "lead": "Gắn người tiếp nhận giúp ba CLB bàn giao 38 trong 42 quy trình ngay tuần đầu.",
+          "bullets": [
+            "Lịch sử phiên bản rút thời gian tìm biểu mẫu từ 14 phút xuống 3 phút.",
+            "Việc tách riêng bốn quy trình chưa xong cho phép ban mới tập trung vào các đầu việc còn mắc kẹt."
+          ]
+        },
+        "cons": {
+          "lead": "Bốn quy trình vẫn chưa có người nhận.",
+          "bullets": [
+            "Quy tắc hai người duyệt dễ gây tắc khi cả ban cũ đã rời trường.",
+            "Người nhận có thể thấy tên biểu mẫu nhưng chưa có quyền mở tệp nằm trên tài khoản của cựu thành viên."
+          ]
+        },
+        "takeaway": {
+          "lead": "Chỉ định người thay thế trước kỳ bầu ban mới.",
+          "bullets": [
+            "Yêu cầu mỗi CLB khôi phục thử một phiên bản đã xóa và rà quyền xem tài liệu cá nhân.",
+            "Thử bàn giao bằng tài khoản mới chưa từng tham gia CLB và ghi lại mọi tệp vẫn phải xin quyền."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "11/15",
+              "label": "Lost templates",
+              "note": "Club handovers"
+            },
+            {
+              "value": "38/42",
+              "label": "Transferred processes",
+              "note": "First week"
+            },
+            {
+              "value": "14 → 3",
+              "label": "Minutes to find",
+              "note": "Before and after"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Collect procedures",
+              "detail": "Outgoing officers attach forms and identify their owners."
+            },
+            {
+              "step": "02",
+              "title": "Review the handover",
+              "detail": "Two reviewers confirm versions and test shared links."
+            },
+            {
+              "step": "03",
+              "title": "Take ownership",
+              "detail": "New officers open the latest form and inspect prior revisions."
+            }
+          ],
           "title": "OpsBook — Club operations",
-          "problem": "Eleven of 15 clubs lost budget templates at handover. New chairs took nine days on average to recover access.",
-          "solution": "Each procedure records its owner, revisions and handover steps. Publication requires two reviewers and the task list flags broken links.",
-          "pros": "Three clubs transferred 38 of 42 procedures in one week. Version history cut template searches from 14 minutes to three.",
-          "cons": "Four procedures still lacked successors. Dual approval can stall once former officers leave campus.",
-          "takeaway": "Appoint backups before elections. Ask each club to restore a deleted version and audit access to personal documents."
+          "problem": {
+            "lead": "Eleven of 15 clubs lost budget templates at handover.",
+            "bullets": [
+              "New chairs took nine days on average to recover access.",
+              "A missing template can force an incoming treasurer to recreate a budget just before the funding deadline."
+            ]
+          },
+          "solution": {
+            "lead": "Each procedure records its owner, revisions and handover steps.",
+            "bullets": [
+              "Publication requires two reviewers and the task list flags broken links.",
+              "New officers can recover an approved budget and find the right person to contact when access is missing."
+            ]
+          },
+          "pros": {
+            "lead": "Three clubs transferred 38 of 42 procedures in one week.",
+            "bullets": [
+              "Version history cut template searches from 14 minutes to three.",
+              "Listing unfinished handovers separately gives new officers a short list of missing owners to resolve."
+            ]
+          },
+          "cons": {
+            "lead": "Four procedures still lacked successors.",
+            "bullets": [
+              "Dual approval can stall once former officers leave campus.",
+              "An incoming officer might see the form title yet lack permission to open a file owned by a former member."
+            ]
+          },
+          "takeaway": {
+            "lead": "Appoint backups before elections.",
+            "bullets": [
+              "Ask each club to restore a deleted version and audit access to personal documents.",
+              "Test with a fresh account that has never belonged to the club and list every file that still needs permission."
+            ]
+          }
         }
       }
     }
@@ -288,16 +808,146 @@
       "badge": "highlight",
       "slideOrDriveUrl": "/sample-deck/case-demo-0",
       "profile": {
-        "pros": "Thử nghiệm giữ nguyên giá và dung tích để đo riêng tác động của việc nhận chai sớm. Trong 80 khách mỗi nhóm, có 31 khách quay lại ở dãy thử nghiệm và 19 ở dãy đối chứng.",
-        "cons": "Hai dãy sạp mở cửa lệch giờ nên lượng khách đi ngang có thể khác nhau. Nhóm chưa tách khách đến từ video khỏi khách vốn đã mua tại chợ.",
-        "takeaway": "Đảo vị trí hai quầy theo tuần và ghi nguồn khách trên thẻ số. Dừng nhận chai khi hàng chờ quá tám phút rồi đối chiếu lượt mua lại sau sáu tuần.",
+        "metrics": [
+          {
+            "value": "41/72",
+            "label": "Ngại mang chai",
+            "note": "Người mua được hỏi"
+          },
+          {
+            "value": "31/80",
+            "label": "Khách quay lại",
+            "note": "Dãy nhận chai sớm"
+          },
+          {
+            "value": "19/80",
+            "label": "Khách quay lại",
+            "note": "Dãy đối chứng"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Gửi chai ở cổng",
+            "detail": "Khách đưa chai rỗng cho nhân viên và giữ thẻ số trong lúc đi chợ."
+          },
+          {
+            "step": "02",
+            "title": "Nạp theo thẻ",
+            "detail": "Nhân viên nạp đúng dung tích rồi niêm phong chai theo số thẻ."
+          },
+          {
+            "step": "03",
+            "title": "Nhận khi ra về",
+            "detail": "Khách đối chiếu thẻ, kiểm tra giá mỗi lần rửa rồi lấy chai ở lối ra."
+          }
+        ],
+        "problem": {
+          "lead": "Trong 72 người mua ở chợ Cái Răng, 41 người ngại mang chai rỗng cả buổi.",
+          "bullets": [
+            "Phỏng vấn 10 tiểu thương cho thấy khách thường mua nước rửa chén cuối chuyến.",
+            "Trạm nạp lại nằm ngay cổng vào."
+          ]
+        },
+        "solution": {
+          "lead": "Đội nhận chai tại cổng, phát thẻ số và giao chai đã nạp khi khách ra về.",
+          "bullets": [
+            "Video TikTok dài 20 giây chỉ đường tới quầy.",
+            "Tại chợ, nhân viên ghi rõ chi phí cho mỗi lần rửa trên bảng giá."
+          ]
+        },
+        "pros": {
+          "lead": "Thử nghiệm giữ nguyên giá và dung tích để đo riêng tác động của việc nhận chai sớm.",
+          "bullets": [
+            "Trong 80 khách mỗi nhóm, có 31 khách quay lại ở dãy thử nghiệm và 19 ở dãy đối chứng.",
+            "Chênh lệch mười hai lượt mua lại là dấu hiệu đủ rõ để thử thêm ở dãy sạp có giờ mở cửa giống nhau."
+          ]
+        },
+        "cons": {
+          "lead": "Hai dãy sạp mở cửa lệch giờ nên lượng khách đi ngang có thể khác nhau.",
+          "bullets": [
+            "Nhóm chưa tách khách đến từ video khỏi khách vốn đã mua tại chợ.",
+            "Nếu khách quen tập trung ở một dãy, việc nhận chai sớm có thể bị đánh giá cao hơn tác dụng thật."
+          ]
+        },
+        "takeaway": {
+          "lead": "Đảo vị trí hai quầy theo tuần và ghi nguồn khách trên thẻ số.",
+          "bullets": [
+            "Dừng nhận chai khi hàng chờ quá tám phút rồi đối chiếu lượt mua lại sau sáu tuần.",
+            "Ghi riêng số khách bỏ hàng chờ để tính xem thời gian tiết kiệm có đủ bù chi phí nhân viên hay không."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "41/72",
+              "label": "Carrying concerns",
+              "note": "Shoppers interviewed"
+            },
+            {
+              "value": "31/80",
+              "label": "Repeat customers",
+              "note": "Early collection aisle"
+            },
+            {
+              "value": "19/80",
+              "label": "Repeat customers",
+              "note": "Control aisle"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Drop off the bottle",
+              "detail": "Leave an empty bottle at the entrance and keep a numbered ticket."
+            },
+            {
+              "step": "02",
+              "title": "Refill by ticket",
+              "detail": "Staff fill the agreed volume and seal the bottle with its matching number."
+            },
+            {
+              "step": "03",
+              "title": "Collect on departure",
+              "detail": "Match the ticket, check cost per wash and pick up the bottle on the way out."
+            }
+          ],
           "title": "Early Market Refill — Bottle collection",
-          "problem": "41 of 72 shoppers at Cái Răng disliked carrying empties. Ten vendors said shoppers bought detergent on the way out, far from the refill stand.",
-          "solution": "Shoppers drop bottles at the gate and collect numbered refills on departure. A short video gives directions and the stall lists the cost per wash.",
-          "pros": "Both aisles kept price and volume constant. Of 80 shoppers per group, 31 returned after early collection versus 19 in the control group.",
-          "cons": "Different opening hours could skew foot traffic. The test did not distinguish video referrals from regular shoppers.",
-          "takeaway": "Swap stalls weekly and record referrals on tickets. Pause collection at eight minutes of waiting and compare repeat purchases after six weeks."
+          "problem": {
+            "lead": "41 of 72 shoppers at Cái Răng disliked carrying empties.",
+            "bullets": [
+              "Ten vendors said shoppers bought detergent on the way out, far from the refill stand.",
+              "The stand sits at the entrance. A convenient spot for vendors forces shoppers to carry a full bottle across the market."
+            ]
+          },
+          "solution": {
+            "lead": "Shoppers drop bottles at the gate and collect numbered refills on departure.",
+            "bullets": [
+              "A short video gives directions and the stall lists the cost per wash.",
+              "Matching the seal to the ticket lets customers check ownership without staying at the refill counter."
+            ]
+          },
+          "pros": {
+            "lead": "Both aisles kept price and volume constant.",
+            "bullets": [
+              "Of 80 shoppers per group, 31 returned after early collection versus 19 in the control group.",
+              "Twelve extra returns justify a second trial in aisles with matching opening hours before investing in another stand."
+            ]
+          },
+          "cons": {
+            "lead": "Different opening hours could skew foot traffic.",
+            "bullets": [
+              "The test did not distinguish video referrals from regular shoppers.",
+              "If regular buyers cluster in one aisle, their loyalty could be mistaken for an effect of early collection."
+            ]
+          },
+          "takeaway": {
+            "lead": "Swap stalls weekly and record referrals on tickets.",
+            "bullets": [
+              "Pause collection at eight minutes of waiting and compare repeat purchases after six weeks.",
+              "Count people who leave the queue and compare the value of time saved with the cost of staffing the stand."
+            ]
+          }
         }
       }
     },
@@ -336,16 +986,146 @@
       "badge": "reference",
       "slideOrDriveUrl": "/sample-deck/case-demo-2",
       "profile": {
-        "pros": "Bốn cửa hàng thử hai mẫu bao bì cùng giá, chỉ thay vạch chia liều. Có 36 trong 90 khách nạp tiếp với gói có vạch, so với 25 ở nhóm đối chứng.",
-        "cons": "Nhóm chưa đo nước tráng nên chưa biết tác động môi trường tổng thể. Một lần nạp tiếp chưa đủ bù chi phí phát gói thử.",
-        "takeaway": "Cân bao bì và đo nước tráng trong cùng một tuần. Theo dõi đến lần nạp thứ ba, chuyển sang chai mượn nếu rác bao bì tăng sau sáu tuần.",
+        "metrics": [
+          {
+            "value": "11/16",
+            "label": "Muốn thử trước",
+            "note": "Người ở trọ được hỏi"
+          },
+          {
+            "value": "36/90",
+            "label": "Khách nạp tiếp",
+            "note": "Gói có vạch chia"
+          },
+          {
+            "value": "25/90",
+            "label": "Khách nạp tiếp",
+            "note": "Gói không có vạch"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Nhận gói thử",
+            "detail": "Khách lấy gói 70 ml, vạch chia liều và phiếu nạp cho lần sau."
+          },
+          {
+            "step": "02",
+            "title": "Dùng trong tuần",
+            "detail": "Mỗi lần rửa, khách so lượng đã dùng với vạch chia trên gói."
+          },
+          {
+            "step": "03",
+            "title": "Cân phần còn lại",
+            "detail": "Ngày thứ bảy, khách cân lại gói tại quầy và quyết định có nạp tiếp."
+          }
+        ],
+        "problem": {
+          "lead": "Phỏng vấn 16 người ở trọ cho thấy 11 người e ngại mua cả lít khi chưa biết độ đậm đặc.",
+          "bullets": [
+            "Chi phí mỗi lần rửa bị che khuất bởi kích cỡ chai.",
+            "Khách muốn thử trọn một tuần trước khi đổi nhãn."
+          ]
+        },
+        "solution": {
+          "lead": "Một gói 70 ml đi kèm vạch chia liều và phiếu nạp lại ở cửa hàng.",
+          "bullets": [
+            "TikTok minh họa số lần rửa bằng cùng một bộ bát.",
+            "Quầy offline cho người mua tự cân lượng còn lại vào ngày thứ bảy."
+          ]
+        },
+        "pros": {
+          "lead": "Bốn cửa hàng thử hai mẫu bao bì cùng giá, chỉ thay vạch chia liều.",
+          "bullets": [
+            "Có 36 trong 90 khách nạp tiếp với gói có vạch, so với 25 ở nhóm đối chứng.",
+            "Đếm khách thực sự quay lại quầy cho biết họ có thay đổi thói quen sau khi dùng thử hay không."
+          ]
+        },
+        "cons": {
+          "lead": "Nhóm chưa đo nước tráng nên chưa biết tác động môi trường tổng thể.",
+          "bullets": [
+            "Một lần nạp tiếp chưa đủ bù chi phí phát gói thử.",
+            "Nếu khách chỉ mua một lần, lượng vỏ nhỏ phát thêm có thể làm tăng rác trong chính nhóm muốn giảm rác."
+          ]
+        },
+        "takeaway": {
+          "lead": "Cân bao bì và đo nước tráng trong cùng một tuần.",
+          "bullets": [
+            "Theo dõi đến lần nạp thứ ba, chuyển sang chai mượn nếu rác bao bì tăng sau sáu tuần.",
+            "Đặt sổ theo dõi tại từng quầy để biết khách dừng ở lần nào và hỏi lý do ngay lúc đổi chai."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "11/16",
+              "label": "Trial concerns",
+              "note": "Renters interviewed"
+            },
+            {
+              "value": "36/90",
+              "label": "Refill customers",
+              "note": "Marked trial pack"
+            },
+            {
+              "value": "25/90",
+              "label": "Refill customers",
+              "note": "Unmarked trial pack"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Get a trial pack",
+              "detail": "Collect a 70 ml pack with dose marks and a refill voucher."
+            },
+            {
+              "step": "02",
+              "title": "Track each wash",
+              "detail": "Use the marks to compare how much detergent each wash takes."
+            },
+            {
+              "step": "03",
+              "title": "Weigh what remains",
+              "detail": "Weigh the pack at the store on day seven before deciding whether to refill."
+            }
+          ],
           "title": "Seven Green Days — Trial pack",
-          "problem": "Eleven of 16 renters hesitated to buy a litre without testing concentration. Bottle sizes obscured the cost per wash.",
-          "solution": "A 70 ml pack includes dose marks and a refill voucher. Shoppers compare identical dishes on video and weigh leftovers on day seven.",
-          "pros": "Four stores held price constant while testing dose marks. Refills reached 36 of 90 marked packs versus 25 in the control group.",
-          "cons": "Rinse water went unmeasured. One refill does not cover the trial pack cost.",
-          "takeaway": "Weigh packaging and measure rinse water in the same week. Track three refills and switch to loan bottles if waste grows over six weeks."
+          "problem": {
+            "lead": "Eleven of 16 renters hesitated to buy a litre without testing concentration.",
+            "bullets": [
+              "Bottle sizes obscured the cost per wash.",
+              "Two bottles with the same price may last for different numbers of washes, making a monthly budget hard to estimate."
+            ]
+          },
+          "solution": {
+            "lead": "A 70 ml pack includes dose marks and a refill voucher.",
+            "bullets": [
+              "Shoppers compare identical dishes on video and weigh leftovers on day seven.",
+              "A shopper can estimate cost per wash from personal use before paying for an entire litre of detergent."
+            ]
+          },
+          "pros": {
+            "lead": "Four stores held price constant while testing dose marks.",
+            "bullets": [
+              "Refills reached 36 of 90 marked packs versus 25 in the control group.",
+              "Counting actual refills captures behaviour after the trial, a stronger signal than asking shoppers if they like the pack."
+            ]
+          },
+          "cons": {
+            "lead": "Rinse water went unmeasured.",
+            "bullets": [
+              "One refill does not cover the trial pack cost.",
+              "For a customer who stops after one purchase, the extra trial wrapper can increase the very waste the project targets."
+            ]
+          },
+          "takeaway": {
+            "lead": "Weigh packaging and measure rinse water in the same week.",
+            "bullets": [
+              "Track three refills and switch to loan bottles if waste grows over six weeks.",
+              "Keep a log at each stand to see where repeat purchases stop and ask shoppers why when they return a bottle."
+            ]
+          }
         }
       }
     },
@@ -421,16 +1201,146 @@
       "badge": "highlight",
       "slideOrDriveUrl": "/sample-deck/startup-1",
       "profile": {
-        "pros": "Mười đơn vị trả phí mang về sáu triệu đồng sau hai tháng. Ba đơn vị chỉ dùng so sánh phiên bản, gợi ý một gói riêng dễ thử.",
-        "cons": "Giá trị vòng đời dựa trên chín tháng giữ chân dù mới đo hai tháng. Hợp đồng mô phỏng chưa phản ánh lỗi nhận dạng ở bản quét mờ.",
-        "takeaway": "Theo dõi gia hạn từng tháng trước khi tăng ngân sách thu hút khách. Thử riêng bản quét mờ và tắt đánh dấu nếu nhận sai trên 5% điều khoản.",
+        "metrics": [
+          {
+            "value": "31/58",
+            "label": "Bỏ qua điều kiện cọc",
+            "note": "Sinh viên thuê trọ"
+          },
+          {
+            "value": "10",
+            "label": "Đơn vị trả phí",
+            "note": "Hai tháng thử nghiệm"
+          },
+          {
+            "value": "6 triệu",
+            "label": "Doanh thu",
+            "note": "Đồng trong đợt thử"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Đưa hai bản vào",
+            "detail": "Người thuê chọn hai phiên bản hợp đồng muốn so sánh."
+          },
+          {
+            "step": "02",
+            "title": "Tìm khoản thay đổi",
+            "detail": "Đánh dấu số tiền và ghép từng khoản phí với kỳ thanh toán tương ứng."
+          },
+          {
+            "step": "03",
+            "title": "Đọc lại điều khoản",
+            "detail": "Người thuê xem đoạn gốc và hỏi chủ nhà về khác biệt trước khi ký."
+          }
+        ],
+        "problem": {
+          "lead": "Trong 58 sinh viên thuê trọ, 31 người bỏ qua điều kiện hoàn cọc.",
+          "bullets": [
+            "Phỏng vấn 9 chủ nhà cho thấy mỗi mẫu trình bày khoản phí ở một vị trí khác.",
+            "Nhóm chọn ký túc xá tư nhân làm thị trường đầu tiên."
+          ]
+        },
+        "solution": {
+          "lead": "FinGuard đánh dấu đoạn có số tiền và cho người đọc tự so sánh hai bản hợp đồng.",
+          "bullets": [
+            "Khác với tìm từ khóa trong trình đọc PDF, công cụ nối từng khoản với kỳ thanh toán.",
+            "Gói cho ban quản lý có giá 300 nghìn đồng mỗi tháng."
+          ]
+        },
+        "pros": {
+          "lead": "Mười đơn vị trả phí mang về sáu triệu đồng sau hai tháng.",
+          "bullets": [
+            "Ba đơn vị chỉ dùng so sánh phiên bản, gợi ý một gói riêng dễ thử.",
+            "Tách hành vi so sánh khỏi lượt mở tài liệu giúp đội biết người mua sẵn lòng trả phí cho việc gì."
+          ]
+        },
+        "cons": {
+          "lead": "Giá trị vòng đời dựa trên chín tháng giữ chân dù mới đo hai tháng.",
+          "bullets": [
+            "Hợp đồng mô phỏng chưa phản ánh lỗi nhận dạng ở bản quét mờ.",
+            "Chi phí tìm một khách hàng mới dễ vượt khoản thu nếu đơn vị quản lý chỉ thuê vào mùa nhập học."
+          ]
+        },
+        "takeaway": {
+          "lead": "Theo dõi gia hạn từng tháng trước khi tăng ngân sách thu hút khách.",
+          "bullets": [
+            "Thử riêng bản quét mờ và tắt đánh dấu nếu nhận sai trên 5% điều khoản.",
+            "Mời các đơn vị chỉ dùng so sánh thử một gói nhỏ và đo tỷ lệ tiếp tục trả phí sau mùa thuê trọ."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "31/58",
+              "label": "Missed deposit terms",
+              "note": "Student tenants"
+            },
+            {
+              "value": "10",
+              "label": "Paying clients",
+              "note": "Two-month pilot"
+            },
+            {
+              "value": "6 million",
+              "label": "Revenue",
+              "note": "VND during pilot"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Choose two copies",
+              "detail": "A tenant selects the two lease versions to compare."
+            },
+            {
+              "step": "02",
+              "title": "Locate changes",
+              "detail": "Highlight amounts and match charges with their payment dates."
+            },
+            {
+              "step": "03",
+              "title": "Review the clause",
+              "detail": "Read the source passage and ask the landlord about changes before signing."
+            }
+          ],
           "title": "FinGuard — Student leases",
-          "problem": "31 of 58 renters missed deposit conditions. Nine landlords placed fees in different parts of their leases.",
-          "solution": "FinGuard pairs charges with payment dates. Managers can compare revisions side by side for VND 300,000 a month.",
-          "pros": "Ten paying clients generated VND 6 million in two months. Three used comparison alone, suggesting a smaller plan.",
-          "cons": "Lifetime value assumes nine months of retention after only two months of observation. Simulated documents leave blurred scans untested.",
-          "takeaway": "Track renewals before increasing acquisition spend. Test blurred scans and disable highlighting above a 5% error rate."
+          "problem": {
+            "lead": "31 of 58 renters missed deposit conditions.",
+            "bullets": [
+              "Nine landlords placed fees in different parts of their leases.",
+              "A modest charge in an appendix may recur every month and change which room a student can afford."
+            ]
+          },
+          "solution": {
+            "lead": "FinGuard pairs charges with payment dates.",
+            "bullets": [
+              "Managers can compare revisions side by side for VND 300,000 a month.",
+              "Readers can return to the original wording and check both the conditions and the date a payment becomes due."
+            ]
+          },
+          "pros": {
+            "lead": "Ten paying clients generated VND 6 million in two months.",
+            "bullets": [
+              "Three used comparison alone, suggesting a smaller plan.",
+              "Separating comparisons from document views helps reveal which task property managers are actually paying for."
+            ]
+          },
+          "cons": {
+            "lead": "Lifetime value assumes nine months of retention after only two months of observation.",
+            "bullets": [
+              "Simulated documents leave blurred scans untested.",
+              "Acquisition costs could outweigh revenue if managers subscribe only during the annual intake of new students."
+            ]
+          },
+          "takeaway": {
+            "lead": "Track renewals before increasing acquisition spend.",
+            "bullets": [
+              "Test blurred scans and disable highlighting above a 5% error rate.",
+              "Offer a comparison-only plan to those clients and check how many keep paying after the rental season ends."
+            ]
+          }
         }
       }
     },
@@ -453,16 +1363,146 @@
       "badge": "reference",
       "slideOrDriveUrl": "/sample-deck/startup-2",
       "profile": {
-        "pros": "Hai người xác nhận giúp truy vết từng lần sửa khoản thu gộp. Mười lăm lớp đã trả tổng cộng 2,7 triệu đồng trong hai tháng.",
-        "cons": "Bốn lớp chưa quay lại sau kỳ thi. Chi phí thu hút đo trong ngày hội có thể thấp hơn chi phí tiếp cận từng lớp trong học kỳ.",
-        "takeaway": "Đo thời gian chốt quỹ trước và sau hai tháng sử dụng. Tách nhóm đăng ký ngày hội để kiểm tra tỷ lệ quay lại khi mở học phần mới.",
+        "metrics": [
+          {
+            "value": "18/27",
+            "label": "Mất hơn hai giờ",
+            "note": "Thủ quỹ chốt sổ tháng"
+          },
+          {
+            "value": "15",
+            "label": "Lớp trả phí",
+            "note": "Giai đoạn thử nghiệm"
+          },
+          {
+            "value": "4",
+            "label": "Lớp chưa quay lại",
+            "note": "Sau kỳ thi"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Chọn lớp học phần",
+            "detail": "Thủ quỹ gắn khoản thu với đúng lớp và người nộp."
+          },
+          {
+            "step": "02",
+            "title": "Đối chiếu khoản thu",
+            "detail": "Hai người kiểm tra từng dòng và xác nhận phần vừa sửa."
+          },
+          {
+            "step": "03",
+            "title": "Công bố sổ quỹ",
+            "detail": "Lớp xem tổng chi theo nhóm và có thể yêu cầu giải thích khoản lệch."
+          }
+        ],
+        "problem": {
+          "lead": "Có 18 trong 27 thủ quỹ lớp mất hơn 2 giờ để chốt quỹ mỗi tháng.",
+          "bullets": [
+            "Bảy người thường phải giải thích lại các khoản thu gộp.",
+            "Sai lệch chủ yếu xuất hiện khi thành viên học nhiều lớp."
+          ]
+        },
+        "solution": {
+          "lead": "ClassLedger tách giao dịch theo học phần và cho hai người đồng xác nhận trước khi công bố.",
+          "bullets": [
+            "So với Google Sheets, lịch sử sửa đổi được gắn ngay dưới từng khoản thu.",
+            "Gói 90 nghìn đồng mỗi tháng hỗ trợ 3 lớp."
+          ]
+        },
+        "pros": {
+          "lead": "Hai người xác nhận giúp truy vết từng lần sửa khoản thu gộp.",
+          "bullets": [
+            "Mười lăm lớp đã trả tổng cộng 2,7 triệu đồng trong hai tháng.",
+            "Thủ quỹ có thể trả lời thắc mắc về một lần sửa mà không cần công khai toàn bộ danh sách người nộp."
+          ]
+        },
+        "cons": {
+          "lead": "Bốn lớp chưa quay lại sau kỳ thi.",
+          "bullets": [
+            "Chi phí thu hút đo trong ngày hội có thể thấp hơn chi phí tiếp cận từng lớp trong học kỳ.",
+            "Nếu lớp giải tán ngay sau kỳ thi, dự báo thu phí trong hai học kỳ sẽ cao hơn mức thực nhận."
+          ]
+        },
+        "takeaway": {
+          "lead": "Đo thời gian chốt quỹ trước và sau hai tháng sử dụng.",
+          "bullets": [
+            "Tách nhóm đăng ký ngày hội để kiểm tra tỷ lệ quay lại khi mở học phần mới.",
+            "So số ngày chốt sổ với kỳ trước và hỏi riêng các lớp bỏ dùng xem họ gặp khó ở bước nào."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "18/27",
+              "label": "Over two hours",
+              "note": "Monthly closing time"
+            },
+            {
+              "value": "15",
+              "label": "Paying classes",
+              "note": "Pilot period"
+            },
+            {
+              "value": "4",
+              "label": "Inactive classes",
+              "note": "After exams"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Choose the course",
+              "detail": "Match each payment to the correct course and payer."
+            },
+            {
+              "step": "02",
+              "title": "Verify the entry",
+              "detail": "Two people review each line and approve any changes."
+            },
+            {
+              "step": "03",
+              "title": "Publish totals",
+              "detail": "Classmates review spending categories and query discrepancies."
+            }
+          ],
           "title": "ClassLedger — Course funds",
-          "problem": "18 of 27 treasurers needed over two hours to close monthly accounts. Seven repeatedly explained pooled payments across classes.",
-          "solution": "ClassLedger separates transactions by course and requires two confirmations. Each entry carries its revision history.",
-          "pros": "Two reviewers make edits to pooled payments traceable. Fifteen classes paid VND 2.7 million over two months.",
-          "cons": "Four classes did not return after exams. Campus fair acquisition costs may understate term-time outreach costs.",
-          "takeaway": "Measure closing time before and after two months. Track fair signups separately at the start of the next course."
+          "problem": {
+            "lead": "18 of 27 treasurers needed over two hours to close monthly accounts.",
+            "bullets": [
+              "Seven repeatedly explained pooled payments across classes.",
+              "Grouping by student alone can hide which course is underpaid when someone enrols in several classes at once."
+            ]
+          },
+          "solution": {
+            "lead": "ClassLedger separates transactions by course and requires two confirmations.",
+            "bullets": [
+              "Each entry carries its revision history.",
+              "A per-entry history lets the second reviewer see precisely when the amount changed during reconciliation."
+            ]
+          },
+          "pros": {
+            "lead": "Two reviewers make edits to pooled payments traceable.",
+            "bullets": [
+              "Fifteen classes paid VND 2.7 million over two months.",
+              "Treasurers can explain one correction without disclosing the complete list of classmates who paid."
+            ]
+          },
+          "cons": {
+            "lead": "Four classes did not return after exams.",
+            "bullets": [
+              "Campus fair acquisition costs may understate term-time outreach costs.",
+              "A class that disbands after exams may never renew, making the two-term revenue estimate too optimistic."
+            ]
+          },
+          "takeaway": {
+            "lead": "Measure closing time before and after two months.",
+            "bullets": [
+              "Track fair signups separately at the start of the next course.",
+              "Compare closing delays with the previous term and ask departing classes which verification step caused trouble."
+            ]
+          }
         }
       }
     },
@@ -540,16 +1580,156 @@
       "slideOrDriveUrl": "https://www.ncei.noaa.gov/products/world-ocean-atlas",
       "badge": "reference",
       "profile": {
-        "pros": "Ghép từng ô với chính nó giúp kiểm soát khác biệt vị trí. Loại ba ô gần cửa sông làm mức chênh giảm từ 1,3 xuống 1,1°C, cho thấy độ nhạy của kết quả.",
-        "cons": "Khoảng tin cậy từ 0,7 đến 1,9°C còn chứa các mức dưới ngưỡng giả thuyết. Độ sâu trạm chưa được đối chiếu bằng đo đạc thực địa.",
-        "takeaway": "Công bố mặt nạ độ sâu cùng sổ phân tích để nhóm khác chạy lại. Dùng hai đợt đo tại chỗ kiểm tra riêng các ô cửa sông và giữ nguyên giá trị khuyết.",
+        "metrics": [
+          {
+            "value": "5/8",
+            "label": "Nhận thấy nóng hơn",
+            "note": "Người quan trắc được hỏi"
+          },
+          {
+            "value": "24",
+            "label": "Ô lưới so sánh",
+            "note": "Ghép theo vị trí"
+          },
+          {
+            "value": "1,3°C",
+            "label": "Chênh lệch hai mùa",
+            "note": "Trung bình mô phỏng"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Chọn vùng nước nông",
+            "detail": "Lấy nhiệt độ theo tháng cho từng ô trên bản đồ biển."
+          },
+          {
+            "step": "02",
+            "title": "Ghép cùng vị trí",
+            "detail": "So từng ô với chính nó ở mùa còn lại để giảm sai lệch do vị trí."
+          },
+          {
+            "step": "03",
+            "title": "Thử bỏ vùng cửa sông",
+            "detail": "Tính lại chênh lệch sau khi bỏ ba ô để xem kết luận có đổi không."
+          },
+          {
+            "step": "04",
+            "title": "Đọc kết quả mô phỏng",
+            "detail": "Chênh lệch còn 1,1°C. Cần đo tại chỗ trước khi kết luận cho cả vùng."
+          }
+        ],
+        "problem": {
+          "lead": "Qua 8 cuộc phỏng vấn, 5 người quan trắc nhận thấy số ngày nóng ven bờ tăng vào cuối mùa khô.",
+          "bullets": [
+            "Nhóm đặt giả thuyết chênh lệch giữa hai mùa vượt 1°C ở vùng nước nông.",
+            "Độ sâu trạm đo có thể gây nhiễu so sánh."
+          ]
+        },
+        "solution": {
+          "lead": "Nhóm đối chiếu 24 ô lưới theo tháng từ World Ocean Atlas của NOAA.",
+          "bullets": [
+            "Mỗi ô được ghép với chính nó ở mùa còn lại trước khi tính chênh lệch.",
+            "Sổ phân tích lưu phiên bản dữ liệu, tọa độ và ngưỡng loại giá trị khuyết."
+          ]
+        },
+        "pros": {
+          "lead": "Ghép từng ô với chính nó giúp kiểm soát khác biệt vị trí.",
+          "bullets": [
+            "Loại ba ô gần cửa sông làm mức chênh giảm từ 1,3 xuống 1,1°C, cho thấy độ nhạy của kết quả.",
+            "Báo cáo cả hai cách tính cho thấy các ô gần cửa sông ảnh hưởng tới kết luận nhiều đến đâu."
+          ]
+        },
+        "cons": {
+          "lead": "Khoảng tin cậy từ 0,7 đến 1,9°C còn chứa các mức dưới ngưỡng giả thuyết.",
+          "bullets": [
+            "Độ sâu trạm chưa được đối chiếu bằng đo đạc thực địa.",
+            "Mức trung bình cao hơn ngưỡng chưa có nghĩa mọi vùng nước nông đều nóng lên trên một độ."
+          ]
+        },
+        "takeaway": {
+          "lead": "Công bố mặt nạ độ sâu cùng sổ phân tích để nhóm khác chạy lại.",
+          "bullets": [
+            "Dùng hai đợt đo tại chỗ kiểm tra riêng các ô cửa sông và giữ nguyên giá trị khuyết.",
+            "Chốt quy tắc loại ô trước khi xem kết quả để tránh vô tình chỉ giữ các vị trí ủng hộ giả thuyết."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "5/8",
+              "label": "Reported warming",
+              "note": "Observers interviewed"
+            },
+            {
+              "value": "24",
+              "label": "Grid cells",
+              "note": "Matched by location"
+            },
+            {
+              "value": "1.3°C",
+              "label": "Seasonal gap",
+              "note": "Simulated mean"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Choose shallow water",
+              "detail": "Collect monthly temperatures for each cell on the ocean map."
+            },
+            {
+              "step": "02",
+              "title": "Match locations",
+              "detail": "Compare each cell with itself in the other season to reduce location bias."
+            },
+            {
+              "step": "03",
+              "title": "Check the estuary effect",
+              "detail": "Remove three estuary cells and see how much the estimated gap changes."
+            },
+            {
+              "step": "04",
+              "title": "Interpret the simulation",
+              "detail": "The gap drops to 1.1°C. Check local readings before drawing a regional conclusion."
+            }
+          ],
           "title": "TideTrace — Seasonal sea temperatures",
-          "problem": "Five of eight observers reported more hot days near shore. The team tested whether seasonal differences exceeded 1°C in shallow water.",
-          "solution": "The team paired each of 24 NOAA grid cells across seasons. The notebook records coordinates, data versions and exclusion thresholds.",
-          "pros": "Pairing controls for location. Excluding three estuary cells lowered the gap from 1.3 to 1.1°C, revealing sensitivity.",
-          "cons": "The interval from 0.7 to 1.9°C includes values below the proposed threshold. Station depths lack field validation.",
-          "takeaway": "Publish the depth mask with the notebook. Check estuary cells on two field visits and preserve missing observations."
+          "problem": {
+            "lead": "Five of eight observers reported more hot days near shore.",
+            "bullets": [
+              "The team tested whether seasonal differences exceeded 1°C in shallow water.",
+              "Observers helped select the season to inspect. A difference in station depth could still explain the apparent change."
+            ]
+          },
+          "solution": {
+            "lead": "The team paired each of 24 NOAA grid cells across seasons.",
+            "bullets": [
+              "The notebook records coordinates, data versions and exclusion thresholds.",
+              "Recording coordinates and the atlas edition lets another team reconstruct the same set of paired observations."
+            ]
+          },
+          "pros": {
+            "lead": "Pairing controls for location.",
+            "bullets": [
+              "Excluding three estuary cells lowered the gap from 1.3 to 1.1°C, revealing sensitivity.",
+              "Showing both estimates allows readers to judge how strongly the overall conclusion depends on estuary conditions."
+            ]
+          },
+          "cons": {
+            "lead": "The interval from 0.7 to 1.9°C includes values below the proposed threshold.",
+            "bullets": [
+              "Station depths lack field validation.",
+              "A mean above the threshold cannot establish that the gap exceeds one degree throughout the entire region."
+            ]
+          },
+          "takeaway": {
+            "lead": "Publish the depth mask with the notebook.",
+            "bullets": [
+              "Check estuary cells on two field visits and preserve missing observations.",
+              "Agree on exclusion rules before inspecting the results to avoid selecting only sites that support the hypothesis."
+            ]
+          }
         }
       }
     },
@@ -608,16 +1788,146 @@
       "source": "https://sdgs.un.org/goals/goal11",
       "badge": "reference",
       "profile": {
-        "pros": "Bốn chuyến bổ sung tập trung đúng hai tuyến qua cụm trường. Báo cáo theo khung giờ giúp nhà xe nhận ra chuyến chỉ có năm khách.",
-        "cons": "Mức trung bình 18 khách dựa trên mô phỏng 120 lượt. Mẫu sinh viên học tối chưa phản ánh nhu cầu cuối tuần hay chi phí tài xế làm muộn.",
-        "takeaway": "Cho hội sinh viên và nhà xe đối chiếu lượt lên xe mỗi tuần. Đổi giờ chuyến dưới mười khách trong ba tuần rồi tính lại mức trợ giá trước khi gia hạn.",
+        "metrics": [
+          {
+            "value": "21/36",
+            "label": "Lỡ chuyến cuối",
+            "note": "Sinh viên học tối"
+          },
+          {
+            "value": "4",
+            "label": "Chuyến bổ sung",
+            "note": "Đề xuất cho hai tuyến"
+          },
+          {
+            "value": "18",
+            "label": "Khách mỗi chuyến",
+            "note": "Trung bình mô phỏng"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "So giờ tan lớp",
+            "detail": "Ghép lịch học tối với giờ xe buýt cuối trên từng tuyến qua trường."
+          },
+          {
+            "step": "02",
+            "title": "Bố trí chuyến muộn",
+            "detail": "Nhà xe xếp thêm chuyến tại các điểm đón có đèn trong khung 21–23 giờ."
+          },
+          {
+            "step": "03",
+            "title": "Điều chỉnh theo lượt đi",
+            "detail": "Hội sinh viên và nhà xe xem số khách từng giờ để đổi lịch chuyến vắng."
+          }
+        ],
+        "problem": {
+          "lead": "Phỏng vấn 36 sinh viên học tối cho thấy 21 người tan lớp sau chuyến xe buýt cuối.",
+          "bullets": [
+            "Phái đoàn kiến nghị kéo dài giờ phục vụ trên 2 tuyến qua cụm trường.",
+            "Lập luận dựa vào mục tiêu tiếp cận giao thông công cộng trong SDG 11 của Liên Hợp Quốc."
+          ]
+        },
+        "solution": {
+          "lead": "Đề xuất thêm 4 chuyến từ 21 giờ đến 23 giờ thay vì kéo dài toàn mạng lưới.",
+          "bullets": [
+            "Nhà trường hỗ trợ điểm đón có chiếu sáng và nhà xe công bố giờ đến.",
+            "Đội vận tải được quyền ghép chuyến nếu hai khung giờ liên tiếp vắng khách."
+          ]
+        },
+        "pros": {
+          "lead": "Bốn chuyến bổ sung tập trung đúng hai tuyến qua cụm trường.",
+          "bullets": [
+            "Báo cáo theo khung giờ giúp nhà xe nhận ra chuyến chỉ có năm khách.",
+            "Việc ghi nhận phản đối từ nhà xe giúp hai bên thống nhất cách đánh giá chuyến vắng trước khi thử."
+          ]
+        },
+        "cons": {
+          "lead": "Mức trung bình 18 khách dựa trên mô phỏng 120 lượt.",
+          "bullets": [
+            "Mẫu sinh viên học tối chưa phản ánh nhu cầu cuối tuần hay chi phí tài xế làm muộn.",
+            "Chi phí một chuyến ít người vào cuối tuần có thể vượt mức hỗ trợ ngay cả khi cả tuyến còn đông."
+          ]
+        },
+        "takeaway": {
+          "lead": "Cho hội sinh viên và nhà xe đối chiếu lượt lên xe mỗi tuần.",
+          "bullets": [
+            "Đổi giờ chuyến dưới mười khách trong ba tuần rồi tính lại mức trợ giá trước khi gia hạn.",
+            "Giữ trần hỗ trợ tám tuần và ghi số sinh viên vẫn lỡ xe sau mỗi lần thay đổi giờ chạy."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "21/36",
+              "label": "Missed last bus",
+              "note": "Evening students"
+            },
+            {
+              "value": "4",
+              "label": "Additional trips",
+              "note": "Proposed for two routes"
+            },
+            {
+              "value": "18",
+              "label": "Riders per trip",
+              "note": "Simulated mean"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Compare timetables",
+              "detail": "Match evening class schedules to the last campus bus on each route."
+            },
+            {
+              "step": "02",
+              "title": "Schedule late trips",
+              "detail": "Add departures at lit stops between 9 and 11 pm."
+            },
+            {
+              "step": "03",
+              "title": "Adjust to demand",
+              "detail": "Students and operators review boardings by departure and reschedule quiet trips."
+            }
+          ],
           "title": "NightLink — Last bus home",
-          "problem": "21 of 36 evening students finished after the last bus. Two campus routes account for the proposed service extension.",
-          "solution": "Four trips run between 9 and 11 pm at lit stops. The operator publishes arrival times and can combine quiet departures.",
-          "pros": "The proposal targets two campus routes. Reporting each departure reveals trips carrying only five riders.",
-          "cons": "The mean of 18 riders comes from 120 simulated journeys. Evening classes tell little about weekend demand or driver overtime.",
-          "takeaway": "Review weekly boardings with students and operators. Reschedule trips below ten riders for three weeks and recalculate subsidies before renewal."
+          "problem": {
+            "lead": "21 of 36 evening students finished after the last bus.",
+            "bullets": [
+              "Two campus routes account for the proposed service extension.",
+              "A route-by-route timetable shows where a student gets stranded after class and who can change the last departure."
+            ]
+          },
+          "solution": {
+            "lead": "Four trips run between 9 and 11 pm at lit stops.",
+            "bullets": [
+              "The operator publishes arrival times and can combine quiet departures.",
+              "Posting arrivals for each stop helps students decide whether they can walk there in time from their classroom."
+            ]
+          },
+          "pros": {
+            "lead": "The proposal targets two campus routes.",
+            "bullets": [
+              "Reporting each departure reveals trips carrying only five riders.",
+              "The operator's objection led both parties to agree on how quiet departures should be evaluated before launch."
+            ]
+          },
+          "cons": {
+            "lead": "The mean of 18 riders comes from 120 simulated journeys.",
+            "bullets": [
+              "Evening classes tell little about weekend demand or driver overtime.",
+              "A quiet weekend departure could exceed its subsidy even while the route as a whole carries plenty of students."
+            ]
+          },
+          "takeaway": {
+            "lead": "Review weekly boardings with students and operators.",
+            "bullets": [
+              "Reschedule trips below ten riders for three weeks and recalculate subsidies before renewal.",
+              "Keep the eight-week spending cap and count how many students still miss the bus after each timetable change."
+            ]
+          }
         }
       }
     },
@@ -713,16 +2023,146 @@
       "slideOrDriveUrl": "https://design.penpot.app/",
       "badge": "reference",
       "profile": {
-        "pros": "Ghép màu với hình học giúp người xem có thêm dấu hiệu để đối chiếu. Hai mươi trong 24 người tự tìm đúng phòng, thời gian trung vị giảm còn bốn phút.",
-        "cons": "Bốn người lạc khi ánh sáng phản chiếu trên biển. Khoảng cách đọc ngoài trời và lối đi tiếp cận cho xe lăn chưa được kiểm tra.",
-        "takeaway": "In hai phiên bản trên giấy mờ và thử từ tám mét vào buổi trưa. Đo riêng tuyến có thang máy trước khi nhân rộng sang tòa khác.",
+        "metrics": [
+          {
+            "value": "14/20",
+            "label": "Đi nhầm cổng",
+            "note": "Khi chỉ có mã phòng"
+          },
+          {
+            "value": "20/24",
+            "label": "Tự tìm đúng phòng",
+            "note": "Khi thử hệ thống biển"
+          },
+          {
+            "value": "7 → 4",
+            "label": "Phút tìm phòng",
+            "note": "Thời gian trung vị"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Chọn tòa nhà",
+            "detail": "Đối chiếu mã phòng với màu và hình của tòa trên biển chỉ dẫn."
+          },
+          {
+            "step": "02",
+            "title": "Theo dấu cầu thang",
+            "detail": "Đi theo ký hiệu lặp lại ở từng ngã rẽ để đến đúng tầng."
+          },
+          {
+            "step": "03",
+            "title": "Nhận diện cửa phòng",
+            "detail": "So ảnh trên hướng dẫn với cửa thực tế trước khi vào lớp."
+          }
+        ],
+        "problem": {
+          "lead": "Mười bốn trong 20 tân sinh viên đi nhầm cổng khi chỉ đọc mã phòng.",
+          "bullets": [
+            "Sáu người phỏng vấn nhớ màu cầu thang tốt hơn số tòa nhà.",
+            "Đội đặt mục tiêu giúp khách lạ tìm đúng phòng trong 5 phút."
+          ]
+        },
+        "solution": {
+          "lead": "Bản mẫu có 3 bước từ chọn tòa, xác định tầng đến đối chiếu ảnh cửa phòng.",
+          "bullets": [
+            "Mỗi màu đi kèm ký hiệu hình học để người khó phân biệt màu vẫn theo được.",
+            "Tất cả biểu tượng do nhóm vẽ trên lưới 24 điểm."
+          ]
+        },
+        "pros": {
+          "lead": "Ghép màu với hình học giúp người xem có thêm dấu hiệu để đối chiếu.",
+          "bullets": [
+            "Hai mươi trong 24 người tự tìm đúng phòng, thời gian trung vị giảm còn bốn phút.",
+            "Thời gian trung vị nằm dưới mục tiêu năm phút và được đo bằng hành trình tìm phòng có điểm kết rõ ràng."
+          ]
+        },
+        "cons": {
+          "lead": "Bốn người lạc khi ánh sáng phản chiếu trên biển.",
+          "bullets": [
+            "Khoảng cách đọc ngoài trời và lối đi tiếp cận cho xe lăn chưa được kiểm tra.",
+            "Một biển dễ đọc trong phòng thiết kế có thể mất tương phản khi đặt ở hành lang hướng tây."
+          ]
+        },
+        "takeaway": {
+          "lead": "In hai phiên bản trên giấy mờ và thử từ tám mét vào buổi trưa.",
+          "bullets": [
+            "Đo riêng tuyến có thang máy trước khi nhân rộng sang tòa khác.",
+            "Ghi lại ngã rẽ đầu tiên người thử đi sai để biết nên đổi vị trí biển hay vẽ lại biểu tượng."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "14/20",
+              "label": "Wrong entrance",
+              "note": "Room code alone"
+            },
+            {
+              "value": "20/24",
+              "label": "Found the room",
+              "note": "Unaided in the trial"
+            },
+            {
+              "value": "7 → 4",
+              "label": "Minutes to arrive",
+              "note": "Median time"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Find the building",
+              "detail": "Match the room code with the building colour and symbol."
+            },
+            {
+              "step": "02",
+              "title": "Follow the symbols",
+              "detail": "Look for the same shape at each turn and on the stairs."
+            },
+            {
+              "step": "03",
+              "title": "Check the door",
+              "detail": "Compare the reference photo with the actual classroom door."
+            }
+          ],
           "title": "Wayfind — Campus directions",
-          "problem": "14 of 20 first-year students entered the wrong gate using room codes. Six interviewees recalled stair colours better than building numbers.",
-          "solution": "Visitors select a building, locate a floor and match a door photo. Geometric symbols accompany every colour.",
-          "pros": "Shapes provide a second navigation cue. Twenty of 24 visitors arrived unaided and median time fell to four minutes.",
-          "cons": "Glare confused four visitors. Outdoor reading distance and wheelchair routes remain untested.",
-          "takeaway": "Try two matte prints from eight metres at noon. Time the lift route separately before expanding to another building."
+          "problem": {
+            "lead": "14 of 20 first-year students entered the wrong gate using room codes.",
+            "bullets": [
+              "Six interviewees recalled stair colours better than building numbers.",
+              "Under time pressure, a landmark at the stairs may be easier to remember than a building number on a timetable."
+            ]
+          },
+          "solution": {
+            "lead": "Visitors select a building, locate a floor and match a door photo.",
+            "bullets": [
+              "Geometric symbols accompany every colour.",
+              "Repeating the shape at each junction and doorway lets visitors catch a wrong turn before walking too far."
+            ]
+          },
+          "pros": {
+            "lead": "Shapes provide a second navigation cue.",
+            "bullets": [
+              "Twenty of 24 visitors arrived unaided and median time fell to four minutes.",
+              "The median beats the five-minute target and refers to a complete journey with an observable finish at the door."
+            ]
+          },
+          "cons": {
+            "lead": "Glare confused four visitors.",
+            "bullets": [
+              "Outdoor reading distance and wheelchair routes remain untested.",
+              "A sign that looks clear in the design studio can lose contrast when installed in a west-facing corridor."
+            ]
+          },
+          "takeaway": {
+            "lead": "Try two matte prints from eight metres at noon.",
+            "bullets": [
+              "Time the lift route separately before expanding to another building.",
+              "Log the first wrong turn on each walk to decide whether to move a sign or redraw its symbol."
+            ]
+          }
         }
       }
     },
@@ -744,16 +2184,146 @@
       "slideOrDriveUrl": "https://peach.blender.org/",
       "badge": "highlight",
       "profile": {
-        "pros": "Tiếng khóa cửa nối hai mốc thời gian mà không cần thêm lời dẫn. Mười bảy trong 21 khán giả hiểu lý do nhân vật quay lại lớp.",
-        "cons": "Bốn người tưởng cảnh hồi tưởng diễn ra ở hiện tại. Cảnh quay dài phụ thuộc quyền sử dụng hành lang trong hai đêm liên tiếp.",
-        "takeaway": "Chiếu thử hai bản dựng có và không có tiếng khóa cửa. Chuẩn bị góc máy nội cảnh và chốt giấy phép địa điểm trước khi đặt lịch diễn viên.",
+        "metrics": [
+          {
+            "value": "8/13",
+            "label": "Ít thấy ca đêm trên phim",
+            "note": "Sinh viên làm thêm"
+          },
+          {
+            "value": "17/21",
+            "label": "Hiểu động cơ nhân vật",
+            "note": "Khán giả xem thử"
+          },
+          {
+            "value": "4",
+            "label": "Nhầm mốc thời gian",
+            "note": "Ở cảnh hồi tưởng"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Chọn góc nhìn",
+            "detail": "Theo chân người giữ chìa khóa trong một ca trực đêm ở trường."
+          },
+          {
+            "step": "02",
+            "title": "Dẫn người xem qua ký ức",
+            "detail": "Ánh đèn bàn đổi màu và tiếng khóa cửa báo hiệu một mốc thời gian khác."
+          },
+          {
+            "step": "03",
+            "title": "Xem thử và dựng lại",
+            "detail": "Hỏi vì sao nhân vật quay lại lớp rồi sửa đoạn chuyển cảnh gây nhầm."
+          }
+        ],
+        "problem": {
+          "lead": "Tám trong 13 sinh viên làm thêm nói họ hiếm khi thấy ca trực đêm xuất hiện trên phim về trường.",
+          "bullets": [
+            "Nhóm chọn kể một ca trực qua góc nhìn người giữ chìa khóa.",
+            "Mốc chuyển cảm xúc là tiếng chuông lúc 22 giờ."
+          ]
+        },
+        "solution": {
+          "lead": "Phim dùng 12 cảnh tĩnh và một cú máy theo chân nhân vật qua hành lang.",
+          "bullets": [
+            "Nửa đầu giữ ánh sáng lạnh, nửa sau dùng đèn bàn màu hổ phách.",
+            "Tiếng động tại chỗ thay nhạc nền để giữ nhịp thở của nhân vật."
+          ]
+        },
+        "pros": {
+          "lead": "Tiếng khóa cửa nối hai mốc thời gian mà không cần thêm lời dẫn.",
+          "bullets": [
+            "Mười bảy trong 21 khán giả hiểu lý do nhân vật quay lại lớp.",
+            "Câu hỏi sau buổi chiếu kiểm tra đúng động cơ nhân vật nên phản hồi có thể dùng để sửa một cảnh cụ thể."
+          ]
+        },
+        "cons": {
+          "lead": "Bốn người tưởng cảnh hồi tưởng diễn ra ở hiện tại.",
+          "bullets": [
+            "Cảnh quay dài phụ thuộc quyền sử dụng hành lang trong hai đêm liên tiếp.",
+            "Phản hồi sau buổi chiếu chưa cho biết người xem nhận ra mốc thời gian nhờ ánh sáng hay nhờ âm thanh."
+          ]
+        },
+        "takeaway": {
+          "lead": "Chiếu thử hai bản dựng có và không có tiếng khóa cửa.",
+          "bullets": [
+            "Chuẩn bị góc máy nội cảnh và chốt giấy phép địa điểm trước khi đặt lịch diễn viên.",
+            "Giữ nguyên độ dài hai phiên bản rồi nhờ khán giả chỉ ra đúng thời điểm họ nhận ra cảnh hồi tưởng."
+          ]
+        },
         "en": {
+          "metrics": [
+            {
+              "value": "8/13",
+              "label": "Rarely see night shifts",
+              "note": "Students with part-time jobs"
+            },
+            {
+              "value": "17/21",
+              "label": "Understood the motive",
+              "note": "Test audience"
+            },
+            {
+              "value": "4",
+              "label": "Confused timelines",
+              "note": "During the flashback"
+            }
+          ],
+          "stackLayers": [
+            {
+              "step": "01",
+              "title": "Choose a viewpoint",
+              "detail": "Follow the key holder through a night shift on campus."
+            },
+            {
+              "step": "02",
+              "title": "Signal a memory",
+              "detail": "A shift in lamplight and the sound of a key mark a change of time."
+            },
+            {
+              "step": "03",
+              "title": "Test the edit",
+              "detail": "Ask why the character returns and revise the transition viewers misread."
+            }
+          ],
           "title": "After the Bell — 90-second short",
-          "problem": "Eight of 13 working students rarely saw night shifts in campus films. The team followed a key holder through the 10 pm bell.",
-          "solution": "Twelve static shots lead to a tracking shot in a hallway. Cool light gives way to amber desk lamps while location sound sets the pace.",
-          "pros": "A turning key links two timelines without narration. Seventeen of 21 viewers understood the return to class.",
-          "cons": "Four viewers mistook the flashback for the present. The long take depends on hallway access on two consecutive nights.",
-          "takeaway": "Screen cuts with and without the key sound. Plan an indoor angle and secure access before booking actors."
+          "problem": {
+            "lead": "Eight of 13 working students rarely saw night shifts in campus films.",
+            "bullets": [
+              "The team followed a key holder through the 10 pm bell.",
+              "A single action at a classroom door lets viewers enter the story without a long explanation of the night shift."
+            ]
+          },
+          "solution": {
+            "lead": "Twelve static shots lead to a tracking shot in a hallway.",
+            "bullets": [
+              "Cool light gives way to amber desk lamps while location sound sets the pace.",
+              "Placing the key sound across the cut ties two shots together even as the camera position and lighting change."
+            ]
+          },
+          "pros": {
+            "lead": "A turning key links two timelines without narration.",
+            "bullets": [
+              "Seventeen of 21 viewers understood the return to class.",
+              "Asking about motivation gave the editors a precise moment to revisit instead of a general popularity score."
+            ]
+          },
+          "cons": {
+            "lead": "Four viewers mistook the flashback for the present.",
+            "bullets": [
+              "The long take depends on hallway access on two consecutive nights.",
+              "The screening did not isolate whether light or sound helped viewers recognise the jump between time periods."
+            ]
+          },
+          "takeaway": {
+            "lead": "Screen cuts with and without the key sound.",
+            "bullets": [
+              "Plan an indoor angle and secure access before booking actors.",
+              "Keep both cuts the same length and ask viewers to mark the exact moment they recognise the flashback."
+            ]
+          }
         }
       }
     },
@@ -809,18 +2379,146 @@
   "orbit": {
     "draft": "Orbit Workshop giúp đội thi kiểm chứng nguồn trước khi nộp bài. Trong mô phỏng, 8/12 đội bỏ sót trích dẫn khi chỉ đọc PDF. Đội tìm từ khóa trên Wikipedia tiếng Việt, mở chú thích và đối chiếu với tài liệu gốc. Bản thử dùng công cụ tìm kiếm công khai của Wikipedia, chưa tự động gắn nguồn. Sau hai lượt thử, thời gian rà soát giảm từ 18 xuống 11 phút. Trong 6 tuần, nhóm dành 4 triệu đồng thử với 30 đội, dừng nếu tỷ lệ hoàn tất dưới 60%.",
     "profile": {
-      "problem": "Trong thử nghiệm mô phỏng, 8 trong 12 đội bỏ sót trích dẫn khi chỉ đọc PDF. Khi phát hiện con số đáng ngờ, người rà bài phải lần lại từng trang để tìm bản gốc.",
-      "solution": "Orbit Workshop hướng dẫn đội tìm từ khóa trên Wikipedia tiếng Việt rồi mở chú thích ngay cạnh số liệu. Người viết đối chiếu tài liệu gốc và đánh dấu câu cần sửa trước khi nộp.",
-      "pros": "Sau hai lượt thử, thời gian rà bài giảm từ 18 xuống 11 phút. Giám khảo có thể mở lại từng chú thích và kiểm tra trực tiếp cách đội đi đến kết luận.",
-      "cons": "Mẫu 12 đội còn nhỏ và chưa có nhóm đối chứng để tách hiệu ứng làm quen. Bản thử chưa tự gắn nguồn nên người viết vẫn có thể chép nhầm chú thích.",
-      "takeaway": "Chia 30 đội thành hai nhóm trong sáu tuần và đo cả thời gian lẫn số trích dẫn đúng. Nếu dưới 60% đội hoàn tất, sửa bước tìm tài liệu gốc trước khi đầu tư tính năng tự động.",
+      "metrics": [
+        {
+          "value": "8/12",
+          "label": "Đội sót trích dẫn",
+          "note": "Khi chỉ đọc bản PDF"
+        },
+        {
+          "value": "18 → 11",
+          "label": "Phút rà bài",
+          "note": "Sau hai lượt thử mô phỏng"
+        },
+        {
+          "value": "30",
+          "label": "Đội dự kiến thử",
+          "note": "Kế hoạch trong 6 tuần"
+        }
+      ],
+      "stackLayers": [
+        {
+          "step": "01",
+          "title": "Khoanh câu cần kiểm tra",
+          "detail": "Chọn một nhận định có số liệu trong bản nháp và lấy từ khóa để tra cứu."
+        },
+        {
+          "step": "02",
+          "title": "Lần theo chú thích",
+          "detail": "Tra từ khóa trên Wikipedia tiếng Việt rồi mở tài liệu gốc ở chú thích cạnh con số."
+        },
+        {
+          "step": "03",
+          "title": "Đối chiếu và sửa bài",
+          "detail": "So số liệu, năm và nhóm khảo sát với bản gốc. Sửa câu sai và ghi nguồn trước khi nộp."
+        }
+      ],
+      "problem": {
+        "lead": "Trong thử nghiệm mô phỏng, 8 trong 12 đội bỏ sót trích dẫn khi chỉ đọc PDF.",
+        "bullets": [
+          "Khi phát hiện con số đáng ngờ, người rà bài phải lần lại từng trang để tìm bản gốc.",
+          "Người viết có thể nhớ đúng con số nhưng nhầm năm khảo sát, khiến cả lập luận đổi nghĩa."
+        ]
+      },
+      "solution": {
+        "lead": "Orbit Workshop hướng dẫn đội tìm từ khóa trên Wikipedia tiếng Việt rồi mở chú thích ngay cạnh số liệu.",
+        "bullets": [
+          "Người viết đối chiếu tài liệu gốc và đánh dấu câu cần sửa trước khi nộp.",
+          "Đội giữ lại cả câu trước và sau khi sửa để người đọc biết chính xác chi tiết nào thay đổi."
+        ]
+      },
+      "pros": {
+        "lead": "Sau hai lượt thử, thời gian rà bài giảm từ 18 xuống 11 phút.",
+        "bullets": [
+          "Giám khảo có thể mở lại từng chú thích và kiểm tra trực tiếp cách đội đi đến kết luận.",
+          "Đo trên cùng một nhiệm vụ giúp người xem hình dung bảy phút tiết kiệm được dùng vào việc gì."
+        ]
+      },
+      "cons": {
+        "lead": "Mẫu 12 đội còn nhỏ và chưa có nhóm đối chứng để tách hiệu ứng làm quen.",
+        "bullets": [
+          "Bản thử chưa tự gắn nguồn nên người viết vẫn có thể chép nhầm chú thích.",
+          "Thời gian giảm chưa cho biết có bao nhiêu nguồn sai đã được phát hiện và sửa đúng."
+        ]
+      },
+      "takeaway": {
+        "lead": "Chia 30 đội thành hai nhóm trong sáu tuần và đo cả thời gian lẫn số trích dẫn đúng.",
+        "bullets": [
+          "Nếu dưới 60% đội hoàn tất, sửa bước tìm tài liệu gốc trước khi đầu tư tính năng tự động.",
+          "Đổi chéo bản nháp giữa hai nhóm và nhờ người thứ ba kiểm tra các câu hai bên đánh dấu khác nhau."
+        ]
+      },
       "en": {
+        "metrics": [
+          {
+            "value": "8/12",
+            "label": "Missed citations",
+            "note": "Teams using the PDF alone"
+          },
+          {
+            "value": "18 → 11",
+            "label": "Minutes per review",
+            "note": "After two simulated rounds"
+          },
+          {
+            "value": "30",
+            "label": "Planned pilot teams",
+            "note": "Six-week follow-up"
+          }
+        ],
+        "stackLayers": [
+          {
+            "step": "01",
+            "title": "Flag a claim",
+            "detail": "Pick a figure in the draft and note the keywords needed to check it."
+          },
+          {
+            "step": "02",
+            "title": "Follow the citation",
+            "detail": "Look up the term on Vietnamese Wikipedia and open the cited source beside the figure."
+          },
+          {
+            "step": "03",
+            "title": "Check and revise",
+            "detail": "Compare the number, year and sample. Correct the claim and cite the original before submitting."
+          }
+        ],
         "title": "Orbit Workshop — Source verification",
-        "problem": "Eight of 12 teams missed citations when reviewing PDFs alone in a simulation. Reviewers had to retrace individual pages to find the original figures.",
-        "solution": "Teams look up keywords on Vietnamese Wikipedia and open the notes beside each figure. They check the original document and flag sentences to revise.",
-        "pros": "Review time fell from 18 to 11 minutes after two trials. Judges can follow each citation and reproduce the check.",
-        "cons": "Twelve teams without a control group cannot rule out a practice effect. Manual linking still leaves room for copying the wrong note.",
-        "takeaway": "Split 30 teams into two groups over six weeks and track time and citation accuracy. If fewer than 60% finish, fix source discovery before automating links."
+        "problem": {
+          "lead": "Eight of 12 teams missed citations when reviewing PDFs alone in a simulation.",
+          "bullets": [
+            "Reviewers had to retrace individual pages to find the original figures.",
+            "A correct figure from the wrong year can change the meaning of a claim even when the arithmetic checks out."
+          ]
+        },
+        "solution": {
+          "lead": "Teams look up keywords on Vietnamese Wikipedia and open the notes beside each figure.",
+          "bullets": [
+            "They check the original document and flag sentences to revise.",
+            "Keep both versions of the sentence so a teammate can tell which claim changed and why the new source fits."
+          ]
+        },
+        "pros": {
+          "lead": "Review time fell from 18 to 11 minutes after two trials.",
+          "bullets": [
+            "Judges can follow each citation and reproduce the check.",
+            "Timing the same task gives a reviewer a way to check the claimed saving against the work actually completed."
+          ]
+        },
+        "cons": {
+          "lead": "Twelve teams without a control group cannot rule out a practice effect.",
+          "bullets": [
+            "Manual linking still leaves room for copying the wrong note.",
+            "A faster review can still miss an outdated source. Count corrected citations separately from minutes saved."
+          ]
+        },
+        "takeaway": {
+          "lead": "Split 30 teams into two groups over six weeks and track time and citation accuracy.",
+          "bullets": [
+            "If fewer than 60% finish, fix source discovery before automating links.",
+            "Swap drafts between groups and ask a third reader to resolve disagreements over which claims require correction."
+          ]
+        }
       }
     }
   }

@@ -18,25 +18,7 @@ export function eligibleBadge(value: unknown, decision: string) {
     );
   return showcaseBadge;
 }
-const profile = z.object({
-  title: z.string().optional(),
-  problem: z.string(),
-  solution: z.string(),
-  judgeHighlight: z.string().optional(),
-  pros: z.string().optional(),
-  cons: z.string().optional(),
-  takeaway: z.string(),
-});
-export const summary = profile.extend({ en: profile.optional() });
-export function clean(s: string) {
-  return s
-    .replace(/\[Chưa thấy[^\]]*\]/gi, "")
-    .replace(/https?:\/\/\S+|\S+@\S+|(?:\+?\d[ .-]?){9,}/g, "")
-    .replace(/\b\d{1,3}\s*\/\s*(?:100|5)\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 450);
-}
+export { summary, sectionText } from "./caseStudy";
 export async function entry(id: string) {
   const row = await db.judgeSubmission.findFirst({
     where: { id, revisionStatus: { not: "superseded" } },

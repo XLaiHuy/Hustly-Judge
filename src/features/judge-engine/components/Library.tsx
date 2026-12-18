@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { BookOpen, CodeXml, ChartNoAxesCombined } from "lucide-react";
 import { api, Modal, errorText, BadgeSelect, type Round } from "./common";
+import { sectionText } from "../caseStudy";
 import { SummarySections, type Profile } from "./SummarySections";
 import { useCopy } from "../i18n";
 type Item = {
@@ -98,8 +99,8 @@ export function Library({
             {round.showcasePublished
               ? t("Đã công bố · Ẩn chi tiết", "Published · Hide details")
               : t(
-                  "Đang thi · Công bố hồ sơ 4 mục",
-                  "In progress · Publish summaries",
+                  "Đang thi · Công bố hồ sơ tham khảo",
+                  "In progress · Publish case studies",
                 )}
           </button>
         )}
@@ -130,10 +131,12 @@ export function Library({
       {!current && error && <p role="alert">{t(error)}</p>}
       <div className="library">
         {visible.map((s) => {
-          const solution = t(
-            s.summary?.solution ?? "",
-            s.summary?.en?.solution ?? s.summary?.solution ?? "",
-          );
+          const solution = s.summary
+            ? t(
+                sectionText(s.summary.solution),
+                sectionText(s.summary.en?.solution ?? s.summary.solution),
+              )
+            : "";
           const Icon =
             s.round.categoryType === "Hackathon"
               ? CodeXml
@@ -185,21 +188,23 @@ export function Library({
           )}
           close={() => select("")}
         >
-          <b>
-            {current.teamName} · {label(current)}
-          </b>
-          {manage && (
-            <BadgeSelect
-              n={current.round.topN}
-              advancing={current.advancing === true}
-              value={current.badge}
-              onChange={(v) =>
-                v !== "none"
-                  ? change({ showcaseBadge: v })
-                  : change({ showcaseBadge: v }, "POST", "consent")
-              }
-            />
-          )}
+          <div className="study-actions jrow">
+            <b>
+              {current.teamName} · {label(current)}
+            </b>
+            {manage && (
+              <BadgeSelect
+                n={current.round.topN}
+                advancing={current.advancing === true}
+                value={current.badge}
+                onChange={(v) =>
+                  v !== "none"
+                    ? change({ showcaseBadge: v })
+                    : change({ showcaseBadge: v }, "POST", "consent")
+                }
+              />
+            )}
+          </div>
           {current.redacted ? (
             <p>
               {t(
@@ -247,7 +252,10 @@ export function Library({
                   )}
                 </small>
               )}
-              <SummarySections summary={current.summary} />
+              <SummarySections
+                summary={current.summary}
+                screenshot={current.screenshot}
+              />
               {post && (
                 <p>
                   {post.progressNote}{" "}

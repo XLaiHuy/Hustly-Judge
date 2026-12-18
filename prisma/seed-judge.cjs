@@ -2,6 +2,7 @@ const { randomUUID } = require("node:crypto");
 const { tfidf } = require("../src/lib/ai/nvidiaClient.ts");
 const presets = require("../src/features/judge-engine/presets.json");
 const {
+  orbit,
   hack,
   cases,
   startup,
@@ -171,6 +172,20 @@ module.exports = async (db) => {
           create: { id, ...config, quickPickToken: randomUUID() },
           update: config,
         });
+        // Update only the exact demo draft. Leave consent, grades and unrelated revisions intact.
+        if (id === "hack-2026") {
+          await tx.judgeReview.updateMany({
+            where: {
+              submission: {
+                roundId: id,
+                teamId: "seed-team-student",
+                rawText: orbit.draft,
+                revisionStatus: { not: "superseded" },
+              },
+            },
+            data: { showcaseSummaryJson: orbit.profile },
+          });
+        }
         const docs = items.map(({ problem, solution, evidence, plan }) => ({
           problem,
           solution,
@@ -322,12 +337,11 @@ module.exports = async (db) => {
             decision: advancing ? "selected_top_n" : "pending",
             showcaseBadge: s.badge || "none",
             optInShowcase: !!s.badge,
-            showcaseSummaryJson: {
+            showcaseSummaryJson: s.profile ?? {
               problem: s.problem,
               solution: s.solution,
               judgeHighlight: s.evidence,
               takeaway: s.plan,
-              ...s.profile,
             },
           };
           const twin =

@@ -3,7 +3,11 @@ import { fail } from "@/lib/session";
 import { notify } from "@/lib/notify";
 import { Prisma, type JudgeRound } from "@prisma/client";
 import { comparePool, extractEvidence } from "./evidenceEngine";
-import { aiJudgeEvaluate, probeSummary } from "./judgeOrchestrator";
+import {
+  aiJudgeEvaluate,
+  buildShowcase,
+  probeSummary,
+} from "./judgeOrchestrator";
 import { webProbe } from "./webProbe";
 import { inspectGithub } from "./githubInspector";
 import { category, flagsFor, presets, rubric, total } from "./contracts";
@@ -87,7 +91,7 @@ export async function analyzeSubmission(
     b.demoUrl ? webProbe(b.demoUrl) : null,
     b.repoUrl ? inspectGithub(b.repoUrl) : null,
   ]);
-  const [result, { refs }] = await Promise.all([
+  const [result, { refs }, showcaseSummaryJson] = await Promise.all([
     aiJudgeEvaluate(doc, criteria, round, {
       repo,
       hasDemo: Boolean(b.demoUrl),
@@ -97,6 +101,7 @@ export async function analyzeSubmission(
       slides: b.slideOrDriveUrl,
     }),
     comparePool(round.id, doc.rawText, doc.embeddingJson, false, b.teamName),
+    buildShowcase(doc.rawText),
   ]);
   const values = result.scores.map((s) => s.score);
   const flags = [];
@@ -124,6 +129,7 @@ export async function analyzeSubmission(
     ...flagsFor(flags),
     review: {
       create: {
+        showcaseSummaryJson,
         aiMode: result.mode,
         aiProvider: result.provider,
         aiModeReason: result.reason,

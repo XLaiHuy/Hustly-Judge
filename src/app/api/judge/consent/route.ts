@@ -5,14 +5,10 @@ import {
   requireJudgeAccess,
   ownsEntry,
 } from "@/features/judge-engine/accessControl";
-import {
-  eligibleBadge,
-  clean,
-  entry,
-  summary,
-} from "@/features/judge-engine/showcase";
+import { eligibleBadge, entry } from "@/features/judge-engine/showcase";
 import { label } from "@/features/judge-engine/contracts";
-import samples from "../../../../../prisma/judge-samples.json";
+import { caseStudy, summary } from "@/features/judge-engine/caseStudy";
+import { buildShowcase } from "@/features/judge-engine/judgeOrchestrator";
 import { z } from "zod";
 export function POST(req: Request) {
   return mutation(req, async (_, b) => {
@@ -22,25 +18,13 @@ export function POST(req: Request) {
     const showcaseBadge = nominate
       ? eligibleBadge(b.showcaseBadge, row.review.decision)
       : "none";
-    const d = z
-      .record(z.string(), z.string())
-      .parse(row.structuredDossierJson ?? {});
-    const previous = summary.safeParse(row.review.showcaseSummaryJson);
-    // The sample profile only describes this exact demo draft.
-    const sample =
-      row.teamId === "seed-team-student" &&
-      row.round.competitionId === "demo-1" &&
-      row.rawText.trim() === samples.orbit.draft;
-    const draft = sample
-      ? summary.parse(samples.orbit.profile)
-      : previous.success
-        ? previous.data
-        : {
-            problem: clean(d.problem || row.title),
-            solution: clean(d.solution || row.title),
-            judgeHighlight: clean(d.evidence || row.title),
-            takeaway: clean(d.plan || row.title),
-          };
+    // Preserve a complete draft for this revision. Only legacy nominations need extraction.
+    const previous = caseStudy.safeParse(row.review.showcaseSummaryJson);
+    const draft = previous.success
+      ? previous.data
+      : nominate
+        ? await buildShowcase(row.rawText)
+        : summary.safeParse(row.review.showcaseSummaryJson).data;
     const pending = nominate && row.teamConsentStatus !== "approved";
     const newlyPending = pending && row.teamConsentStatus !== "pending_team";
     const teamConsentStatus = pending

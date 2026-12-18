@@ -11,6 +11,7 @@ import {
   eligibleBadge,
   entry,
   summary,
+  sectionText,
 } from "@/features/judge-engine/showcase";
 import { label, publicLink } from "@/features/judge-engine/contracts";
 import { z } from "zod";
@@ -105,7 +106,7 @@ export function GET(req: Request) {
                 repoUrl: link(s.repoUrl),
                 slideOrDriveUrl: link(s.slideOrDriveUrl),
                 sample: s.sourceType === "public_demo",
-                summary: summary.parse(s.review?.showcaseSummaryJson),
+                summary: summary.safeParse(s.review?.showcaseSummaryJson).data,
                 screenshot: screen?.startsWith("data:image/png;base64,")
                   ? screen
                   : undefined,
@@ -192,8 +193,8 @@ export function POST(req: Request) {
             ownerId: u.id,
             title: s.title,
             description: [
-              content.problem,
-              content.solution,
+              sectionText(content.problem),
+              sectionText(content.solution),
               update?.progressNote,
             ]
               .filter(Boolean)
@@ -208,7 +209,7 @@ export function POST(req: Request) {
             roles: {
               create: {
                 title: "Contributor",
-                description: content.solution,
+                description: sectionText(content.solution),
                 needed: 1,
                 skills: "",
               },
