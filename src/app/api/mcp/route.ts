@@ -1,3 +1,7 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { current } from "@/lib/session";
+import { requireJudgeAccess } from "@/features/judge-engine/accessControl";
+import { throttle } from "@/features/judge-engine/rateLimit";
 import { z } from "zod";
 import { draft, criterion, presets } from "@/features/judge-engine/contracts";
 import { roundById } from "@/features/judge-engine/server";
@@ -43,17 +47,15 @@ async function call(name: string, args: unknown) {
   if (name === "probe_web_prototype") return webProbe(probe.parse(args).url);
   if (name === "stress_test_draft") {
     const input = draft.parse(args);
-    return stressTestDraft(
-      await roundById(input.roundId),
-      input,
-      undefined,
-      false,
-    );
+    const round = await roundById(input.roundId);
+    if (input.repoUrl && !round.allowedInputs.includes("github_repo"))
+      throw new Response(null, { status: 400 });
+    return stressTestDraft(round, input, undefined, false);
   }
   const { textOrPdfBase64, rubric } = evidence.parse(args);
   const pdf = textOrPdfBase64.replace(/^data:application\/pdf;base64,/, "");
   const doc = await extractEvidence(
-    textOrPdfBase64,
+    pdf.startsWith("JVBER") ? "" : textOrPdfBase64,
     pdf.startsWith("JVBER")
       ? new File([Buffer.from(pdf, "base64")], "input.pdf")
       : undefined,
@@ -86,6 +88,14 @@ const envelope = z.object({
   params: z.unknown().optional(),
 });
 export async function POST(req: Request) {
+  const user = await current();
+  const token = /^Bearer (\S+)$/i.exec(
+    req.headers.get("authorization") ?? "",
+  )?.[1];
+  const key = process.env.MCP_API_KEY?.trim();
+  const digest = (s: string) => createHash("sha256").update(s).digest();
+  if (!user && !(token && key && timingSafeEqual(digest(key), digest(token))))
+    return Response.json({ error: "Authentication required" }, { status: 401 });
   let id: string | number | null = null;
   const error = (code: number, message: string) =>
     Response.json({ jsonrpc: "2.0", id, error: { code, message } });
@@ -131,6 +141,24 @@ export async function POST(req: Request) {
       .parse(params);
     if (!tools.some((t) => t.name === input.name))
       return error(-32602, "Unknown tool");
+    const args = z
+      .object({
+        roundId: z.string().min(1).optional(),
+        demoUrl: z.string().optional(),
+      })
+      .parse(input.arguments);
+    if (args.roundId)
+      await requireJudgeAccess(
+        args.roundId,
+        input.name === "extract_rubric_evidence" ? "view" : "grade",
+      );
+    throttle(
+      user ? "user:" + user.id : "bearer",
+      input.name === "probe_web_prototype" ||
+        (input.name === "stress_test_draft" && args.demoUrl)
+        ? "probe"
+        : "extract",
+    );
     const result = await call(input.name, input.arguments);
     return reply({
       content: [{ type: "text", text: JSON.stringify(result) }],
@@ -138,6 +166,7 @@ export async function POST(req: Request) {
       isError: false,
     });
   } catch (e) {
+    if (e instanceof Response && e.status !== 400) return e;
     if (e instanceof z.ZodError || e instanceof Response)
       return error(-32602, "Invalid tool arguments");
     return reply({

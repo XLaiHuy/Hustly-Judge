@@ -1,5 +1,6 @@
+import { useCopy } from "../i18n";
 import { useEffect, useState } from "react";
-import { api, Tag, errorText, type Round } from "./common";
+import { api, errorText, type Round } from "./common";
 export function Upload({
   round,
   done,
@@ -7,6 +8,7 @@ export function Upload({
   round: Round;
   done: (id: string, mode: string) => void;
 }) {
+  const t = useCopy();
   const [busy, wait] = useState(false),
     [batch, setBatch] = useState(false),
     [msg, notify] = useState("");
@@ -27,7 +29,9 @@ export function Upload({
               data.set("title", file.name);
               data.set("teamName", file.name.replace(/\.[^.]+$/, ""));
             }
-            notify("Đang đối chiếu " + (i + 1) + "/" + files.length);
+            notify(
+              t("Đang đối chiếu ", "Reviewing ") + (i + 1) + "/" + files.length,
+            );
             last = await api<{ submission: { id: string }; mode: string }>(
               "judge/submissions",
               data,
@@ -42,7 +46,7 @@ export function Upload({
       }}
     >
       <label>
-        Tên đội
+        {t("Tên đội", "Team name")}
         <input
           required={!batch}
           disabled={batch}
@@ -51,7 +55,7 @@ export function Upload({
         />
       </label>
       <label>
-        Tên bài thi
+        {t("Tên bài thi", "Entry title")}
         <input
           required={!batch}
           disabled={batch}
@@ -60,7 +64,7 @@ export function Upload({
         />
       </label>
       <label>
-        PDF, DOCX, TXT · Tối đa 8 MB mỗi tệp
+        PDF, DOCX, TXT · {t("Tối đa 8 MB mỗi tệp", "Up to 8 MB per file")}
         <input
           type="file"
           multiple
@@ -70,26 +74,34 @@ export function Upload({
         />
       </label>
       <div className="xs muted">
-        Khi chọn nhiều tệp, tên tệp sẽ dùng làm tên đội và bài thi.
+        {t(
+          "Khi chọn nhiều tệp, tên tệp sẽ dùng làm tên đội và bài thi.",
+          "For batch uploads, file names become team and entry names.",
+        )}
       </div>
       <label>
-        Hoặc dán văn bản
+        {t("Hoặc dán văn bản", "Or paste text")}
         <textarea rows={5} name="text" />
       </label>
       <label>
-        Link demo
+        {t("Link demo", "Demo URL")}
         <input type="url" name="demoUrl" placeholder="https://…" />
       </label>
+
       {round.allowedInputs.includes("github_repo") && (
         <label>
-          GitHub công khai
-          <input type="url" name="repoUrl" placeholder="https://github.com/…" />
+          GitHub
+          <input type="url" name="repoUrl" />
         </label>
       )}
-      <span role="status">{msg}</span>
-      <button className="btn btn-brand" disabled={busy}>
-        Nạp bài và đối chiếu
+      <label>
+        Slide / Drive
+        <input type="url" name="slideOrDriveUrl" />
+      </label>
+      <button className="primary" disabled={busy}>
+        {t("Nhập bài", "Import")}
       </button>
+      {t(msg)}
     </form>
   );
 }
@@ -99,70 +111,91 @@ type Stat = {
   affectedCount: number;
   totalChecked: number;
 };
-export function Heatmap({ roundId }: { roundId: string }) {
-  const [rows, set] = useState<Stat[]>(),
-    [msg, notify] = useState(""),
-    [draft, save] = useState<{ id: string; message: string }>(),
-    [busy, wait] = useState(false);
+export function Heatmap({ round, manage }: { round: Round; manage: boolean }) {
+  const t = useCopy(),
+    [stats, set] = useState<Stat[]>([]),
+    [msg, tell] = useState(""),
+    [text, edit] = useState(""),
+    [id, draft] = useState(""),
+    [scope, select] = useState("all_teams");
+  const roundId = round.id;
   useEffect(() => {
     api<{ stats: Stat[] }>("judge/heatmap?roundId=" + roundId)
-      .then((v) => set(v.stats))
-      .catch((e) => notify(errorText(e)));
+      .then((r) => set(r.stats))
+      .catch((e) => tell(errorText(e)));
   }, [roundId]);
   return (
-    <div className="stack">
-      {rows?.map((s) => {
-        const pct = Math.round((100 * s.affectedCount) / s.totalChecked);
-        return (
-          <div key={s.criterionName} className="log-box">
-            <div>
-              <strong className="xs">{s.criterionName}</strong>
-              <div className="xs muted">{s.issueSummary}</div>
-            </div>
-            <Tag tone={pct > 50 ? "err" : "warn"}>
-              {pct}% · {s.affectedCount}/{s.totalChecked} đội
-            </Tag>
-            <div className="bar-track">
-              <div
-                className="bar-fill"
-                style={{
-                  width: pct + "%",
-                  background: pct > 50 ? "var(--red)" : "var(--amber)",
-                }}
-              />
-            </div>
-          </div>
-        );
-      })}
-      {rows && !rows.length && "Cần ít nhất 5 đội độc lập để mở thống kê."}
-      {draft && <p>{draft.message}</p>}
-      {msg && <span role="status">{msg}</span>}
-      {!!rows?.length && (
-        <button
-          className="btn btn-brand"
-          id="draftAnnBtn"
-          disabled={busy || msg === "Đã đăng lên Pool"}
-          onClick={async () => {
-            wait(true);
-            try {
-              const a = await api<{ id: string; message: string }>(
-                "judge/heatmap",
-                { roundId, publishId: draft?.id },
-              );
-              notify(
-                draft ? "Đã đăng lên Pool" : "Đã lưu nháp, chỉ BTC xem được",
-              );
-              save(a);
-            } catch (e) {
-              notify(errorText(e));
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          {draft ? "Đăng lên Pool" : "Soạn nhắc chung ra /pool"}
-        </button>
+    <>
+      {!stats.length && (
+        <p>
+          {t(
+            "Chưa có lỗi chung của ít nhất 5 đội.",
+            "No issue shared by at least 5 teams.",
+          )}
+        </p>
       )}
-    </div>
+      {stats.map((s, i) => (
+        <p key={i}>
+          {t(s.criterionName)} · {s.affectedCount}/{s.totalChecked} ·{" "}
+          {t(s.issueSummary)}
+        </p>
+      ))}
+      {manage && stats.length > 0 && (
+        <>
+          {!id ? (
+            <button
+              onClick={() =>
+                api<{ id: string; message: string }>("judge/heatmap", {
+                  roundId,
+                })
+                  .then((a) => {
+                    draft(a.id);
+                    edit(a.message);
+                  })
+                  .catch((e) => tell(errorText(e)))
+              }
+            >
+              {t("Soạn thông báo", "Draft announcement")}
+            </button>
+          ) : (
+            <>
+              <textarea value={text} onChange={(e) => edit(e.target.value)} />
+              <select value={scope} onChange={(e) => select(e.target.value)}>
+                {[
+                  "all_teams",
+                  "approved_teams",
+                  "advancing_teams",
+                  "round_submitters",
+                ].map((x) => (
+                  <option key={x} value={x}>
+                    {t(x)}
+                    {x === "round_submitters" ? " · " + t(round.name) : ""}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() =>
+                  api<{ recipientCount: number }>("judge/heatmap", {
+                    roundId,
+                    publishId: id,
+                    message: text,
+                    audienceScope: scope,
+                    targetRoundId: round.competitionRoundId,
+                  })
+                    .then((a) => {
+                      draft("");
+                      tell(a.recipientCount + " " + t("recipients"));
+                    })
+                    .catch((e) => tell(errorText(e)))
+                }
+              >
+                {t("Gửi thông báo", "Send announcement")}
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {t(msg)}
+    </>
   );
 }

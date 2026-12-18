@@ -21,6 +21,17 @@ export default async function Page({ params }: Params) {
   const submissions = mine
     ? await db.submission.findMany({
         where: { teamId: mine.id },
+        include: {
+          judgeSubmission: {
+            select: {
+              id: true,
+              teamConsentStatus: true,
+              review: {
+                select: { showcaseSummaryJson: true, showcaseBadge: true },
+              },
+            },
+          },
+        },
         orderBy: { createdAt: "desc" },
       })
     : [];
@@ -30,7 +41,12 @@ export default async function Page({ params }: Params) {
     orderBy: { createdAt: "desc" },
   });
   const news = await db.announcement.findMany({
-    where: { competitionId, NOT: { round: { startsWith: "judge-draft/" } } },
+    omit: { recipientIds: true },
+    where: {
+      competitionId,
+      recipientIds: { has: u?.id ?? "" },
+      NOT: { round: { startsWith: "judge-draft/" } },
+    },
     orderBy: { createdAt: "desc" },
   });
   const matches = await db.match.findMany({
@@ -39,7 +55,16 @@ export default async function Page({ params }: Params) {
   });
   return (
     <Pool
-      {...{ c, submissions, topics, news, matches }}
+      {...{
+        c,
+        submissions,
+        topics,
+        news: news.map((n) => ({
+          ...n,
+          readers: u && n.readers.includes(u.id) ? [u.id] : [],
+        })),
+        matches,
+      }}
       teams={teams.map((t) => ({
         ...t,
         application: t.members.some((m) => m.userId === u?.id)

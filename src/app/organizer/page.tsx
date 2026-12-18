@@ -20,7 +20,7 @@ export default async function Page() {
         <T s={"Organizer Dashboard"} />
       </h1>
       <a className="btn alt" href={judge.route}>
-        Judge Desk →
+        <T s={"Judge Desk"} /> →
       </a>
       {u.role === "ORGANIZER" && (
         <a className="btn" href="/create-competition">

@@ -1,6 +1,7 @@
 import { featureSlot } from "./feature-slot";
 import { JudgeBanner, JudgePanel } from "./judge-engine/components/Slots";
-import { PreFlight, Library } from "./judge-engine/components/Student";
+import { Library } from "./judge-engine/components/Library";
+import { PreFlight } from "./judge-engine/components/Student";
 import { Desk } from "./judge-engine/components/JudgeDesk";
 export type Context = { competitionId: string };
 export const judge = {

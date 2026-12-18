@@ -1,21 +1,28 @@
+import { requireJudgeAccess } from "@/features/judge-engine/accessControl";
 import { db } from "@/lib/db";
 import { body, fail, handle } from "@/lib/session";
 import { picks } from "@/features/judge-engine/contracts";
 type Context = { params: Promise<{ token: string }> };
 const select = { name: true, quickPicksJson: true };
-export function GET(_: Request, { params }: Context) {
-  return handle(
-    async () =>
-      (await db.judgeRound.findUnique({
-        where: { quickPickToken: (await params).token },
-        select,
-      })) ?? fail("Liên kết hết hạn", 404),
+async function check(ctx: Context) {
+  const quickPickToken = (await ctx.params).token;
+  const r =
+    (await db.judgeRound.findUnique({
+      where: { quickPickToken },
+      select: { id: true },
+    })) ?? fail("Round not found", 404);
+  await requireJudgeAccess(r.id, "manage");
+  return r;
+}
+export function GET(_: Request, ctx: Context) {
+  return handle(async () =>
+    db.judgeRound.findUniqueOrThrow({ where: await check(ctx), select }),
   );
 }
-export function PATCH(req: Request, { params }: Context) {
+export function PATCH(req: Request, ctx: Context) {
   return handle(async () =>
     db.judgeRound.update({
-      where: { quickPickToken: (await params).token },
+      where: await check(ctx),
       data: { quickPicksJson: picks.parse((await body(req)).quickPicks) },
       select,
     }),

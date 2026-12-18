@@ -92,22 +92,12 @@ try {
     .getByRole("heading", { name: team + " topic", exact: true })
     .waitFor();
   await click("Rounds & submit");
-  await field("Submission link", "https://example.org/work");
-  await field("Summary", team + " revision");
-  const revision = page
-    .locator("section .panel")
-    .getByText(team + " revision", { exact: true });
-  const submitted = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/competitions/demo-1/teams") &&
-      response.request().method() === "POST",
+  assert.ok(
+    await page
+      .getByRole("button", { name: "Official submission" })
+      .isDisabled(),
   );
-  await click("Submit revision");
-  assert.ok((await submitted).ok());
-  await revision.waitFor();
-  await page.reload();
-  await revision.waitFor();
-  console.log("Phase 2 OK");
+  console.log("Pending registration is blocked");
   const org = await browser.newPage({ baseURL: url });
   org.setDefaultTimeout(8000);
   const api = async (ctx, path, data, method = "POST", expected = 200) => {
@@ -178,23 +168,51 @@ try {
   const entry = org.locator("section").filter({ hasText: team }).first();
   await entry.getByText("Approve", { exact: true }).click();
   await entry.getByText(team + " · Approved", { exact: true }).waitFor();
+  await page.reload();
+  await click("Official submission");
+  await field("Summary", team + " revision");
+  await field("Public slides / Drive", "https://example.org/work");
+  const submitted = page.waitForResponse(
+    (r) => r.url().endsWith("/teams") && r.request().method() === "POST",
+  );
+  await click("Confirm submission");
+  assert.ok((await submitted).ok());
+  await org.reload();
   await org.getByText("Submissions & Judging").click();
-  await entry.getByLabel("Score (0–100)").fill("93");
-  await entry.getByLabel("Judge Feedback").fill("Excellent");
-  await entry.getByText("Save score").click();
-  await entry.getByText("Score 93", { exact: false }).waitFor();
+  await entry.getByText("Open on Judge Desk").waitFor();
+  const reviewed = (
+    await api(
+      org,
+      "judge/submissions?roundId=hack-2026&search=" + encodeURIComponent(team),
+      undefined,
+      "GET",
+    )
+  ).submissions.find((x) => x.teamName === team);
+  await api(
+    org,
+    "judge/evaluate",
+    {
+      submissionId: reviewed.id,
+      scores: [5, 4, 5, 4, 5],
+      decision: "selected_top_n",
+      feedback: "Excellent",
+    },
+    "PATCH",
+  );
+  await org.reload();
   await org.getByText("Advancing Teams").click();
-  await entry.getByText("Mark Advancing").click();
-  await entry.getByText("Advancing", { exact: false }).waitFor();
+  await entry.getByText("Score 93", { exact: false }).waitFor();
   await action({ action: "announce", message: team + " notice" });
   await org.getByText("Prizes & Certificates").click();
   await entry.getByLabel("Award").selectOption("Finalist");
   await entry.getByText("Issue certificate").click();
   await entry.getByText(team + " · Finalist").waitFor();
   await go("/competition/demo-1/pool#1");
+  await page.getByRole("button", { name: /Version history/ }).click();
   await see("Score 93");
   await see("Advancing");
-  await click("Thông báo");
+  await page.keyboard.press("Escape");
+  await click("Announcements");
   await see(team + " notice");
   await click("Notifications");
   await see("Orbit AI Challenge 2026 · Finalist");
@@ -316,7 +334,7 @@ try {
     );
   }
   await guest.goto("/c/demo-1");
-  await guest.getByRole("link", { name: "Soi bài trước khi nộp →" }).click();
+  await guest.getByRole("link", { name: "Review your draft →" }).click();
   await guest.waitForURL("**/competition/demo-1/pool?tab=rounds");
   await guest.locator(".stu-split").waitFor();
   const health = await api(guest, "feature/health", undefined, "GET");
@@ -408,6 +426,7 @@ try {
     "POST",
     403,
   );
+  await api(org, "judge/sync", { action: "reopen", submissionId: reviewed.id });
   const sample = await api(page, "competitions/demo-1", undefined, "GET");
   await api(page, "competitions/demo-1/teams", {
     action: "submit",

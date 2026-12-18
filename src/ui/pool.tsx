@@ -7,10 +7,11 @@ import { judge } from "@/features/registry";
 import { useSearchParams } from "next/navigation";
 import { Modal, send, useForm } from "./fields";
 import { skills } from "@/lib/options";
-import { Upload } from "./apply";
+
 function Clock({ end }: { end: Date }) {
   const [left, set] = useState(0);
   useEffect(() => {
+    set(Math.max(0, Math.floor((+new Date(end) - Date.now()) / 1000)));
     const timer = setInterval(
       () => set(Math.max(0, Math.floor((+new Date(end) - Date.now()) / 1000))),
       1000,
@@ -42,27 +43,24 @@ export default function Pool({
     requestedTab === "rounds" || requestedTab === "judge-stress-test" ? 1 : 0;
   const [tab, set] = useState(initialTab),
     [modal, open] = useState("");
-  const { v, change, run, alert, field, multi } = useForm({
+  const { v, run, alert, field, multi } = useForm({
     ...user?.profile,
     ...matches.find((x: any) => x.userId === user?.id)?.info,
     cover: "",
     sort: "Recommended",
     category: "Rules Q&A",
   });
-  const [showcaseCount, setShowcaseCount] = useState(0);
+  const [roundId, selectRound] = useState(c.rounds[0]?.id);
   useEffect(() => {
-    if (tab !== 1) return;
-    const controller = new AbortController();
-    fetch(
-      "/api/judge/submissions?showcase=1&competitionId=" +
-        encodeURIComponent(c.id),
-      { signal: controller.signal },
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => setShowcaseCount(data?.items?.length ?? 0))
-      .catch(() => {});
-    return () => controller.abort();
-  }, [tab, c.id]);
+    if (location.hash === "#consent") {
+      const pending = submissions.find(
+        (s: any) =>
+          s.revisionStatus !== "superseded" &&
+          s.judgeSubmission?.teamConsentStatus === "pending_team",
+      );
+      if (pending) selectRound(pending.roundId);
+    }
+  }, [submissions]);
   const path = "competitions/" + c.id + "/teams";
   const act = (action: string, data: any = {}) =>
     run(async () => {
@@ -123,14 +121,7 @@ export default function Pool({
     "Rounds & submit",
     "Announcements",
     "Discussion",
-    "Thư viện bài làm",
-  ];
-  const poolTabs = [
-    "Tìm đội",
-    "Rounds & submit",
-    "Thông báo",
-    "Thảo luận",
-    "Thư viện bài làm",
+    "Project library",
   ];
   const switchTab = (i: number) => {
     set(i);
@@ -142,7 +133,7 @@ export default function Pool({
         <T s={"← Event page"} />
       </a>
       <h1>{c.title}</h1>
-      {tab !== 1 && <Tabs index={tab} onChange={switchTab} names={names} />}
+      <Tabs index={tab} onChange={switchTab} names={names} />
       {!modal && alert}
       {tab === 0 && (
         <>
@@ -321,79 +312,33 @@ export default function Pool({
         </>
       )}
       {tab === 1 && (
-        <ol className="row flex-wrap">
-          {c.rounds.map((r: any, i: number) => (
-            <li key={r.id}>
+        <section className="judge">
+          <div className="jrow">
+            {c.rounds.map((r: any) => (
               <button
-                className={"chip " + (phase(r) === "Ongoing" ? "chosen" : "")}
-                onClick={() => document.getElementById(r.id)?.scrollIntoView()}
+                key={r.id}
+                className={r.id === roundId ? "selected" : ""}
+                onClick={() => selectRound(r.id)}
               >
-                {i + 1} · <T s={r.name} /> / <T s={phase(r)} />
+                <T s={r.name} /> · <T s={phase(r)} />{" "}
+                {phase(r) === "Ongoing" && <Clock end={r.deadline} />}
               </button>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </div>
+          {c.rounds
+            .filter((r: any) => r.id === roundId)
+            .map((r: any) => (
+              <judge.PreFlight
+                key={r.id}
+                competitionId={c.id}
+                real={r}
+                active={phase(r) === "Ongoing"}
+                status={mine?.application?.status}
+                history={submissions.filter((s: any) => s.roundId === r.id)}
+              />
+            ))}
+        </section>
       )}
-      {tab === 1 &&
-        c.rounds.map((r: any, i: number) => {
-          const status = phase(r);
-          return (
-            <section id={r.id} key={r.id} className="panel stack">
-              <h2>
-                {i + 1} · <T s={r.name} /> · <T s={status} />
-              </h2>
-              {r.description}
-              <p>
-                <T s={"Round rules ·"} /> <T s={r.rules} />
-              </p>
-              {status === "Ongoing" && (
-                <>
-                  <Clock end={r.deadline} />
-                  {mine?.application &&
-                    mine.application.status !== "Rejected" && (
-                      <>
-                        {field(r.id + "link", "Submission link", "url")}
-                        <Upload
-                          label="Upload PDF, PPTX, DOCX or ZIP"
-                          onChange={(x: string) => change(r.id + "file", x)}
-                        />
-                        {field(r.id + "notes", "Summary", "textarea")}
-                        <button
-                          className="btn"
-                          onClick={() =>
-                            act("submit", {
-                              roundId: r.id,
-                              link: v[r.id + "link"],
-                              file: v[r.id + "file"],
-                              notes: v[r.id + "notes"],
-                            })
-                          }
-                        >
-                          <T s={"Submit revision"} />
-                        </button>
-                      </>
-                    )}
-                </>
-              )}
-              {submissions
-                .filter((s: any) => s.roundId === r.id)
-                .map((s: any) => (
-                  <div key={s.id} className="panel">
-                    {new Date(s.createdAt).toISOString()} ·{" "}
-                    {s.link && <a href={s.link}>{s.link}</a>}{" "}
-                    {s.file && (
-                      <a download href={s.file}>
-                        <T s={"Download"} />
-                      </a>
-                    )}
-                    <p>{s.notes}</p>
-                    <T s={"Score"} /> {s.score ?? "—"} · {s.feedback}{" "}
-                    {s.advancing && <T s={"Advancing"} />}
-                  </div>
-                ))}
-            </section>
-          );
-        })}
       {tab === 2 && (
         <>
           {unread > 0 && (
@@ -405,8 +350,9 @@ export default function Pool({
           {news.map((n: any) => (
             <section className="panel" key={n.id}>
               <strong>
-                {!n.readers.includes(user?.id) && "● Unread · "}
-                <T s={n.round} />
+                {!n.readers.includes(user?.id) &&
+                  "● " + localize("Unread") + " · "}
+                <T s={n.audienceScope} /> · <T s={n.round} />
               </strong>
               <p>{n.message}</p>
             </section>
@@ -466,30 +412,5 @@ export default function Pool({
       {tab === 4 && <judge.Tab competitionId={c.id} />}
     </div>
   );
-  return (
-    <main>
-      {tab === 1 && (
-        <judge.PreFlight competitionId={c.id}>
-          <div className="pool-tabs">
-            {poolTabs.map((name, i) => (
-              <button
-                key={name}
-                className={"pool-tab" + (i === tab ? " active" : "")}
-                aria-current={i === tab ? "page" : undefined}
-                onClick={() => switchTab(i)}
-              >
-                {name}
-                {i === 4 && (
-                  <span className="tab-count" id="libCountBadge">
-                    {showcaseCount}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </judge.PreFlight>
-      )}
-      {content}
-    </main>
-  );
+  return <main>{content}</main>;
 }

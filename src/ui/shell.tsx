@@ -18,6 +18,7 @@ export function Shell({
   notes: initialNotes,
   demo,
   canManage,
+  deskIds,
 }: any) {
   const [notes, setNotes] = useState<any[]>(initialNotes);
   const path = usePathname();
@@ -108,11 +109,23 @@ export function Shell({
     if (!user?.settings?.lang && localStorage.lang === "vi")
       change("lang", "VI");
   }, [user]);
+  const [selected, setSelected] = useState("");
+  useEffect(() => {
+    setSelected(
+      path.match(
+        /^\/(?:competition|c|organizer\/competitions)\/([^/]+)/,
+      )?.[1] ??
+        (path === "/organizer/judge-desk"
+          ? new URLSearchParams(location.search).get("competitionId") ||
+            deskIds[0]
+          : ""),
+    );
+  }, [path, deskIds]);
   const role = user?.role === "ORGANIZER" ? "Organizer" : "Student";
   return (
     <Language.Provider value={vi}>
       <Demo.Provider value={{ vi, role, user, demo, t }}>
-        <div className={path === "/" ? "wash" : ""}>
+        <div>
           <header className="platform-header">
             <Link className="logo row" href="/">
               <svg
@@ -144,8 +157,31 @@ export function Shell({
                   {label}
                 </Link>
               ))}
+              {deskIds.length > 0 && (
+                <a href="/organizer/judge-desk">{t("Judge Desk")}</a>
+              )}
             </nav>
             <div className="row controls">
+              {selected && deskIds.includes(selected) && (
+                <div className="switch-role">
+                  <a
+                    aria-current={
+                      path.startsWith("/organizer/") ? "page" : undefined
+                    }
+                    href={"/organizer/judge-desk?competitionId=" + selected}
+                  >
+                    {vi ? "BTC" : "Host"}
+                  </a>
+                  <a
+                    aria-current={
+                      !path.startsWith("/organizer/") ? "page" : undefined
+                    }
+                    href={"/competition/" + selected + "/pool?tab=rounds"}
+                  >
+                    {vi ? "Thí sinh" : "Student"}
+                  </a>
+                </div>
+              )}
               {user && (
                 <a className="host-btn row" href="/create-competition">
                   <Trophy size={16} />
@@ -187,7 +223,7 @@ export function Shell({
                   })
                 }
               >
-                {vi ? "VI" : "EN"}
+                {vi ? "VI / EN" : "EN / VI"}
               </button>
               {user && (
                 <button
@@ -213,9 +249,7 @@ export function Shell({
                   {canManage && (
                     <>
                       <a href="/organizer">{t("Organizer Dashboard")}</a>
-                      <a href="/organizer/judge-desk">
-                        Bàn chấm thi (Judge Desk)
-                      </a>
+                      <a href="/organizer/judge-desk">{t("Judge Desk")}</a>
                     </>
                   )}
                   <button

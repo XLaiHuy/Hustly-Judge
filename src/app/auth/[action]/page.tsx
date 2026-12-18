@@ -12,6 +12,10 @@ export default function Auth() {
   function submit(role?: string) {
     run(async () => {
       await send("auth/" + (role ? "demo" : action), role ? { role } : v);
+      if (role === "echo") {
+        location.assign("/competition/demo-1/pool?tab=rounds#consent");
+        return;
+      }
       const dest = new URL(
         new URLSearchParams(location.search).get("callbackUrl") || "/",
         location.origin,
@@ -50,7 +54,7 @@ export default function Auth() {
         </a>
         {!signup &&
           demo &&
-          ["Student", "Organizer"].map((x) => (
+          ["Student", "Organizer", "Judge", "Echo"].map((x) => (
             <button
               key={x}
               type="button"
@@ -58,7 +62,15 @@ export default function Auth() {
               disabled={busy}
               onClick={() => submit(x.toLowerCase())}
             >
-              <T s={"Quick Demo Login:"} /> <T s={x} />
+              {x === "Echo" ? (
+                <T s="Team Echo demo" />
+              ) : x === "Judge" ? (
+                <T s="Judge demo" />
+              ) : (
+                <>
+                  <T s={"Quick Demo Login:"} /> <T s={x} />
+                </>
+              )}
             </button>
           ))}
       </form>

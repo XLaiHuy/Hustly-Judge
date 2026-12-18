@@ -29,6 +29,25 @@ export default async function Layout({
       !!(await db.competitionMemberAccess.count({
         where: { userId: user.id },
       })));
+  const deskIds = user
+    ? (
+        await db.competition.findMany({
+          where: {
+            OR: [
+              { ownerId: user.id },
+              {
+                access: {
+                  some: { userId: user.id, role: { in: ["ADMIN", "JUDGE"] } },
+                },
+              },
+            ],
+            status: { not: "DRAFT" },
+          },
+          select: { id: true },
+          orderBy: { id: "asc" },
+        })
+      ).map((c) => c.id)
+    : [];
   const notes = user
     ? await db.notification.findMany({
         where: { userId: user.id, inApp: true },
@@ -42,6 +61,7 @@ export default async function Layout({
         <Shell
           user={user}
           notes={notes}
+          deskIds={deskIds}
           canManage={canManage}
           demo={process.env.DEMO_LOGIN === "true"}
         >

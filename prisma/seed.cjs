@@ -6,11 +6,11 @@ const rows = [
     "Saigon Innovation Lab",
     "Hackathon",
     "Technology & Engineering",
-    "Build a multilingual study partner that turns lecture notes into practice questions.",
+    "Build a working AI tool for a campus problem. Demonstrate a task with public or synthetic data.",
     6,
   ],
   [
-    "The Green Shift • Business Case 2026",
+    "The Green Shift · Business Case",
     "Delta Business School",
     "Case Competition",
     "Business & Economics",
@@ -18,11 +18,11 @@ const rows = [
     4,
   ],
   [
-    "Launchpad Vietnam • Startup Pitch",
+    "Launchpad Vietnam · Startup Pitch",
     "Founders Circle",
     "Pitch / Startup",
     "Business & Economics",
-    "Pitch an accessible financial tool for student founders.",
+    "Show how a paid pilot can grow into a sustainable business.",
     11,
   ],
   [
@@ -34,24 +34,24 @@ const rows = [
     15,
   ],
   [
-    "Pixel Sprint",
-    "Design Collective",
-    "Hackathon",
-    "Graphic & UI Design",
-    "Prototype a more accessible public transit map.",
-    -6,
-  ],
-  [
-    "Future Cities Forum",
+    "Saigon Policy Forum · MUN",
     "Metro Academy",
     "Debate / MUN",
     "Policy & Society",
-    "Debate a proposal for shared urban spaces.",
-    -45,
+    "Negotiate a measurable city policy with a coalition and a budget.",
+    17,
+  ],
+  [
+    "Hustly Design & Film Jam",
+    "Design Collective",
+    "Thiết kế / Sáng tạo",
+    "Graphic & UI Design",
+    "Tell a local story through an accessible experience, identity or short film.",
+    20,
   ],
 ];
 async function seed() {
-  for (const role of ["STUDENT", "ORGANIZER"]) {
+  for (const role of ["STUDENT", "ORGANIZER", "JUDGE"]) {
     const id = "demo-" + role.toLowerCase();
     await db.user.upsert({
       where: { id },
@@ -93,7 +93,7 @@ async function seed() {
     };
     await db.competition.upsert({
       where: { id },
-      update: { ownerId },
+      update: data,
       create: {
         ...data,
         rounds: {
@@ -108,40 +108,61 @@ async function seed() {
       },
     });
   }
-  await db.competition.upsert({
-    where: { id: "demo-draft" },
-    update: {},
-    create: {
-      id: "demo-draft",
-      ownerId,
-      title: "Campus Sprint",
-      host: "Orbit Lab",
-      description: "Build a campus tool",
-      category: "Technology & Engineering",
-      type: "Hackathon",
-      location: "Online",
-      hostType: "Community",
-      audience: "Everyone",
-      deadline: new Date(Date.now() + 864000000),
-      prize: "",
-      status: "DRAFT",
-    },
-  });
+  const drafts =
+    process.env.JUDGE_TEST === "1"
+      ? ["demo-draft", "qa-film", "qa-privacy"]
+      : ["demo-draft"];
+  for (const id of drafts)
+    await db.competition.upsert({
+      where: { id },
+      update: {},
+      create: {
+        id,
+        ...(id.startsWith("qa-")
+          ? {
+              rounds: {
+                create: {
+                  name: "Round 1",
+                  deadline: new Date(Date.now() + 864000000),
+                },
+              },
+            }
+          : {}),
+        ownerId,
+        title: "Campus Sprint",
+        host: "Orbit Lab",
+        description: "Build a campus tool",
+        category: "Technology & Engineering",
+        type: "Hackathon",
+        location: "Online",
+        hostType: "Community",
+        audience: "Everyone",
+        deadline: new Date(Date.now() + 864000000),
+        prize: "",
+        status: "DRAFT",
+      },
+    });
   for (let i = 0; i < rows.length; i++) {
     const id = "demo-" + (i + 1);
     const sample = await db.competition.findUniqueOrThrow({ where: { id } });
     await db.round.updateMany({
-      where: { competitionId: id, name: "Final presentation", start: null },
-      data: { start: sample.deadline },
+      where: {
+        competitionId: id,
+        name: { in: ["Final presentation", "Round 2 — Final"] },
+      },
+      data: {
+        start: sample.deadline,
+        deadline: new Date(+sample.deadline + 21 * 86400000),
+      },
     });
     const c = await db.competition.findUnique({ where: { id } });
-    if (!Object.keys(c.info).length)
+    if (!Object.keys(c.info).length || i >= 4)
       await db.competition.update({
         where: { id },
         data: {
           info: {
             format: i % 3 === 2 ? "Online" : "Offline",
-            sub: ["AI", "Strategy", "Finance", "Data", "UX", "Debate"][i],
+            sub: ["AI", "Strategy", "Finance", "Data", "Debate", "UX"][i],
             min: 1,
             max: 5,
             template: "Team competition",
@@ -150,6 +171,27 @@ async function seed() {
       });
   }
   await require("./discovery.cjs")(db);
+  const student = { competitionId: "demo-1", userId: "demo-student" };
+  const member = await db.teamMember.findUnique({
+    where: { competitionId_userId: student },
+  });
+  if (!member) {
+    await db.team.create({
+      data: {
+        id: "seed-team-student",
+        ...student,
+        name: "Orbit Workshop",
+        skills: [],
+        members: { create: student },
+        application: { create: { status: "Approved", responses: {} } },
+      },
+    });
+  } else if (member.teamId === "seed-team-student") {
+    await db.application.update({
+      where: { teamId: member.teamId },
+      data: { status: "Approved" },
+    });
+  }
   await require("./seed-judge.cjs")(db);
   console.log("Competitions:", await db.competition.count());
 }

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 const base = process.env.BASE_URL || "http://127.0.0.1:3246";
-if (new URL(base).hostname !== "127.0.0.1" || !process.env.JUDGE_TEST)
-  throw Error("Use JUDGE_TEST=1 with a disposable loopback server");
+if (new URL(base).hostname !== "127.0.0.1" || process.env.JUDGE_TEST !== "1")
+  throw Error("Disposable local server required");
 const headers = { "content-type": "application/json" };
-async function api(path, data, method = "POST") {
+async function api(path, data) {
   const r = await fetch(base + "/api/" + path, {
-    method,
+    method: data ? "POST" : "GET",
     headers,
     body: JSON.stringify(data),
   });
@@ -15,54 +15,42 @@ async function api(path, data, method = "POST") {
   return r.json();
 }
 await api("auth/demo", { role: "organizer" });
+const competitionId = "qa-privacy";
+const current = (await api("judge/rounds?competitionId=" + competitionId))
+  .round;
 const { round } = await api("judge/rounds", {
-  competitionId: "demo-3",
-  name: "Anonymous threshold QA",
+  competitionId,
+  roundId: current?.id,
   preset: "Hackathon",
 });
-const draftText = "Khảo sát câu lạc bộ về bài nộp PDF và mentor";
 const roundId = round.id;
 for (const n of [1, 2, 2, 3, 4, 5, 6]) {
-  const { submission } = await api("judge/submissions", {
+  await api("judge/submissions", {
     roundId,
-    teamName: "Test " + n,
-    title: "Threshold sample",
-    text: draftText,
+    teamName: "Independent " + n,
+    title: "Example",
+    text: "XYZ",
   });
-  await api(
-    "judge/evaluate",
-    {
-      submissionId: submission.id,
-      decision: "pending",
-      feedback: "QA",
-      scores: [3, 3, 3, 3, 3],
-      optInShowcase: true,
-    },
-    "PATCH",
-  );
-  const { similarity } = await api("judge/stress-test", {
-    roundId,
-    draftText,
-    poolCount: 200,
-  });
-  assert.equal(similarity.count, n);
-  assert.equal(similarity.locked, n < 5);
-  assert.equal(similarity.percent, n < 5 ? undefined : 100);
-  const heat = await api("judge/heatmap?roundId=" + roundId, undefined, "GET");
+  const heat = await api("judge/heatmap?roundId=" + roundId);
+  assert.ok(heat.stats.every((x) => x.affectedCount >= 5));
   assert.equal(heat.locked, n < 5);
-  console.log(
-    "Distinct teams",
-    n,
-    "locked",
-    similarity.locked,
-    "heatmap",
-    heat.stats.length,
-  );
+  const run = await api("judge/stress-test", {
+    roundId,
+    draftText: "XYZ",
+    poolCount: 99,
+  });
+  assert.equal(run.similarity.locked, true);
+  assert.equal(run.similarity.percent, undefined);
+  assert.ok(!JSON.stringify(run).includes("Independent"));
 }
 const a = await api("judge/heatmap", { roundId });
-const page = async () =>
-  await (await fetch(base + "/competition/demo-3/pool")).text();
-assert.ok(!(await page()).includes(a.id));
-await api("judge/heatmap", { roundId, publishId: a.id });
-assert.ok((await page()).includes(a.id));
-console.log("Private draft and explicit publication OK");
+assert.match(a.round, /^judge-draft/);
+const published = await api("judge/heatmap", {
+  roundId,
+  publishId: a.id,
+  audienceScope: "approved_teams",
+});
+assert.equal(published.recipientCount, 0);
+const page = await (await fetch(base + "/competition/qa-privacy/pool")).text();
+assert.ok(!page.includes(a.id));
+console.log("Distinct teams, private drafts and audience isolation OK");

@@ -200,14 +200,14 @@ module.exports = async function discovery(db) {
   }
   for (const id of [userId, organizer]) {
     for (const [i, message] of [
-      "Pixel Sprint • Đã công bố đề thi vòng thiết kế",
+      "Saigon Policy Forum · Đã công bố chủ đề tranh biện",
       "Lịch của Orbit AI Challenge 2026 đã thay đổi",
       "The Green Shift • Cập nhật thể lệ và các mốc thời gian",
     ].entries()) {
       const dedupe = "discovery-" + id + i;
       await db.notification.upsert({
         where: { dedupe },
-        update: {},
+        update: {message},
         create: {
           userId: id,
           message,

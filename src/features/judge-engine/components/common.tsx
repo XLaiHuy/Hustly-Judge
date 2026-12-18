@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useRef, useId, type ReactNode } from "react";
 import type { Rubric, PickList, Assessment } from "../contracts";
-import { poolUrl } from "../routes";
+import { overview, practicalFix, repeatsRule } from "../feedback";
+import { AiModeBadge } from "./AiModeBadge";
+import { useCopy } from "../i18n";
+import type { aiJudgeEvaluate } from "../judgeOrchestrator";
+export type Detail = Awaited<
+  ReturnType<typeof aiJudgeEvaluate>
+>["details"][number];
 import type { Probe } from "../webProbe";
 
 export type Round = {
@@ -13,10 +19,22 @@ export type Round = {
   rubricJson: Rubric;
   quickPicksJson: PickList;
   quickPickToken?: string;
+  competitionRoundId: string;
+  briefText: string | null;
+  briefTitle: string | null;
+  showcasePublished: boolean;
   allowedInputs: string[];
 };
 export type Entry = {
   id: string;
+  versionNumber: number;
+  revisionStatus: string;
+  reopenedForResubmit: boolean;
+  sourceSubmission?: { link: string } | null;
+  sourceSubmissionId: string | null;
+  slideOrDriveUrl: string | null;
+  teamConsentStatus: string;
+  structuredDossierJson: Record<string, string> | null;
   teamName: string;
   title: string;
   rawText: string;
@@ -32,6 +50,12 @@ export type Entry = {
   triageReasons: string[];
   chunks: { pageNumber: number; chunkKey: string; content: string }[];
   review: {
+    aiMode: string;
+    aiProvider: string;
+    aiModeReason: string | null;
+    aiCriteriaDetailsJson: Detail[] | null;
+    showcaseBadge: string;
+    gradedByName: string | null;
     aiScoresJson: Assessment[];
     humanScoresJson: Record<string, number> | null;
     totalScore: number;
@@ -72,6 +96,7 @@ export function Modal({
   tools?: ReactNode;
   subtitle?: string;
 }) {
+  const t = useCopy();
   const ref = useRef<HTMLDialogElement>(null),
     id = useId();
   useEffect(() => {
@@ -101,7 +126,7 @@ export function Modal({
             <div className="row">
               {tools}
               <button className="btn btn-ghost btn-sm" onClick={close}>
-                Đóng
+                {t("Đóng", "Close")}
               </button>
             </div>
           </div>
@@ -114,7 +139,7 @@ export function Modal({
               {title}
             </h2>
             <button className="btn btn-ghost btn-sm" onClick={close}>
-              Đóng
+              {t("Đóng", "Close")}
             </button>
           </div>
           {children}
@@ -123,120 +148,204 @@ export function Modal({
     </dialog>
   );
 }
-export function probeLabel(p?: Probe | null) {
-  if (!p) return "Chưa có link";
-  if (!p.httpStatus)
-    return p.status === "blocked_ssrf" ? "Đã chặn SSRF" : "Không thể kết nối";
-  return p.httpStatus >= 400
-    ? "HTTP " + p.httpStatus
-    : p.isStaticShell
-      ? "Trang ảnh tĩnh"
-      : p.httpStatus + " OK · " + p.interactiveCount + " nút bấm thật";
-}
-type Tone = "ok" | "warn" | "err" | "blue" | "brand";
-export function Tag({
-  tone,
-  children,
-  id,
-}: {
-  tone?: Tone | "";
-  children: ReactNode;
-  id?: string;
-}) {
-  return (
-    <span id={id} className={tone ? "badge badge-" + tone : "badge"}>
-      {children}
-    </span>
-  );
-}
 export function errorText(e: unknown) {
   return e instanceof Error ? e.message : "Không thể kết nối";
 }
-export function JudgeHeader({
-  competitionId,
-  student = false,
-  showDrawer,
-  disabled = false,
+
+const tone = (score: number) =>
+  score <= 2 ? "risk" : score < 4 ? "caution" : "positive";
+export function CriterionHeading({
+  name,
+  weight,
+  score,
+  verdict,
 }: {
-  competitionId: string;
-  student?: boolean;
-  showDrawer: () => void;
-  disabled?: boolean;
+  name: string;
+  weight: number;
+  score: number;
+  verdict?: string;
 }) {
-  const desk =
-    "/organizer/judge-desk?competitionId=" + encodeURIComponent(competitionId);
-  const pool = poolUrl(competitionId);
+  const t = useCopy();
   return (
-    <div className="header" role="banner">
-      <div className="header-inner">
-        <a href="/" className="brand">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M3 18L12 4L21 18H3Z"
-              stroke="#f3f2f0"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M8.5 18L12 11.5L15.5 18"
-              stroke="#d48266"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>hustly space</span>
-        </a>
-        <div className="nav" role="navigation">
-          <a className="nav-link" href="/">
-            Trang chủ
-          </a>
-          <a className="nav-link" href="/projects">
-            Dự án
-          </a>
-          <a className="nav-link" href="/your-activities">
-            Hoạt động
-          </a>
-          <a
-            className="nav-link active"
-            id="navTabName"
-            href={student ? pool : desk}
-          >
-            {student ? "Pool" : "Bàn chấm thi"}
-          </a>
-        </div>
-        <div className="row">
-          <div className="segmented">
-            <a
-              className={"seg-btn" + (student ? "" : " active")}
-              id="roleBtcBtn"
-              href={desk}
-            >
-              BTC
-            </a>
-            <a
-              className={"seg-btn" + (student ? " active" : "")}
-              id="roleStuBtn"
-              href={pool}
-            >
-              Thí sinh
-            </a>
-          </div>
-          <button
-            className="btn"
-            id="openWorkbenchBtn"
-            disabled={disabled}
-            onClick={showDrawer}
-          >
-            Nhật ký quét &amp; MCP
-          </button>
-        </div>
+    <span className={"criterion-heading " + tone(score)}>
+      <span className="criterion-line">
+        <b>{t(name)}</b> <small>{weight}%</small>
+        <span className="score-pill">{score}/5</span>
+      </span>
+      <span className="criterion-line">
+        <span className="score-track" aria-hidden="true">
+          <span style={{ width: score * 20 + "%" }} />
+        </span>
+        {verdict && <small>{t(verdict)}</small>}
+      </span>
+    </span>
+  );
+}
+
+export function ExpertVerdict({
+  details,
+  ai,
+  summary,
+  compact = false,
+}: {
+  details: Detail[];
+  ai: { mode: string; provider: string; reason?: string | null };
+  summary?: ReturnType<typeof overview>;
+  compact?: boolean;
+}) {
+  const t = useCopy();
+  const report = summary ?? overview(details, t("vi", "en") === "en");
+  const total = details.reduce((n, d) => n + (d.weight || 1), 0);
+  const avg =
+    details.reduce((n, d) => n + d.score * (d.weight || 1), 0) / total;
+  const level = details.some((d) => d.score <= 2)
+    ? "risk"
+    : avg >= 4 && !details.some((d) => d.fatalFlaws.length)
+      ? "positive"
+      : "caution";
+  return (
+    <section
+      className={"expert-verdict jcard jstack " + (compact ? "compact" : "")}
+    >
+      <h3>{t("Kết luận chuyên gia", "Expert verdict")}</h3>
+      <div className="jrow">
+        <span className={"score-pill " + level}>
+          {level === "risk"
+            ? t("Thiếu dẫn chứng cốt lõi", "Key evidence missing")
+            : level === "positive"
+              ? t("Sẵn sàng nộp", "Ready to submit")
+              : t("Cần chỉnh trước khi nộp", "Revise before submission")}
+        </span>
+        <b>
+          {t("Ước tính", "Estimate")} {avg.toFixed(1)}/5
+        </b>
+        <AiModeBadge {...ai} />
       </div>
+      <p>{report.conclusion}</p>
+      <div className="verdict-grid">
+        {[report.highlights, report.risks].map((lines, i) => (
+          <div key={i} className={"finding " + (i ? "risk" : "positive")}>
+            <strong>
+              {i
+                ? t("Tử huyệt cần xử lý ngay", "Priority risks")
+                : t("Điểm sáng nổi bật", "Key strengths")}
+            </strong>
+            <ul>
+              {lines.map((line, k) => (
+                <li key={k}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Analysis({ item: d }: { item: Detail }) {
+  const t = useCopy();
+  const fix = repeatsRule(d.suggestedFix, d.ruleCitation)
+    ? practicalFix(d.name, t("vi", "en") === "en")
+    : d.suggestedFix;
+  return (
+    <div className="analysis">
+      <div className="finding positive">
+        <strong>✓ {t("Điểm mạnh", "Strengths")}</strong>
+        <p className={d.strengths.length ? "" : "muted"}>
+          {d.strengths.map((x) => t(x)).join(" ") ||
+            t(
+              "Chưa thấy dẫn chứng cụ thể cho tiêu chí này trong bản nháp",
+              "No specific evidence for this criterion in the draft yet.",
+            )}
+        </p>
+      </div>
+      <div className={"finding " + (d.fatalFlaws.length ? "risk" : "neutral")}>
+        <strong>! {t("Tử huyệt / Thiếu sót", "Critical gaps")}</strong>
+        <p>
+          {d.fatalFlaws.map((x) => t(x)).join(" ") ||
+            t(
+              "Chưa phát hiện thiếu sót cụ thể. Cần kiểm chứng kết quả độc lập.",
+              "No specific gap identified. Verify the result independently.",
+            )}
+        </p>
+      </div>
+      <div className="finding action">
+        <strong>→ {t("Gợi ý sửa thực chiến", "Practical fix")}</strong>
+        <p>{t(fix)}</p>
+      </div>
+      <small>
+        {t("Đối chiếu thể lệ", "Rule reference")}:{" "}
+        {d.ruleCitation
+          .split(" — ")
+          .map((x) => t(x))
+          .join(" — ")
+          .replace("Thể lệ · Mục", t("Thể lệ · Mục", "Rules · Section"))
+          .replace("Thang điểm", t("Thang điểm", "Rubric"))}
+      </small>
     </div>
+  );
+}
+export function ProbeCard({ probe: p }: { probe?: Probe | null }) {
+  const t = useCopy();
+  if (!p) return null;
+  return (
+    <div className="jcard">
+      <b>
+        {!p.httpStatus || p.httpStatus >= 400
+          ? t("Không truy cập được", "Demo unavailable") +
+            (p.httpStatus ? " · " + p.httpStatus : "")
+          : p.isStaticShell
+            ? t("Chỉ là ảnh tĩnh", "Static preview")
+            : t(
+                "Bản chạy thử hoạt động · Tương tác được",
+                "Working demo · Interactive",
+              ) +
+              " (" +
+              p.interactiveCount +
+              " " +
+              t("thao tác", "controls") +
+              ")"}
+      </b>
+      <p>{p.visionSummary}</p>
+      {p.screenshotDataUrl && (
+        <details>
+          <summary>{t("Xem ảnh Chromium", "View Chromium screenshot")}</summary>
+          <img
+            src={p.screenshotDataUrl}
+            alt={t("Ảnh chụp demo", "Demo screenshot")}
+          />
+        </details>
+      )}
+    </div>
+  );
+}
+export function BadgeSelect({
+  value,
+  onChange,
+  n,
+}: {
+  value: string;
+  onChange: (x: string) => void;
+  n: number;
+}) {
+  const t = useCopy();
+  return (
+    <select
+      aria-label={t("Nhãn thư viện", "Library badge")}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {["none", "top_n", "highlight", "reference", "winner", "runner_up"].map(
+        (k) => (
+          <option value={k} key={k}>
+            {k === "none"
+              ? t("Không đưa lên", "Do not publish")
+              : k === "top_n"
+                ? "Top " + n
+                : t(k)}
+          </option>
+        ),
+      )}
+    </select>
   );
 }

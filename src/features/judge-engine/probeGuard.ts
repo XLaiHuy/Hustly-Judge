@@ -29,6 +29,7 @@ globalV6.addSubnet("2000::", 3, "ipv6");
 denied.addSubnet("2001::", 23, "ipv6");
 denied.addSubnet("2001:db8::", 32, "ipv6");
 denied.addSubnet("2002::", 16, "ipv6");
+denied.addSubnet("3fff::", 20, "ipv6");
 
 export class Blocked extends Error {}
 export async function target(raw: string) {

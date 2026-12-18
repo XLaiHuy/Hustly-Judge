@@ -1,10 +1,15 @@
+import { announce } from "@/features/judge-engine/announcement";
+import { requireJudgeAccess } from "@/features/judge-engine/accessControl";
 import { db } from "@/lib/db";
 import { body, handle, fail } from "@/lib/session";
-import { managed, clusters, params } from "@/features/judge-engine/server";
+import { clusters, params } from "@/features/judge-engine/server";
 import { label } from "@/features/judge-engine/contracts";
 export function GET(req: Request) {
   return handle(async () => {
-    const round = await managed(params(req).get("roundId") || undefined);
+    const { round } = await requireJudgeAccess(
+      label.parse(params(req).get("roundId")),
+      "view",
+    );
     const stats = await clusters(round);
     return { locked: !stats.length, stats };
   });
@@ -12,17 +17,27 @@ export function GET(req: Request) {
 export function POST(req: Request) {
   return handle(async () => {
     const input = await body(req);
-    const round = await managed(label.parse(input.roundId));
+    const { round } = await requireJudgeAccess(
+      label.parse(input.roundId),
+      "manage",
+    );
     const competitionId = round.competitionId ?? fail();
     const marker = "judge-draft/" + round.id;
     if (input.publishId)
-      return db.announcement.update({
-        where: {
-          id: label.parse(input.publishId),
-          round: marker,
+      return db.$transaction(async (tx) => {
+        const a = await tx.announcement.findFirstOrThrow({
+          where: {
+            id: label.parse(input.publishId),
+            round: marker,
+            competitionId,
+          },
+        });
+        return announce(
+          tx,
           competitionId,
-        },
-        data: { round: round.name },
+          { ...input, message: input.message || a.message },
+          a.id,
+        );
       });
     const stats = await clusters(round);
     if (!stats.length) fail("Cần tối thiểu 5 đội", 400);
