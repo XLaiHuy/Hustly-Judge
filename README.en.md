@@ -17,6 +17,12 @@
 | **Phan Cao Huy** | `AI Energy` |
 | **Nguyễn Quốc Minh Tân** | `Technical Leader` |
 
+<p align="center">
+  <img src="assets/readme/meme-2am-judging.png" alt="2 AM judging: Before and after Hustly Judge" width="780">
+  <br>
+  <sub><em>No helmeted hamsters or conical-hat ghosts on HustlySpace were harmed during our 100-user load test.</em></sub>
+</p>
+
 ## 1. What happens to a submission after results day?
 
 Teams want to know why they missed the first cut, what to change and which entries they can learn from. A competition page has few answers when the submission lives in Drive, the score in a spreadsheet and the feedback in a private message.
@@ -203,16 +209,5 @@ node scripts/export-submission.mjs --url=https://your-domain --previews-dir=outp
 This exports [FounderMemo.pdf](docs/submission/FounderMemo.pdf), validates A4 size, images and links, and renders a preview. `--url` affects only the export. Update the `data-live-url` links in both READMEs and the HTML, plus the Markdown content link before release.
 
 The Drive folder `TH_HACK@HUSTLY_2026` must contain exactly `FounderMemo.pdf` (one A4 page) and `Video.mp4` (up to three minutes). Allow anyone with the link to view the folder. Test both URLs while signed out. Submit the folder link via HustlySpace by **23:59 on 19 December 2026**. Keep the prototype accessible through 20 December 2026.
-
-</details>
-
-<details>
-<summary>A small 2:00 AM corner for judges reviewing submissions late at night</summary>
-
-<br>
-
-![2 AM judging: Before and after Hustly Judge](assets/readme/meme-2am-judging.png)
-
-*No helmeted hamsters or conical-hat ghosts on HustlySpace were harmed during our 100-user load test.*
 
 </details>

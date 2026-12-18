@@ -25,6 +25,12 @@
 | **Phan Cao Huy** | `AI Energy` |
 | **Nguyễn Quốc Minh Tân** | `Technical Leader` |
 
+<p align="center">
+  <img src="assets/readme/meme-2am-judging.png" alt="BTC chấm bài lúc 2 giờ sáng: Trước và sau khi có Hustly Judge" width="780">
+  <br>
+  <sub><em>Không có chú chuột hamster đội mũ sắt hay chú ma đội nón lá nào trên HustlySpace bị làm phiền trong quá trình thử tải 100 người dùng.</em></sub>
+</p>
+
 ## 1. Điều gì xảy ra với bài làm sau ngày công bố?
 
 Khi đội mở trang kết quả, họ muốn biết vì sao mình dừng ở vòng đầu, nên sửa gì và có thể học từ bài nào. Nếu bản nộp nằm trong Drive, điểm nằm trên Sheet và nhận xét nằm trong tin nhắn riêng, trang cuộc thi khó trả lời cả ba câu hỏi.
@@ -241,16 +247,5 @@ node scripts/export-submission.mjs --url=https://your-domain --previews-dir=outp
 Lệnh xuất [FounderMemo.pdf](docs/submission/FounderMemo.pdf), kiểm tra A4, ảnh, liên kết và kết xuất ảnh xem trước. `--url` chỉ thay trong bản xuất. Cập nhật `data-live-url` ở hai README và HTML, đồng thời sửa link trong Markdown trước khi phát hành.
 
 Thư mục Drive `TH_HACK@HUSTLY_2026` chỉ chứa `FounderMemo.pdf` (1 trang A4) và `Video.mp4` (tối đa 3 phút). Bật quyền xem cho người có liên kết, thử cả hai URL bằng cửa sổ chưa đăng nhập và nộp link thư mục qua HustlySpace trước **23:59 ngày 19/12/2026**. Giữ prototype truy cập được đến hết 20/12/2026.
-
-</details>
-
-<details>
-<summary>Góc nhỏ dành cho Ban Giám khảo đang chấm bài đêm khuya (bấm mở nếu cần chút năng lượng)</summary>
-
-<br>
-
-![BTC chấm bài lúc 2 giờ sáng: Trước và sau khi có Hustly Judge](assets/readme/meme-2am-judging.png)
-
-*Không có chú chuột hamster đội mũ sắt hay chú ma đội nón lá nào trên HustlySpace bị làm phiền trong quá trình thử tải 100 người dùng.*
 
 </details>
