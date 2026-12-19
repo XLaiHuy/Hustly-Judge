@@ -19,6 +19,7 @@ RUN node node_modules/playwright/cli.js install chromium --only-shell \
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 USER node
 EXPOSE 3000
