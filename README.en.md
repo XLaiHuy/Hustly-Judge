@@ -33,7 +33,7 @@ In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fel
 |---|---|
 | [MIT $50K Vietnam](docs/submission/assets/evidence-external-dropoff.png) used an external registration link. | [Projects](docs/submission/assets/evidence-projects-empty.png) showed 0 active projects and 6 completed ones at the time of capture. |
 
-**Enhance + Expand.** Students review a draft inside the Pool. Judges score the latest version and send feedback linked to evidence. The library hides details during the event (t) and reveals approved summaries after publication (t+1). Authors can turn an entry into a project at `/projects`. Our proposed retention measure is the share of teams that post a project update within 30 days of results.
+**Enhance + Expand.** Students review a draft inside the Pool. Judges score the latest version and send feedback linked to evidence. The library hides details while a round is live and reveals approved summaries after publication. Authors can turn an entry into a Hustly project and post progress updates. Our proposed retention measure is the share of teams that post a project update within 30 days of results.
 
 ## 2. Try the prototype as a judge
 
@@ -63,9 +63,9 @@ Open `/auth/login` on the demo and use a quick login button. Use separate browse
 
 | Interface | Observation |
 |---|---|
-| [![Pre-Flight](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Student · Pre-Flight** — Attach an image, PDF, DOCX, TXT file or link. Read the verdict, then expand a criterion for evidence and suggested changes. Each of the five defense questions has its own reply box. The organizer cannot read the draft. |
-| [![Judge Desk](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **Organizer · Judge Desk** — Select a team on the left, inspect its four-part dossier in the middle and score it on the right. A second submission replaces v1 in the queue. Grading locks the entry until the organizer reopens it. |
-| [![Library](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Library · Projects** — The organizer nominates, the team consents and the organizer publishes the round. Visitors can read a five-part breakdown (including Pros, Cons and takeaways for future teams) and open the demo or GitHub. Authors can post updates, create a Hustly project or withdraw consent. |
+| [![Pre-Flight](docs/submission/assets/screen-student-preflight.png)](docs/submission/assets/screen-student-preflight.png) | **Student · Pre-Flight** — Focused single-column workspace with saved review history. Attach an image, PDF, DOCX, TXT file or link. Read the verdict, then expand a criterion for evidence and suggested changes. Each of the five defense questions has its own reply box. The organizer cannot read the draft. |
+| [![Judge Desk](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **Organizer · Judge Desk** — Select a team on the left (with live `Top N` slot tracking), inspect its four-part dossier in the middle and score it on the right. A second submission replaces v1 in the queue. Grading locks the entry until the organizer reopens it. |
+| [![Library](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Library · Projects** — Showcase layout with editorial banner and unique data-driven covers. The organizer nominates, the team consents and the organizer publishes the round. Visitors can read a five-part breakdown (including an interactive 3-layer architecture diagram, Pros, Cons and takeaways for future teams) and open the demo or GitHub. Authors can post updates, create a Hustly project or withdraw consent. |
 
 ## 4. Architecture and grading rules
 
@@ -84,7 +84,7 @@ Web Probe blocks SSRF. MCP enforces authentication (401) and rate limits (429). 
 | Web | Next.js 16.5, React 19, TypeScript, Tailwind CSS 3.4 | One header, organizer and student views, VI/EN, light and dark themes. Pre-Flight streams results over SSE. |
 | API and access | Route Handlers, Zod v4, jose JWT, Playwright Chromium | OWNER / ADMIN / JUDGE / VIEWER. JSON-RPC 2.0 at `POST /api/mcp` accepts a session or a Bearer `MCP_API_KEY`. Web Probe runs at most two concurrent contexts. |
 | AI and documents | NVIDIA NIM, Gemini 2.5 Flash, pdf-parse, mammoth | Retrieval over briefs and rules. Compose selects `nvidia/nemotron-3.5-lightning-30b-a3b` for text and `nvidia/nemotron-3.5-super-vl-120b-a12b` for vision. Generation falls back to Gemini when configured, then manual rules. Embeddings use `baai/bge-m3` with TF-IDF as a fallback. |
-| Data and deployment | PostgreSQL 17, Prisma 6.19, Docker Compose | 7 migrations and 6 dedicated tables. Sync rounds, submissions and grades. Create a Project at the author's request. Next.js standalone ships with headless Chromium. |
+| Data and deployment | PostgreSQL 17, Prisma 6.19, Docker Compose | 8 migrations and 6 dedicated tables. Sync rounds, submissions and grades. Create a Project at the author's request. Next.js standalone ships with headless Chromium. |
 
 <details>
 <summary>Source tree</summary>
@@ -121,7 +121,7 @@ The six tables are `JudgeRound`, `JudgeSubmission`, `EvidenceChunk`, `JudgeRevie
 Use Bash and Node.js 24. Run this once on a fresh clone. It creates `.env` from the [template](.env.example), generates independent random secrets and enables demo login. It stops if `.env` already exists.
 
 ```bash
-git clone -b dev https://github.com/XLaiHuy/Hustly-Judge.git
+git clone https://github.com/XLaiHuy/Hustly-Judge.git
 cd Hustly-Judge
 node <<'NODE'
 const fs = require('node:fs')
@@ -187,7 +187,8 @@ NVIDIA and Gemini keys are optional. Leave both blank for manual mode. Keep demo
 | AI | 13/13 live NVIDIA responses (100%) matched provider and schema. Missing-key manual fallback tested separately. |
 | MCP and SSRF | 14/14 checks passed. |
 | V2.6 and hotfix `ad0c0bd` | 6 seeded competitions, badge rules, notification deduplication and composer at 1440/390 px. |
-| Docker `1444901` | 7/7 migrations, successful seed, health 200 and Chromium running in the container. |
+| Docker and live VPS (`https://fincopilot-tht.me`) | 8/8 migrations, clean seed, `/api/health` 200, live NVIDIA NIM + Caddy SSE PreFlight (44 real interactive elements probed in Linux Chromium, 5 defense questions, F5 history persistence), JudgeDesk recheck in 5.7 s, and `Top N` slot / sample 409 guards. |
+| Wave 2 UI and layout stability | 64/64 viewport/locale/theme states, 0 console/hydration/overflow errors, `0px` horizontal shift across Header nav and all 5 Pool tabs. |
 
 [See the methodology, all 43 flows and limitations](docs/submission/TECHNICAL_QA_REPORT.md). The load and NVIDIA samples come from the V2.5 local audit. V2.6, the hotfix and Docker have separate verification records.
 
@@ -203,7 +204,7 @@ Source code is released under the [MIT License](LICENSE). Logos and interface sc
 Install dependencies and Chromium as above. See the [content](docs/submission/FOUNDER_MEMO_CONTENT.md) and [print layout](docs/submission/FounderMemo.html). Substitute the actual HTTPS domain for the example below.
 
 ```bash
-node scripts/export-submission.mjs --url=https://your-domain --previews-dir=output/qa-audit/submission-preview
+node scripts/export-submission.mjs --url=https://fincopilot-tht.me --previews-dir=output/qa-audit/submission-preview
 ```
 
 This exports [FounderMemo.pdf](docs/submission/FounderMemo.pdf), validates A4 size, images and links, and renders a preview. `--url` affects only the export. Update the `data-live-url` links in both READMEs and the HTML, plus the Markdown content link before release.
