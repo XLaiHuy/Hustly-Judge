@@ -19,6 +19,15 @@ const str = z.string().trim().max(4000).default("");
 const link = z
   .union([z.literal(""), z.url({ protocol: /^https?$/ })])
   .default("");
+const draftLink = z
+  .string()
+  .trim()
+  .max(4000)
+  .refine(
+    (s) => !/^(javascript|vbscript|data):/i.test(s.replace(/\s+/g, "")),
+    "Unsafe link scheme",
+  )
+  .default("");
 const image = z.union([
   link,
   z
@@ -26,61 +35,79 @@ const image = z.union([
     .max(7000000)
     .regex(/^data:image\/(png|webp|jpeg);base64,[\w+/=]+$/),
 ]);
-const form = z.object({
-  title: str,
-  host: str,
-  description: str,
-  banner: image.optional(),
-  category: str,
-  sub: str,
-  type: str,
-  start: str,
-  end: str,
-  appStart: str,
-  deadline: str,
-  booklet: link,
-  facebook: link,
-  instagram: link,
-  web: link,
-  email: str,
-  min: z.coerce.number().int().min(1).max(30).default(1),
-  max: z.coerce.number().int().min(1).max(30).default(5),
-  hostType: str,
-  location: str,
-  format: str,
-  audience: str,
-  mode: str,
-  external: link,
-  template: str,
-  mail: z.boolean().default(false),
-  rounds: z
-    .array(
-      z.object({
-        name: str,
-        description: str,
-        rules: str,
-        start: str,
-        end: str,
-      }),
-    )
-    .default([]),
-  prizes: z.array(z.object({ title: str, description: str })).default([]),
-  contacts: z
-    .array(z.object({ avatar: link, name: str, role: str, socialUrl: link }))
-    .default([]),
-  questions: z
-    .array(
-      z.object({
-        scope: z.enum(["Team", "Member", "Additional"]),
-        type: z.enum(questionTypes),
-        label: str,
-        helper: str,
-        options: str,
-        required: z.boolean().default(false),
-      }),
-    )
-    .default([]),
-});
+const safeInt = (fallback: number) =>
+  z.preprocess((val) => {
+    if (val === "" || val === null || val === undefined) return fallback;
+    const n = Number(val);
+    return Number.isFinite(n) && n >= 1 && n <= 30 ? Math.trunc(n) : fallback;
+  }, z.number().int().min(1).max(30));
+const makeForm = (publish: boolean) => {
+  const lnk = publish ? link : draftLink;
+  const img = publish
+    ? image
+    : z.union([
+        draftLink,
+        z
+          .string()
+          .max(7000000)
+          .regex(/^data:image\/(png|webp|jpeg);base64,[\w+/=]+$/),
+      ]);
+  return z.object({
+    title: str,
+    host: str,
+    description: str,
+    banner: img.optional(),
+    category: str,
+    sub: str,
+    type: str,
+    start: str,
+    end: str,
+    appStart: str,
+    deadline: str,
+    booklet: lnk,
+    facebook: lnk,
+    instagram: lnk,
+    web: lnk,
+    email: str,
+    min: publish ? z.coerce.number().int().min(1).max(30).default(1) : safeInt(1),
+    max: publish ? z.coerce.number().int().min(1).max(30).default(5) : safeInt(5),
+    hostType: str,
+    location: str,
+    format: str,
+    audience: str,
+    mode: str,
+    external: lnk,
+    template: str,
+    mail: z.boolean().default(false),
+    rounds: z
+      .array(
+        z.object({
+          name: str,
+          description: str,
+          rules: str,
+          start: str,
+          end: str,
+        }),
+      )
+      .default([]),
+    prizes: z.array(z.object({ title: str, description: str })).default([]),
+    contacts: z
+      .array(z.object({ avatar: lnk, name: str, role: str, socialUrl: lnk }))
+      .default([]),
+    questions: z
+      .array(
+        z.object({
+          scope: z.enum(["Team", "Member", "Additional"]),
+          type: z.enum(questionTypes),
+          label: str,
+          helper: str,
+          options: str,
+          required: z.boolean().default(false),
+        }),
+      )
+      .default([]),
+  });
+};
 const date = (s: string) => new Date(s + (s.length === 16 ? ":00+07:00" : ""));
 export async function POST(req: Request) {
   return mutation(req, async (u, b) => {
@@ -109,8 +136,8 @@ export async function POST(req: Request) {
     }
     if (old && old.status !== "DRAFT")
       fail("This competition is already published");
-    const d = form.parse(b),
-      publish = b.action === "publish";
+    const publish = b.action === "publish",
+      d = makeForm(publish).parse(b);
     if (d.mode !== "External link") d.external = "";
     if (d.template === "Individual competition") {
       d.min = d.max = 1;

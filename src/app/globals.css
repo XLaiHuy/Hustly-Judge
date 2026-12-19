@@ -8,6 +8,9 @@
   --card: #1c1e22;
   --muted: #a0a1a6;
 }
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: #0a0b0d;

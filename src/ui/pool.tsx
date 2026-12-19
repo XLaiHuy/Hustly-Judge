@@ -132,7 +132,7 @@ export default function Pool({
     location.hash = String(i);
   };
   const content = (
-    <div className={"wrap stack " + (tab === 1 || tab === 4 ? "wide" : "")}>
+    <div className="wrap wide stack">
       <a href={"/c/" + c.id}>
         <T s={"← Event page"} />
       </a>

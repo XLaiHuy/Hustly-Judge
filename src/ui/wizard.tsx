@@ -156,23 +156,36 @@ export function Repeater({ form, k, title, fields, initial = {} }: any) {
   );
 }
 export default function Wizard({ drafts, id }: any) {
-  const draft = drafts.find((x: any) => x.id === id);
+  const text = useT();
+  const [draftList, setDraftList] = useState<any[]>(drafts);
+  const [savedMsg, setSavedMsg] = useState("");
+  const draft = draftList.find((x: any) => x.id === id);
   const form = useForm(draft ? { ...empty, ...model(draft) } : empty);
   const { v, field, change, set, run, alert, busy } = form;
   const [step, next] = useState(0),
     [preview, show] = useState(false),
     [mode, status] = useState("");
-  const save = (publish = false) =>
-    run(async () => {
+  const save = (publish = false) => {
+    setSavedMsg("");
+    return run(async () => {
       const c = await send(
         "competitions",
         { ...v, action: publish ? "publish" : "draft" },
         v.id ? "PATCH" : "POST",
       );
-      location.assign(
-        publish ? "/c/" + c.id : "/create-competition?draft=" + c.id,
-      );
+      if (publish) {
+        location.assign("/c/" + c.id);
+        return;
+      }
+      change("id", c.id);
+      setDraftList((old) => [
+        c,
+        ...old.filter((x: any) => x.id !== c.id),
+      ]);
+      window.history.replaceState(null, "", "/create-competition?draft=" + c.id);
+      setSavedMsg(text("Draft saved"));
     });
+  };
   function parse(file?: File) {
     if (!file) return;
     run(async () => {
@@ -190,38 +203,53 @@ export default function Wizard({ drafts, id }: any) {
   }
   return (
     <main className="wrap stack">
-      <div className="row flex-wrap">
+      <div className="wizard-toolbar">
         <a href="/organizer">
           <T s={"← Back"} />
         </a>
-        <details>
+        <details className="draft-menu">
           <summary>
-            <T s={"Drafts"} /> {drafts.length}
+            <T s={"Drafts"} /> {draftList.length}
           </summary>
-          <a className="block" href="/create-competition">
-            <T s={"+ New draft"} />
-          </a>
-          {drafts.map((x: any) => (
-            <a className="block" key={x.id} href={"?draft=" + x.id}>
-              {x.title}
+          <div className="draft-menu-list">
+            <a href="/create-competition">
+              <T s={"+ New draft"} />
             </a>
-          ))}
+            {draftList.map((x: any) => (
+              <a key={x.id} href={"?draft=" + x.id}>
+                {x.title || text("Untitled draft")}
+              </a>
+            ))}
+          </div>
         </details>
         <button
+          type="button"
           onClick={() => {
             set({ ...empty, id: v.id });
+            setSavedMsg("");
             next(0);
           }}
         >
           <T s={"Reset form"} />
         </button>
-        <button className="ml-auto" onClick={() => show(true)}>
+        <button type="button" className="ml-auto" onClick={() => show(true)}>
           <T s={"Event page"} />
         </button>
-        <button className="btn alt" disabled={busy} onClick={() => save()}>
+        {savedMsg && (
+          <small role="status" className="save-status">
+            {savedMsg}
+          </small>
+        )}
+        <button
+          type="button"
+          className="btn alt"
+          disabled={busy}
+          onClick={() => save()}
+        >
           <T s={"Save draft"} />
         </button>
       </div>
+      {!preview && alert}
       <p>
         <T s={"STEP"} /> {step + 1} / 2 · UTC+7
       </p>

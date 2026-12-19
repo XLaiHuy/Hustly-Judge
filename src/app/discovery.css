@@ -11,17 +11,17 @@
   --yellow: #8b5905;
 }
 header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   min-height: 74px;
-  gap: 14px;
+  gap: 24px;
 }
 header nav {
   gap: 7px;
-  justify-self: center;
 }
 header .controls {
-  justify-self: end;
+  margin-left: auto;
   flex-wrap: nowrap;
   gap: 12px;
   white-space: nowrap;

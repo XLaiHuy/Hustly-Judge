@@ -5,7 +5,8 @@ header {
   background: var(--head, transparent);
   height: auto;
   min-height: 68px;
-  gap: 12px;
+  gap: 24px;
+  justify-content: flex-start;
   flex-wrap: wrap;
   z-index: 15;
 }
@@ -19,6 +20,7 @@ header nav {
 }
 .controls {
   font-size: 13px;
+  margin-left: auto;
 }
 .narrow {
   max-width: 490px !important;
@@ -129,9 +131,11 @@ input[type="color"] {
 @media (max-width: 800px) {
   header {
     padding: 12px;
+    gap: 12px;
   }
   .controls {
     gap: 7px;
+    margin-left: 0;
   }
   header nav {
     overflow: auto;
@@ -454,4 +458,82 @@ html.light .popover {
 .platform-header nav {
   position: static;
   transform: none;
+}
+.wizard-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.draft-menu {
+  position: relative;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.draft-menu > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.draft-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.draft-menu > summary::before {
+  content: "▸";
+  font-size: 11px;
+  opacity: 0.75;
+}
+.draft-menu[open] > summary::before {
+  content: "▾";
+}
+.draft-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 240px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 12px 32px #0006;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.draft-menu-list a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: inherit;
+}
+.draft-menu-list a:hover {
+  background: #ffffff12;
+}
+.light .draft-menu-list a:hover {
+  background: #0000000d;
+}
+.save-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: #75d4b7;
+}
+.light .save-status {
+  color: #09654f;
 }

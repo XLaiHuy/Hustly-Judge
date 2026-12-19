@@ -484,6 +484,7 @@ export const dictionary: Record<string, string> = {
   "+ New draft": "+ Bản nháp mới",
   "Reset form": "Đặt lại biểu mẫu",
   "Save draft": "Lưu nháp",
+  "Draft saved": "Đã lưu bản nháp",
   STEP: "BƯỚC",
   "Registration Form Builder": "Thiết kế mẫu đăng ký",
   "Create a competition": "Tạo cuộc thi",
