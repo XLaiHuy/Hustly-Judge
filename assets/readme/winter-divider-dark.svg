@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="38" viewBox="0 0 1200 38" role="img" aria-label="Winter section divider">
-    <path d="M0 21 H480 M720 21 H1200" fill="none" stroke="#89C8E3" stroke-opacity=".48" stroke-width="1.5"/>
-    <path d="M532 27 L546 8 L560 27Z M559 27 L575 3 L591 27Z M590 27 L605 10 L620 27Z" fill="#89C8E3" opacity=".8"/>
-    <path d="M535 22 L546 8 L557 22Z M563 21 L575 3 L587 21Z M593 22 L605 10 L617 22Z" fill="#DCEEF7"/>
-    <path d="M518 30 Q575 25 633 30" fill="none" stroke="#89C8E3" stroke-opacity=".5" stroke-width="1.5"/>
-    <circle cx="647" cy="13" r="2" fill="#89C8E3" opacity=".6"/><circle cx="661" cy="23" r="1.5" fill="#89C8E3" opacity=".45"/>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="84" viewBox="0 0 1200 84" role="img" aria-label="Winter landscape transition: storm">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#193B53"/><stop offset="1" stop-color="#315A72"/></linearGradient></defs>
+<rect width="1200" height="84" rx="13" fill="url(#sky)"/><path d="M0 9Q90 20 210 7T430 7T650 15T890 8T1200 13V0H0Z" fill="#294A60" opacity=".28"/>
+<path d="M65 23h95m45-8h135m180 18h170m90-18h130m85 16h135" stroke="#B7D4E4" stroke-width="3" opacity=".48" stroke-linecap="round"/>
+<path d="M110 41l-20 8m202-14l-20 8m242-1l-20 8m274-20l-20 8m240 4l-20 8" stroke="#DCEEF8" opacity=".7" stroke-width="2"/><path d="M0 58L110 32l60 21 95-29 72 35 153-31 88 23 126-34 115 38 143-29 95 30 143-25v53H0Z" fill="#52768A" opacity=".72"/><path d="M0 65l120-15 95 19 100-29 96 24 140-18 115 22 110-30 98 22 110-18 116 20v22H0Z" fill="#416B83" opacity=".75"/><path d="M0 71q145-14 310 4t286-6t310 4t294-12v23H0Z" fill="#DCEEF8"/><path d="M0 78q210-9 410 1t420-1t370-4" fill="none" stroke="#82BBD8" opacity=".36" stroke-width="1.5"/>
+</svg>
