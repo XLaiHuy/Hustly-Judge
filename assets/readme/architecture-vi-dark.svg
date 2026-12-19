@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="630" viewBox="0 0 760 630" role="img" aria-label="Four-layer Hustly Judge Engine architecture">
+<defs></defs>
+<rect x="1" y="1" width="758" height="630" rx="22" fill="#193B53" stroke="#82BBD8" stroke-width="2"/>
+<path d="M40 77h678" stroke="#82BBD8" stroke-width="2" opacity=".5"/>
+<text x="40" y="54" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#F5FAFD">Hustly Judge Engine</text><rect x="40" y="94" width="678" height="117" rx="14" fill="#193B53" stroke="#82BBD8" stroke-width="1.5"/>
+<circle cx="80" cy="152" r="27" fill="#193B53" stroke="#82BBD8" stroke-width="2"/>
+<text x="80" y="160" font-family="Arial, sans-serif" text-anchor="middle" font-size="22" font-weight="700" fill="#F5FAFD">01</text>
+<text x="126" y="134" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#F5FAFD">Web &amp; trải nghiệm</text>
+<text x="126" y="166" font-family="Arial, sans-serif" font-size="22" fill="#294A60">Next.js 16.5 · React 19</text>
+<text x="126" y="195" font-family="Arial, sans-serif" font-size="22" fill="#294A60">TypeScript · Tailwind CSS 3.4</text><rect x="40" y="225" width="678" height="117" rx="14" fill="#193B53" stroke="#82BBD8" stroke-width="1.5"/>
+<circle cx="80" cy="283" r="27" fill="#193B53" stroke="#82BBD8" stroke-width="2"/>
+<text x="80" y="291" font-family="Arial, sans-serif" text-anchor="middle" font-size="22" font-weight="700" fill="#F5FAFD">02</text>
+<text x="126" y="265" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#F5FAFD">API &amp; phân quyền</text>
+<text x="126" y="297" font-family="Arial, sans-serif" font-size="22" fill="#294A60">Zod v4 · jose JWT</text>
+<text x="126" y="326" font-family="Arial, sans-serif" font-size="22" fill="#294A60">MCP JSON-RPC · Playwright</text><rect x="40" y="356" width="678" height="117" rx="14" fill="#193B53" stroke="#82BBD8" stroke-width="1.5"/>
+<circle cx="80" cy="414" r="27" fill="#193B53" stroke="#82BBD8" stroke-width="2"/>
+<text x="80" y="422" font-family="Arial, sans-serif" text-anchor="middle" font-size="22" font-weight="700" fill="#F5FAFD">03</text>
+<text x="126" y="396" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#F5FAFD">AI &amp; tài liệu</text>
+<text x="126" y="428" font-family="Arial, sans-serif" font-size="22" fill="#294A60">NVIDIA NIM → Gemini → Thủ công</text>
+<text x="126" y="457" font-family="Arial, sans-serif" font-size="22" fill="#294A60">pdf-parse · mammoth</text><rect x="40" y="487" width="678" height="117" rx="14" fill="#193B53" stroke="#82BBD8" stroke-width="1.5"/>
+<circle cx="80" cy="545" r="27" fill="#193B53" stroke="#82BBD8" stroke-width="2"/>
+<text x="80" y="553" font-family="Arial, sans-serif" text-anchor="middle" font-size="22" font-weight="700" fill="#F5FAFD">04</text>
+<text x="126" y="527" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#F5FAFD">Dữ liệu &amp; hạ tầng</text>
+<text x="126" y="559" font-family="Arial, sans-serif" font-size="22" fill="#294A60">PostgreSQL 17 · Prisma 6.19</text>
+<text x="126" y="588" font-family="Arial, sans-serif" font-size="22" fill="#294A60">Node.js 24 · Docker</text>
+</svg>

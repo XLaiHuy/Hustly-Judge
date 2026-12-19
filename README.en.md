@@ -1,3 +1,11 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/winter-banner-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/winter-banner-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-banner-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="assets/readme/winter-banner-light.gif">
+  <img src="assets/readme/winter-banner-light.gif" alt="Hustly Judge Engine amid a peaceful illustrated snowy mountain landscape" width="1200">
+</picture>
+
 [Tiếng Việt](README.md) · [English](README.en.md) &nbsp; / &nbsp; [Founder Memo (one-page A4 PDF, Vietnamese)](docs/submission/FounderMemo.pdf) · [Technical QA report](docs/submission/TECHNICAL_QA_REPORT.md)
 
 # Hustly Judge Engine
@@ -6,7 +14,7 @@
 
 Phan Cao Huy · AI Energy &nbsp; / &nbsp; Nguyễn Quốc Minh Tân · Technical Leader
 
-## 1. What happens to a submission after results day?
+## <img src="assets/readme/section-01.svg" alt="" width="30" height="30"> 1. What happens to a submission after results day?
 
 Teams want to know why they missed the first cut, what to change and which entries they can learn from. A competition page has few answers when the submission lives in Drive, the score in a spreadsheet and the feedback in a private message.
 
@@ -18,7 +26,12 @@ In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fel
 
 **Enhance + Expand.** Students review a draft inside the Pool. Judges score the latest version and send feedback linked to evidence. The library hides details during the event (t) and reveals approved summaries after publication (t+1). Authors can turn an entry into a project at `/projects`. Our proposed retention measure is the share of teams that post a project update within 30 days of results.
 
-## 2. Try the prototype as a judge
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-storm-dark.svg">
+  <img src="assets/readme/winter-storm-light.svg" alt="" width="1200">
+</picture>
+
+## <img src="assets/readme/section-02.svg" alt="" width="30" height="30"> 2. Try the prototype as a judge
 
 **Prototype** · Web link
 
@@ -40,9 +53,41 @@ Open `/auth/login` on the demo and use a quick login button. Use separate browse
 | `demo-5` · Saigon Policy Forum · MUN | Debate / MUN | 5 entries. Read the position paper, check its evidence and assess the negotiation strategy. |
 | `demo-6` · Hustly Design & Film Jam | Design / Creative | 5 entries. Review the script, visuals, production plan and public materials. |
 
-## 3. From a draft to a Hustly project
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-clearing-dark.svg">
+  <img src="assets/readme/winter-clearing-light.svg" alt="" width="1200">
+</picture>
+
+## <img src="assets/readme/section-03.svg" alt="" width="30" height="30"> 3. From a draft to a Hustly project
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/feature-preflight-en-dark.svg">
+  <img src="assets/readme/feature-preflight-en-light.svg" alt="Student Pre-Flight review" width="760">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/feature-judge-en-dark.svg">
+  <img src="assets/readme/feature-judge-en-light.svg" alt="Judge Desk with evidence" width="760">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/feature-library-en-dark.svg">
+  <img src="assets/readme/feature-library-en-light.svg" alt="Project library after consent" width="760">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/workflow-en-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/workflow-en-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-en-dark.svg">
+  <img src="assets/readme/workflow-en-light.svg" alt="Five stages from discovery to future competitions" width="760">
+</picture>
+
+<details>
+<summary>View the original animated workflow</summary>
 
 ![Five steps from discovery to a project that future teams can study](docs/submission/assets/hustly-3d-flow.gif)
+
+</details>
 
 | Interface | Observation |
 |---|---|
@@ -50,9 +95,26 @@ Open `/auth/login` on the demo and use a quick login button. Use separate browse
 | [![Judge Desk](docs/submission/assets/screen-btc-judge-desk.png)](docs/submission/assets/screen-btc-judge-desk.png) | **Organizer · Judge Desk** — Select a team on the left, inspect its four-part dossier in the middle and score it on the right. A second submission replaces v1 in the queue. Grading locks the entry until the organizer reopens it. |
 | [![Library](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Library · Projects** — The organizer nominates, the team consents and the organizer publishes the round. Visitors can read four sections and open the demo or GitHub. Authors can post updates, create a Hustly project or withdraw consent. |
 
-## 4. Architecture and grading rules
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-forest-dark.svg">
+  <img src="assets/readme/winter-forest-light.svg" alt="" width="1200">
+</picture>
+
+## <img src="assets/readme/section-04.svg" alt="" width="30" height="30"> 4. Architecture and grading rules
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/architecture-en-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/architecture-en-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/architecture-en-dark.svg">
+  <img src="assets/readme/architecture-en-light.svg" alt="Four-layer Hustly Judge Engine architecture" width="760">
+</picture>
+
+<details>
+<summary>View the original detailed architecture diagram</summary>
 
 ![Hustly Judge Engine's four architecture layers](docs/submission/assets/architecture-stack-diagram.png)
+
+</details>
 
 **Hybrid AI + Deterministic Guardrails**
 
@@ -99,7 +161,12 @@ The six tables are `JudgeRound`, `JudgeSubmission`, `EvidenceChunk`, `JudgeRevie
 
 </details>
 
-## 5. Run locally or with Docker Compose
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-glacier-dark.svg">
+  <img src="assets/readme/winter-glacier-light.svg" alt="" width="1200">
+</picture>
+
+## <img src="assets/readme/section-05.svg" alt="" width="30" height="30"> 5. Run locally or with Docker Compose
 
 Use Bash and Node.js 24. Run this once on a fresh clone. It creates `.env` from the [template](.env.example), generates independent random secrets and enables demo login. It stops if `.env` already exists.
 
@@ -159,7 +226,12 @@ npm run smoke
 
 NVIDIA and Gemini keys are optional. Leave both blank for manual mode. Keep demo data synthetic. On a VPS, put an HTTPS reverse proxy in front of the loopback port, set `SECURE_COOKIE=true` and disable demo login on any system with real data.
 
-## 6. Measured results
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-sunlit-dark.svg">
+  <img src="assets/readme/winter-sunlit-light.svg" alt="" width="1200">
+</picture>
+
+## <img src="assets/readme/section-06.svg" alt="" width="30" height="30"> 6. Measured results
 
 | Check | Observed on 18 December 2026 |
 |---|---|
@@ -174,7 +246,12 @@ NVIDIA and Gemini keys are optional. Leave both blank for manual mode. Keep demo
 
 [See the methodology, all 43 flows and limitations](docs/submission/TECHNICAL_QA_REPORT.md). The load and NVIDIA samples come from the V2.5 local audit. V2.6, the hotfix and Docker have separate verification records.
 
-## 7. Privacy, data and license
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-evening-dark.svg">
+  <img src="assets/readme/winter-evening-light.svg" alt="" width="1200">
+</picture>
+
+## <img src="assets/readme/section-07.svg" alt="" width="30" height="30"> 7. Privacy, data and license
 
 The demo uses fictional teams, dossiers and results. The two evidence screenshots show public interfaces. Only upload material you have permission to share. Configured AI providers may receive submitted content. Organizers cannot browse private drafts. Published summaries omit scores, internal feedback and raw submissions.
 
@@ -194,3 +271,8 @@ This exports [FounderMemo.pdf](docs/submission/FounderMemo.pdf), validates A4 si
 The Drive folder `TH_HACK@HUSTLY_2026` must contain exactly `FounderMemo.pdf` (one A4 page) and `Video.mp4` (up to three minutes). Allow anyone with the link to view the folder. Test both URLs while signed out. Submit the folder link via HustlySpace by **23:59 on 19 December 2026**. Keep the prototype accessible through 20 December 2026.
 
 </details>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-footer-dark.svg">
+  <img src="assets/readme/winter-footer-light.svg" alt="Snowy mountain landscape at sunset" width="1200">
+</picture>

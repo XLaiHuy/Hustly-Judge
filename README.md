@@ -13,7 +13,7 @@
 
 Phan Cao Huy AI Energy &nbsp; / &nbsp; Nguyễn Quốc Minh Tân AI Hihihi
 
-## 1. Điều gì xảy ra với bài làm sau ngày công bố?
+## <img src="assets/readme/section-01.svg" alt="" width="30" height="30"> 1. Điều gì xảy ra với bài làm sau ngày công bố?
 
 Khi đội mở trang kết quả, họ muốn biết vì sao mình dừng ở vòng đầu, nên sửa gì và có thể học từ bài nào. Nếu bản nộp nằm trong Drive, điểm nằm trên Sheet và nhận xét nằm trong tin nhắn riêng, trang cuộc thi khó trả lời cả ba câu hỏi.
 
@@ -26,11 +26,11 @@ Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngo
 **Enhance + Expand.** Đội soi nháp ngay trong Pool. Giám khảo chấm bản mới nhất và trả điểm kèm trích dẫn. Thư viện giữ kín chi tiết lúc thi , mở hồ sơ được đồng ý sau công bố . Chủ bài có thể tạo dự án tại `projects` rồi cập nhật tiến độ. Chỉ số đội muốn đo sau thí điểm là tỷ lệ đội cập nhật dự án trong 30 ngày sau giải.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
-  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-storm-dark.svg">
+  <img src="assets/readme/winter-storm-light.svg" alt="" width="1200">
 </picture>
 
-## 2. Trải nghiệm trực tuyến cho Ban Giám khảo
+## <img src="assets/readme/section-02.svg" alt="" width="30" height="30"> 2. Trải nghiệm trực tuyến cho Ban Giám khảo
 
 **Prototype** · Link web
 
@@ -53,13 +53,40 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 | `demo-6` · Hustly Design & Film Jam | Thiết kế / Sáng tạo | 5 bài. Kiểm tra kịch bản, hình ảnh, kế hoạch sản xuất và tài liệu công khai. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
-  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-clearing-dark.svg">
+  <img src="assets/readme/winter-clearing-light.svg" alt="" width="1200">
 </picture>
 
-## 3. Từ bản nháp đến dự án Hustly
+## <img src="assets/readme/section-03.svg" alt="" width="30" height="30"> 3. Từ bản nháp đến dự án Hustly
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/feature-preflight-vi-dark.svg">
+  <img src="assets/readme/feature-preflight-vi-light.svg" alt="Student Pre-Flight review" width="760">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/feature-judge-vi-dark.svg">
+  <img src="assets/readme/feature-judge-vi-light.svg" alt="Judge Desk with evidence" width="760">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/feature-library-vi-dark.svg">
+  <img src="assets/readme/feature-library-vi-light.svg" alt="Project library after consent" width="760">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/workflow-vi-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/workflow-vi-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-vi-dark.svg">
+  <img src="assets/readme/workflow-vi-light.svg" alt="Five stages from discovery to future competitions" width="760">
+</picture>
+
+<details>
+<summary>Xem hoạt ảnh quy trình gốc</summary>
 
 ![Năm bước từ khám phá đến dự án và mùa thi kế tiếp](docs/submission/assets/hustly-3d-flow.gif)
+
+</details>
 
 | Giao diện | Quan sát |
 |---|---|
@@ -68,13 +95,25 @@ Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai 
 | [![Thư viện](docs/submission/assets/screen-project-library.png)](docs/submission/assets/screen-project-library.png) | **Thư viện · Dự án** — BTC đề cử, đội đồng ý và BTC công bố vòng. Khách xem 4 phần tóm tắt, mở bản chạy thử hoặc GitHub. Chủ bài cập nhật tiến độ, tạo Dự án Hustly hoặc thu hồi đồng ý công khai. |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
-  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-forest-dark.svg">
+  <img src="assets/readme/winter-forest-light.svg" alt="" width="1200">
 </picture>
 
-## 4. Kiến trúc và quy tắc chấm
+## <img src="assets/readme/section-04.svg" alt="" width="30" height="30"> 4. Kiến trúc và quy tắc chấm
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/architecture-vi-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/architecture-vi-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/architecture-vi-dark.svg">
+  <img src="assets/readme/architecture-vi-light.svg" alt="Four-layer Hustly Judge Engine architecture" width="760">
+</picture>
+
+<details>
+<summary>Xem sơ đồ kiến trúc chi tiết gốc</summary>
 
 ![Bốn tầng kiến trúc Hustly Judge Engine](docs/submission/assets/architecture-stack-diagram.png)
+
+</details>
 
 **Hybrid AI + Deterministic Guardrails**
 
@@ -122,11 +161,11 @@ Sáu bảng gồm `JudgeRound`, `JudgeSubmission`, `EvidenceChunk`, `JudgeReview
 </details>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
-  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-glacier-dark.svg">
+  <img src="assets/readme/winter-glacier-light.svg" alt="" width="1200">
 </picture>
 
-## 5. Chạy local và Docker Compose
+## <img src="assets/readme/section-05.svg" alt="" width="30" height="30"> 5. Chạy local và Docker Compose
 
 Các lệnh dưới đây dùng Bash và Node.js 24. Chạy một lần trên bản clone mới. Đoạn lệnh tạo `.env` từ [mẫu](.env.example), sinh hai chuỗi ngẫu nhiên khác nhau và bật đăng nhập demo. Nếu đã có `.env`, lệnh dừng để giữ nguyên cấu hình.
 
@@ -187,11 +226,11 @@ npm run smoke
 Khóa NVIDIA và Gemini là tùy chọn. Để trống cả hai để thử chế độ thủ công. Bản demo chỉ dùng dữ liệu giả lập. Với VPS, đặt reverse proxy HTTPS trước cổng loopback, bật `SECURE_COOKIE=true` và tắt `DEMO_LOGIN` cho hệ thống dùng dữ liệu thật.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
-  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-sunlit-dark.svg">
+  <img src="assets/readme/winter-sunlit-light.svg" alt="" width="1200">
 </picture>
 
-## 6. Kết quả kiểm chứng kỹ thuật
+## <img src="assets/readme/section-06.svg" alt="" width="30" height="30"> 6. Kết quả kiểm chứng kỹ thuật
 
 | Hạng mục | Kết quả thực đo ngày 18/12/2026 |
 |---|---|
@@ -207,11 +246,11 @@ Khóa NVIDIA và Gemini là tùy chọn. Để trống cả hai để thử ch�
 [Đọc phương pháp đo, 43 luồng và giới hạn](docs/submission/TECHNICAL_QA_REPORT.md). Số liệu tải và NVIDIA thuộc đợt QA V2.5 trên máy cục bộ. V2.6, hotfix và Docker có bộ xác nhận riêng.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-divider-dark.svg">
-  <img src="assets/readme/winter-divider-light.svg" alt="" width="1200">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-evening-dark.svg">
+  <img src="assets/readme/winter-evening-light.svg" alt="" width="1200">
 </picture>
 
-## 7. Quyền riêng tư, dữ liệu và giấy phép
+## <img src="assets/readme/section-07.svg" alt="" width="30" height="30"> 7. Quyền riêng tư, dữ liệu và giấy phép
 
 Các đội, hồ sơ và kết quả trong demo là giả lập. Hai ảnh bằng chứng chụp giao diện công khai. Chỉ tải tài liệu được phép chia sẻ. Khi bật AI, nội dung có thể được gửi tới nhà cung cấp đã cấu hình. BTC không có màn hình đọc nháp cá nhân. Hồ sơ công khai không kèm điểm, nhận xét nội bộ hay bài gốc.
 
@@ -231,3 +270,8 @@ Lệnh xuất [FounderMemo.pdf](docs/submission/FounderMemo.pdf), kiểm tra A4,
 Thư mục Drive `TH_HACK@HUSTLY_2026` chỉ chứa `FounderMemo.pdf` (1 trang A4) và `Video.mp4` (tối đa 3 phút). Bật quyền xem cho người có liên kết, thử cả hai URL bằng cửa sổ chưa đăng nhập và nộp link thư mục qua HustlySpace trước **23:59 ngày 19/12/2026**. Giữ prototype truy cập được đến hết 20/12/2026.
 
 </details>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/winter-footer-dark.svg">
+  <img src="assets/readme/winter-footer-light.svg" alt="Snowy mountain landscape at sunset" width="1200">
+</picture>
