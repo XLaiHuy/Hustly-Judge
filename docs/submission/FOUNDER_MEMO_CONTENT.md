@@ -12,7 +12,7 @@ Prototype: <https://fincopilot-tht.me> · Repo: <https://github.com/XLaiHuy/Hust
 
 ## 01. Bạn thấy gì khi dùng hustlyspace?
 
-HustlySpace giúp sinh viên tìm cuộc thi và ghép đội khá thuận tiện, nhưng **trải nghiệm lại đứt quãng ngay khi cuộc thi bắt đầu**. Phần lớn đơn vị tổ chức vẫn đẩy thí sinh sang Google Forms, Drive và Sheets để nộp bài và chấm điểm. Khi giải khép lại, bài thi nằm im trong ổ đĩa của ban tổ chức; thí sinh không nhận được góp ý chi tiết cũng chẳng có chỗ lưu hay làm tiếp sản phẩm nên rời nền tảng ngay sau giải — khiến **mục Dự án** trên chính HustlySpace trống trơn **0 dự án đang hoạt động** dù đã có hơn 200 cuộc thi.
+Trải nghiệm trực tiếp cả hai vai thí sinh lẫn ban tổ chức trên HustlySpace cho thấy **hành trình lại đứt quãng ngay khi cuộc thi bắt đầu**. Phần lớn đơn vị tổ chức vẫn đẩy thí sinh sang Google Forms, Drive và Sheets để nộp bài và chấm điểm. Khi giải khép lại, bài thi nằm im trong ổ đĩa của ban tổ chức; thí sinh không nhận được góp ý chi tiết cũng chẳng có chỗ lưu hay làm tiếp sản phẩm nên rời nền tảng ngay sau giải — khiến **mục Dự án** trên chính HustlySpace trống trơn **0 dự án đang hoạt động** dù đã có hơn 200 cuộc thi.
 
 - **68,4%** — *145 trong 212 cuộc thi trên HustlySpace không phải Hackathon (Giải tình huống, Khởi nghiệp, Nghiên cứu, Tranh biện, Thiết kế).*
 
@@ -34,25 +34,25 @@ HustlySpace giúp sinh viên tìm cuộc thi và ghép đội khá thuận tiệ
 
 **Enhance + Expand** — Xây dựng **Hustly Judge Engine** ngay trong HustlySpace cho **mọi loại hình cuộc thi**, đưa nền tảng từ bảng tin tìm giải trở thành **không gian khép kín từ lúc chuẩn bị bài, chấm thi cho tới khi nuôi tiếp dự án sau giải**:
 
-1. **Trước khi nộp bài:** Đội thi gửi bản nháp (tài liệu, hình ảnh, trang trình chiếu hoặc đường dẫn sản phẩm) để được rà soát theo đề bài, thang điểm và mặt bằng chung của vòng thi, tự chỉnh sửa lỗ hổng rồi nộp bản chính thức ngay trên HustlySpace.
-2. **Trong lúc chấm thi:** Bài nộp được đồng bộ trực tiếp sang bàn chấm của ban tổ chức. Giám khảo xem trọn hồ sơ cùng bằng chứng đi kèm, chấm theo từng tiêu chí, có thể nhờ AI rà lại điểm nghi ngờ và gửi nhận xét chi tiết về thẳng cho đội.
-3. **Sau khi kết thúc giải:** Ban tổ chức đề cử những bài làm giá trị (kể cả ngoài nhóm đoạt giải); khi đội thi đồng ý, bài được mở trong **Thư viện bài làm** để người xem mùa sau học hỏi và tác giả có thể chuyển bài thi sang **mục Dự án** để gọi thêm đồng đội.
+1. **Trước khi nộp bài:** Đội thi gửi bản nháp (tài liệu, hình ảnh, trang trình chiếu hoặc đường dẫn sản phẩm) để được rà soát theo đề bài, thang điểm và mặt bằng chung của vòng thi, lưu lại từng lượt rà soát và phiên bản nộp ngay trên HustlySpace.
+2. **Trong lúc chấm thi:** Bài nộp được đồng bộ trực tiếp sang bàn chấm của ban tổ chức. Giám khảo xem trọn hồ sơ cùng bằng chứng đi kèm, chấm theo từng tiêu chí, nhờ AI rà lại điểm nghi ngờ, quản lý suất vào vòng trong và gửi nhận xét về thẳng cho đội.
+3. **Sau khi kết thúc giải:** Bài đang thi được bảo vệ ẩn chi tiết; khi giải xong và đội đồng ý, bài mở trong **Thư viện bài làm** để mùa sau học hỏi và chuyển thẳng sang **mục Dự án** gọi thêm đồng đội.
 
 ---
 
 ## 04. AI làm được gì ở đây mà cách cũ không làm được?
 
-- **Phản biện theo ngữ cảnh cả mùa giải:** Một đội dán bài vào công cụ AI rời chỉ nhận góp ý chung chung trên từng bài lẻ. Nằm ngay trong HustlySpace, AI đối chiếu đồng thời đề bài, thang điểm ban tổ chức và mặt bằng các đội cùng thi (mọi lĩnh vực) để chỉ ra lối mòn hoặc điểm dễ mất điểm nhất, rồi đặt **5 câu hỏi phản biện sát thực tế** trước giờ nộp.
-- **Kiểm chứng bài viết với sản phẩm và tài liệu đi kèm:** Thay vì chỉ kiểm tra đường dẫn có mở được hay không, AI đọc song song bài trình bày với ảnh chụp sản phẩm thực tế, trang trình chiếu hoặc bảng số liệu đi kèm để vạch rõ chỗ bài viết nói có nhưng bằng chứng chưa chứng minh được — áp dụng cho cả Giải tình huống, Nghiên cứu, Thiết kế lẫn Hackathon.
-- **Nhận diện trùng ý cả giải và hỗ trợ giám khảo rà lại:** AI phát hiện những bài trùng hướng giải quyết dù diễn đạt khác nhau và tổng hợp các lỗi phổ biến nhất của cả mùa giải (ẩn danh hoàn toàn khi đủ số đội). Giám khảo có thể yêu cầu AI kiểm tra lại từng tiêu chí theo góc nhìn riêng, còn **quyền chốt điểm cuối cùng luôn thuộc về con người**.
+- **Phản biện theo ngữ cảnh cả mùa giải:** Công cụ AI rời chỉ đọc từng bài lẻ nên dễ góp ý chung chung. Nằm trong HustlySpace, AI đối chiếu đồng thời đề bài, thang điểm từng vòng và mặt bằng hàng trăm đội cùng thi để vạch lối mòn, rồi đặt **5 câu hỏi phản biện sát thực tế** trước giờ nộp.
+- **Đối chiếu lời hứa với sản phẩm và tài liệu thật:** Thay vì chỉ chấm trên mặt chữ, AI đọc song song bài viết với bản chạy thử đang hoạt động, ảnh chụp, trang trình chiếu hoặc bảng số liệu để chỉ rõ chỗ bài nói có nhưng bằng chứng chưa đủ — **bỏ AI đi, ban tổ chức không thể tự kiểm chứng hàng trăm bài trong vài ngày**.
+- **Phát hiện trùng ý cả giải và hỗ trợ giám khảo rà lại:** AI nhận diện những bài trùng hướng giải quyết dù diễn đạt khác nhau, tổng hợp lỗi hay gặp ẩn danh của cả giải và hỗ trợ giám khảo rà lại từng tiêu chí theo góc nhìn riêng, còn **quyền chốt điểm cuối cùng luôn thuộc về con người**.
 
 ---
 
 ## 05. Vì sao hustlyspace nên làm nó?
 
-- **Giữ chân người dùng sau mỗi mùa giải:** Hết giải, thí sinh mới có sẵn kho bài chất lượng mùa trước để học hỏi, còn đội nào muốn đi tiếp có thể chuyển bài thi thành một dự án đang chạy ngay trên HustlySpace để tiếp tục cập nhật và tìm thêm đồng đội — giúp **mục Dự án** thực sự có sức sống thay vì bỏ trống.
-- **Ai dùng và ai sẵn sàng trả tiền:** Sinh viên sử dụng miễn phí để nuôi lớn cộng đồng và giữ tần suất quay lại tự nhiên. Nguồn thu đến từ các **CLB, trường đại học và doanh nghiệp tổ chức giải** qua gói vận hành chấm thi, rà soát chất lượng bài nộp, tổng kết mùa giải và kết nối ứng viên qua sản phẩm thật.
-- **Lộ trình 3 tháng và tầm nhìn mở rộng sau 6 tháng:** Trong **1–3 tháng đầu**, HustlySpace thí điểm cùng các CLB và giải đa ngành để giữ trọn luồng thi trong nhà. **Sau 6 tháng**, sản phẩm mở rộng thành **mạng lưới chứng thực năng lực sinh viên qua sản phẩm thật**: bài thi tốt được nuôi tiếp thành dự án dài hơi, còn doanh nghiệp tìm tài năng trẻ từ những sản phẩm đã qua mắt giám khảo thay vì chỉ đọc hồ sơ giấy.
+- **Vòng lặp giữ chân sau mỗi mùa giải:** Bài hay mùa trước mở trong Thư viện kéo thí sinh mùa sau quay lại học và tìm đồng đội; đội muốn đi tiếp chuyển thẳng bài thi thành dự án đang chạy ngay trên HustlySpace — giúp **mục Dự án** có sức sống thay vì bỏ trống.
+- **Ai dùng, ai trả tiền và kiểm soát chi phí:** Sinh viên dùng miễn phí để nuôi lớn cộng đồng. Nguồn thu đến từ **CLB, trường đại học và doanh nghiệp** qua gói vận hành chấm thi trọn gói của HustlySpace, hoặc ban tổ chức tự gắn nguồn AI riêng kèm hạn mức theo từng vòng để chủ động chi phí.
+- **Khả thi 1–3 tháng và tầm nhìn sau 6 tháng:** Gắn gọn vào đúng khu vực vòng thi và quản lý giải hiện có, triển khai thí điểm được ngay trong **1–3 tháng**. **Sau 6 tháng**, nền tảng mở rộng thành **mạng lưới chứng thực năng lực sinh viên qua sản phẩm thật** đã qua mắt giám khảo thay vì chỉ đọc hồ sơ giấy.
 
 ---
 
