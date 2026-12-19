@@ -17,7 +17,42 @@ import {
   type Draft,
 } from "./PreFlightComposer";
 import { SummarySections, type Profile } from "./SummarySections";
-import { PreFlightReport, type Report } from "./PreFlightReport";
+import {
+  PreFlightReport,
+  type Report,
+  type DefenseAnswer,
+} from "./PreFlightReport";
+type SavedRun = {
+  id: string;
+  createdAt: string;
+  teamDraftText: string;
+  demoUrl: string;
+  repoUrl: string;
+  slideOrDriveUrl: string;
+  report: Report;
+  chat: string[];
+  defenseReplies: Record<string, DefenseAnswer>;
+};
+function runScore(report: Report) {
+  const rows = report.criteriaBreakdown ?? [];
+  if (!rows.length) return null;
+  const totalW = rows.reduce((s, x) => s + (x.weight || 0), 0);
+  if (totalW <= 0) return null;
+  const avg = rows.reduce((s, x) => s + x.score * x.weight, 0) / totalW;
+  return avg.toFixed(1);
+}
+function formatRunTime(iso: string) {
+  try {
+    return new Intl.DateTimeFormat("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
 type Revision = {
   id: string;
   versionNumber: number;
@@ -57,6 +92,11 @@ export function PreFlight({
     [opt, consent] = useState(false);
   const [result, report] = useState<Report>(),
     [chat, append] = useState<string[]>([]),
+    [runs, setRuns] = useState<SavedRun[]>([]),
+    [activeRunId, setActiveRunId] = useState<string>(),
+    [defenseReplies, setDefenseReplies] = useState<
+      Record<string, DefenseAnswer>
+    >({}),
     [busy, wait] = useState(false),
     [error, err] = useState(""),
     [step, progress] = useState(-1);
@@ -65,11 +105,56 @@ export function PreFlight({
       active &&
       history[0]?.revisionStatus !== "locked",
     github = round?.allowedInputs.includes("github_repo") ?? false;
+  function selectRun(run: SavedRun) {
+    setActiveRunId(run.id);
+    report(run.report);
+    save({
+      ...blank,
+      draftText: run.teamDraftText,
+      demoUrl: run.demoUrl,
+      repoUrl: run.repoUrl,
+      slideOrDriveUrl: run.slideOrDriveUrl,
+    });
+    append(run.chat ?? []);
+    setDefenseReplies(run.defenseReplies ?? {});
+    write({ ...blank });
+  }
+  function startNewReview() {
+    setActiveRunId(undefined);
+    report(undefined);
+    append([]);
+    setDefenseReplies({});
+    save(blank);
+    write(blank);
+  }
   useEffect(() => {
     let stop = false;
     api<{ round: Round }>("judge/rounds?competitionRoundId=" + real.id)
       .then((r) => {
-        if (!stop) set(r.round);
+        if (stop) return;
+        set(r.round);
+        api<{ runs: SavedRun[] }>(
+          "judge/stress-test?roundId=" + encodeURIComponent(r.round.id),
+        )
+          .then((res) => {
+            if (stop || !res?.runs) return;
+            setRuns(res.runs);
+            if (res.runs.length > 0) {
+              const latest = res.runs[0];
+              setActiveRunId(latest.id);
+              report(latest.report);
+              save({
+                ...blank,
+                draftText: latest.teamDraftText,
+                demoUrl: latest.demoUrl,
+                repoUrl: latest.repoUrl,
+                slideOrDriveUrl: latest.slideOrDriveUrl,
+              });
+              append(latest.chat ?? []);
+              setDefenseReplies(latest.defenseReplies ?? {});
+            }
+          })
+          .catch(() => {});
       })
       .catch((e) => err(errorText(e)));
     if (
@@ -100,6 +185,7 @@ export function PreFlight({
     base: Draft,
     question: string,
     history: string[] = [],
+    extra: Record<string, string | number | undefined> = {},
   ) {
     const f = new FormData();
     for (const [k, v] of Object.entries({
@@ -108,18 +194,27 @@ export function PreFlight({
       roundId,
       lang: t("vi", "en"),
       history: JSON.stringify(history.slice(-6).map((x) => x.slice(0, 2000))),
+      ...extra,
     }))
-      if (typeof v === "string" || v instanceof File) f.set(k, v);
+      if (typeof v === "string" || typeof v === "number" || v instanceof File)
+        f.set(k, v instanceof File ? v : String(v));
     base.images.forEach((x) => f.append("images", x));
     return f;
   }
   function review(question = "") {
     if (!round || busy) return;
+    const isFollowUp = Boolean(result && activeRunId);
     const base = result ? { ...draft, draftText: saved.draftText } : draft;
     const q = (result ? draft.draftText : question).trim().slice(0, 2000);
     work(async () => {
       progress(0);
-      const f = reviewForm(round.id, base, q, chat);
+      const f = reviewForm(
+        round.id,
+        base,
+        q,
+        chat,
+        isFollowUp ? { runId: activeRunId } : {},
+      );
       const res = await fetch("/api/judge/stress-test", {
         method: "POST",
         headers: { Accept: "text/event-stream" },
@@ -142,10 +237,39 @@ export function PreFlight({
           if (name === "event: error") throw Error(data.reason);
           if (name === "event: result") {
             done = true;
-            if (result && q) append((c) => [...c, q, data.answer]);
-            else {
+            if (result && q) {
+              const nextChat = [...chat, q, data.answer];
+              append(nextChat);
+              if (data.runId) {
+                setActiveRunId(data.runId);
+                setRuns((prev) =>
+                  prev.map((x) =>
+                    x.id === data.runId ? { ...x, chat: nextChat } : x,
+                  ),
+                );
+              }
+            } else {
               report(data);
               save(base);
+              append([]);
+              setDefenseReplies({});
+              if (data.runId) {
+                setActiveRunId(data.runId);
+                setRuns((prev) => [
+                  {
+                    id: data.runId,
+                    createdAt: new Date().toISOString(),
+                    teamDraftText: base.draftText,
+                    demoUrl: base.demoUrl,
+                    repoUrl: base.repoUrl,
+                    slideOrDriveUrl: base.slideOrDriveUrl,
+                    report: data,
+                    chat: [],
+                    defenseReplies: {},
+                  },
+                  ...prev.filter((x) => x.id !== data.runId),
+                ]);
+              }
             }
             write({ ...draft, draftText: "" });
           }
@@ -205,6 +329,34 @@ export function PreFlight({
       )}
       {round ? (
         <div className={"preflight jstack " + (!result ? "welcome" : "")}>
+          {runs.length > 0 && (
+            <div className="run-history" aria-label={t("Lịch sử lượt soi", "Review history")}>
+              <span className="run-history-label">
+                {t("Lượt soi trước", "Previous reviews")}
+              </span>
+              {runs.map((run) => {
+                const score = runScore(run.report);
+                const answered = Object.keys(run.defenseReplies ?? {}).length;
+                return (
+                  <button
+                    key={run.id}
+                    type="button"
+                    className={activeRunId === run.id ? "selected" : ""}
+                    onClick={() => selectRun(run)}
+                  >
+                    {formatRunTime(run.createdAt)}
+                    {score ? ` · ${score}/5` : ""}
+                    {answered > 0
+                      ? ` · ${answered}/5 ${t("phản biện", "answered")}`
+                      : ""}
+                  </button>
+                );
+              })}
+              <button type="button" onClick={startNewReview}>
+                + {t("Lượt soi mới", "New review")}
+              </button>
+            </div>
+          )}
           {!result && (
             <div className="flight-intro">
               <ScanLine size={35} />
@@ -227,7 +379,21 @@ export function PreFlight({
           {result && (
             <>
               <PreFlightReport
+                key={activeRunId ?? "current"}
                 result={result}
+                initialReplies={defenseReplies}
+                onAnswered={(k, entry) => {
+                  const next = { ...defenseReplies, [String(k)]: entry };
+                  setDefenseReplies(next);
+                  if (activeRunId)
+                    setRuns((prev) =>
+                      prev.map((x) =>
+                        x.id === activeRunId
+                          ? { ...x, defenseReplies: next }
+                          : x,
+                      ),
+                    );
+                }}
                 answer={(k, q, text) =>
                   api<Report>(
                     "judge/stress-test",
@@ -235,6 +401,12 @@ export function PreFlight({
                       round.id,
                       saved,
                       `[Câu hỏi phản biện #${k}]: ${q}\n[Phản biện của đội]: ${text}`,
+                      chat,
+                      {
+                        runId: activeRunId,
+                        defenseIndex: k,
+                        defenseReplyText: text,
+                      },
                     ),
                   )
                 }
@@ -252,9 +424,11 @@ export function PreFlight({
                 </button>
                 <button
                   onClick={() => {
+                    setActiveRunId(undefined);
                     report(undefined);
                     write(saved);
                     append([]);
+                    setDefenseReplies({});
                   }}
                 >
                   {t("Sửa bản nháp", "Edit draft")}

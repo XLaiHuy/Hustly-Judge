@@ -54,6 +54,9 @@ export const draft = z.object({
   smallPool: z.boolean().default(false),
   question: z.string().max(3500).optional(),
   history: z.array(z.string().max(2000)).max(6).default([]),
+  runId: z.string().trim().min(1).max(120).optional(),
+  defenseIndex: z.coerce.number().int().min(1).max(10).optional(),
+  defenseReplyText: z.string().trim().min(1).max(2000).optional(),
 });
 export type Rubric = z.infer<typeof rubric>;
 export type PickList = z.infer<typeof picks>;

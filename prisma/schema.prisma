@@ -399,7 +399,9 @@ model JudgeReview {
 }
 
 model StressTestRun {
+  userId String?
   teamId String?
+  slideOrDriveUrl String?
   id String @id @default(cuid())
   roundId String
   round JudgeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
@@ -410,6 +412,8 @@ model StressTestRun {
   verdictJson Json
   historyJson Json
   createdAt DateTime @default(now())
+  @@index([roundId, userId])
+  @@index([roundId, teamId])
 }
 
 model ThemeClusterStat {

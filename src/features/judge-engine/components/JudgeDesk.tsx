@@ -264,9 +264,20 @@ export function Desk({
           </div>
           <div className="jgrid" inert={!!preview} aria-busy={!!preview}>
             <aside className="jcard jstack">
-              <h3>
-                {t("Danh sách chấm", "Review queue")} · {entries.length}
-              </h3>
+              <div className="between">
+                <h3>
+                  {t("Danh sách chấm", "Review queue")} · {entries.length}
+                </h3>
+                <span className="slot-pill">
+                  Top {round.topN}:{" "}
+                  {
+                    entries.filter(
+                      (x) => x.review.decision === "selected_top_n",
+                    ).length
+                  }
+                  /{round.topN}
+                </span>
+              </div>
               <div className="jrow">
                 {grade && (
                   <button
@@ -341,6 +352,10 @@ export function Desk({
                 round={round}
                 grade={grade}
                 manage={manage}
+                selectedCount={
+                  entries.filter((x) => x.review.decision === "selected_top_n")
+                    .length
+                }
                 refresh={sync}
               />
             ) : (
@@ -395,6 +410,7 @@ function Review({
   round,
   grade,
   manage,
+  selectedCount,
   refresh,
 }: {
   preview?: Round["rubricJson"];
@@ -402,6 +418,7 @@ function Review({
   round: Round;
   grade: boolean;
   manage: boolean;
+  selectedCount: number;
   refresh: () => void;
 }) {
   const t = useCopy(),
@@ -661,16 +678,28 @@ function Review({
           <>
             <div className="jrow">
               <button
-                className="primary"
                 disabled={busy}
-                onClick={() => save("selected_top_n")}
+                onClick={() =>
+                  save(advancing ? "pending" : "selected_top_n")
+                }
+                className={advancing ? "" : "primary"}
               >
-                {t("Chọn vào Top ", "Select for Top ") + round.topN}
+                {advancing
+                  ? t("Bỏ chọn khỏi Top ", "Remove from Top ") + round.topN
+                  : t("Chọn vào Top ", "Select for Top ") + round.topN}
               </button>
               <button disabled={busy} onClick={() => save("not_selected")}>
                 {t("Chưa qua vòng", "Not selected")}
               </button>
             </div>
+            {selectedCount >= round.topN && !advancing && (
+              <small className="muted">
+                {t(
+                  `Đã đủ ${round.topN}/${round.topN} suất — bỏ chọn 1 đội trước khi thêm.`,
+                  `All ${round.topN}/${round.topN} slots are filled — remove one team first.`,
+                )}
+              </small>
+            )}
             {s.sourceSubmissionId && s.revisionStatus === "locked" && (
               <button
                 disabled={busy}

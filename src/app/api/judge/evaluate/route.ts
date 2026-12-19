@@ -33,6 +33,18 @@ export function PATCH(req: Request) {
     if (optInShowcase) fail("Use the nomination workflow", 400);
     const criteria = rubric.parse(round.rubricJson);
     if (criteria.length !== scores.length) fail("Kiểm tra lại barem", 400);
+    const isDemoCompetition = round.competitionId?.startsWith("demo-") ?? false;
+    if (
+      decision === "selected_top_n" &&
+      !isDemoCompetition &&
+      (row.sourceType === "public_demo" || row.sourceType === "synthetic")
+    )
+      fail(
+        "Bài mẫu minh họa không chiếm suất Top " +
+          round.topN +
+          " của đội thi thật",
+        409,
+      );
     return db.$transaction(
       async (tx) => {
         if (

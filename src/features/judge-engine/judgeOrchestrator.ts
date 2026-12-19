@@ -379,6 +379,63 @@ export function probeSummary(p?: Probe | null) {
     : p.httpStatus + " · " + p.interactiveCount + " nút thật";
 }
 
+export type DefenseReplyRecord = {
+  userReply: string;
+  aiVerdict: "resolved" | "partial";
+  aiFeedback: string;
+  ai: { mode: "live" | "manual"; reason?: string | null };
+};
+export type StressRunHistory = {
+  chat: string[];
+  defenseReplies: Record<string, DefenseReplyRecord>;
+};
+export function parseStressRunHistory(raw: unknown): StressRunHistory {
+  if (Array.isArray(raw)) {
+    return {
+      chat: raw.filter(
+        (x): x is string => typeof x === "string" && x.trim().length > 0,
+      ),
+      defenseReplies: {},
+    };
+  }
+  if (raw && typeof raw === "object") {
+    const obj = raw as { chat?: unknown; defenseReplies?: unknown };
+    const chat = Array.isArray(obj.chat)
+      ? obj.chat.filter((x): x is string => typeof x === "string")
+      : [];
+    const defenseReplies: Record<string, DefenseReplyRecord> = {};
+    if (obj.defenseReplies && typeof obj.defenseReplies === "object") {
+      for (const [k, v] of Object.entries(
+        obj.defenseReplies as Record<string, unknown>,
+      )) {
+        if (v && typeof v === "object") {
+          const item = v as Record<string, unknown>;
+          if (
+            typeof item.userReply === "string" &&
+            typeof item.aiFeedback === "string"
+          ) {
+            const ai =
+              item.ai && typeof item.ai === "object"
+                ? (item.ai as Record<string, unknown>)
+                : {};
+            defenseReplies[k] = {
+              userReply: item.userReply,
+              aiVerdict: item.aiVerdict === "resolved" ? "resolved" : "partial",
+              aiFeedback: item.aiFeedback,
+              ai: {
+                mode: ai.mode === "live" ? "live" : "manual",
+                reason: typeof ai.reason === "string" ? ai.reason : null,
+              },
+            };
+          }
+        }
+      }
+    }
+    return { chat, defenseReplies };
+  }
+  return { chat: [], defenseReplies: {} };
+}
+
 export async function stressTestDraft(
   round: JudgeRound,
   input: z.infer<typeof draft>,
@@ -387,6 +444,7 @@ export async function stressTestDraft(
   images: File[] = [],
   teamId?: string,
   file?: File,
+  userId?: string,
 ) {
   const {
     draftText,
@@ -501,28 +559,97 @@ export async function stressTestDraft(
     repo,
   };
   for (const line of lines) emit("chunk", line);
-  if (persist)
-    await db.stressTestRun.create({
-      data: {
-        roundId: round.id,
-        teamId,
-        teamDraftText: doc.rawText,
-        demoUrl,
-        repoUrl,
-        poolCountSnapshot: similarity.count,
-        verdictJson: JSON.parse(
-          JSON.stringify({
-            ...output,
-            probe: probe && {
-              isBrokenOrStatic: probe.isBrokenOrStatic,
-              isStaticShell: probe.isStaticShell,
+  let savedRunId: string | undefined = input.runId;
+  const savedProbe = probe
+    ? {
+        status: probe.status,
+        mode: probe.mode,
+        reason: probe.reason,
+        httpStatus: probe.httpStatus,
+        interactiveCount: probe.interactiveCount,
+        isBrokenOrStatic: probe.isBrokenOrStatic,
+        isStaticShell: probe.isStaticShell,
+        consoleErrors: probe.consoleErrors,
+        visionSummary: probe.visionSummary,
+        screenshotDataUrl: "",
+      }
+    : null;
+  if (persist) {
+    if (input.runId) {
+      const ownerFilters = [
+        ...(userId ? [{ userId }] : []),
+        ...(teamId ? [{ teamId }] : []),
+      ];
+      const existing = ownerFilters.length
+        ? await db.stressTestRun.findFirst({
+            where: {
+              id: input.runId,
+              roundId: round.id,
+              OR: ownerFilters,
             },
-          }),
-        ),
-        historyJson: [...history, question ?? ""],
-      },
-    });
-  return { ...output, probe };
+          })
+        : null;
+      if (existing) {
+        const parsed = parseStressRunHistory(existing.historyJson);
+        if (input.defenseIndex && input.defenseReplyText) {
+          parsed.defenseReplies[String(input.defenseIndex)] = {
+            userReply: input.defenseReplyText,
+            aiVerdict: result.defenseResolved ? "resolved" : "partial",
+            aiFeedback: result.feedback,
+            ai: { mode: result.mode, reason: result.reason ?? null },
+          };
+        } else if (additional) {
+          parsed.chat = [...parsed.chat, additional, result.feedback].slice(-24);
+        }
+        await db.stressTestRun.update({
+          where: { id: existing.id },
+          data: {
+            historyJson: JSON.parse(JSON.stringify(parsed)),
+          },
+        });
+        savedRunId = existing.id;
+      } else {
+        savedRunId = undefined;
+      }
+    }
+    if (!savedRunId) {
+      const initialHistory: StressRunHistory = {
+        chat: additional ? [additional, result.feedback] : [],
+        defenseReplies:
+          input.defenseIndex && input.defenseReplyText
+            ? {
+                [String(input.defenseIndex)]: {
+                  userReply: input.defenseReplyText,
+                  aiVerdict: result.defenseResolved ? "resolved" : "partial",
+                  aiFeedback: result.feedback,
+                  ai: { mode: result.mode, reason: result.reason ?? null },
+                },
+              }
+            : {},
+      };
+      const created = await db.stressTestRun.create({
+        data: {
+          roundId: round.id,
+          userId: userId ?? null,
+          teamId: teamId ?? null,
+          slideOrDriveUrl: slideOrDriveUrl || null,
+          teamDraftText: doc.rawText,
+          demoUrl,
+          repoUrl,
+          poolCountSnapshot: similarity.count,
+          verdictJson: JSON.parse(
+            JSON.stringify({
+              ...output,
+              probe: savedProbe,
+            }),
+          ),
+          historyJson: JSON.parse(JSON.stringify(initialHistory)),
+        },
+      });
+      savedRunId = created.id;
+    }
+  }
+  return { ...output, probe, runId: savedRunId };
 }
 
 // This public draft is deliberately independent of grades, reviewer notes and rankings.

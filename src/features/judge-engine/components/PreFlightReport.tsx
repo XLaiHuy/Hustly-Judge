@@ -11,15 +11,25 @@ import {
 } from "./common";
 import { FallbackNote } from "./FallbackNote";
 export type Report = Awaited<ReturnType<typeof stressTestDraft>>;
+export type DefenseAnswer = {
+  userReply: string;
+  aiVerdict: "resolved" | "partial";
+  aiFeedback: string;
+  ai: Pick<Report, "mode" | "reason">;
+};
 type Reply = (k: number, q: string, text: string) => Promise<Report>;
 function DefenseQuestion({
   k,
   q,
   answer,
+  initial,
+  onAnswered,
 }: {
   k: number;
   q: string;
   answer: Reply;
+  initial?: DefenseAnswer;
+  onAnswered?: (k: number, entry: DefenseAnswer) => void;
 }) {
   const t = useCopy(),
     id = useId();
@@ -27,12 +37,7 @@ function DefenseQuestion({
     [replyText, setText] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const [answered, setAnswered] = useState<{
-    userReply: string;
-    aiVerdict: "resolved" | "partial";
-    aiFeedback: string;
-    ai: Pick<Report, "mode" | "reason">;
-  }>();
+  const [answered, setAnswered] = useState<DefenseAnswer | undefined>(initial);
   async function send() {
     const userReply = replyText.trim();
     if (!userReply || busy) return;
@@ -45,12 +50,14 @@ function DefenseQuestion({
         reason,
         defenseResolved,
       } = await answer(k, q, userReply);
-      setAnswered({
+      const entry: DefenseAnswer = {
         userReply,
         aiVerdict: defenseResolved ? "resolved" : "partial",
         aiFeedback,
         ai: { mode, reason },
-      });
+      };
+      setAnswered(entry);
+      onAnswered?.(k, entry);
       setOpen(false);
     } catch (e) {
       setError(errorText(e));
@@ -144,9 +151,13 @@ function DefenseQuestion({
 export function PreFlightReport({
   result: r,
   answer,
+  initialReplies,
+  onAnswered,
 }: {
   result: Report;
   answer: Reply;
+  initialReplies?: Record<string, DefenseAnswer>;
+  onAnswered?: (k: number, entry: DefenseAnswer) => void;
 }) {
   const t = useCopy(),
     s = r.similarity;
@@ -159,21 +170,21 @@ export function PreFlightReport({
         summary={r.executiveSummary}
       />
       <ProbeCard probe={r.probe} />
-      {r.vision.map((x, i) => (
+      {(r.vision ?? []).map((x, i) => (
         <p key={i}>
           {t("Ảnh", "Image")} {i + 1} · {x.summary || t(x.reason ?? "—")}
         </p>
       ))}
       <div className="jcard">
         {t("Ý tưởng tương tự", "Similar ideas")} ·{" "}
-        {s.locked
+        {s?.locked
           ? t(
               "Cần ít nhất 5 đội độc lập",
               "At least 5 independent teams required",
             )
-          : s.percent + "% · " + t(s.signal ?? "")}
+          : (s?.percent ?? 0) + "% · " + t(s?.signal ?? "")}
       </div>
-      {r.criteriaBreakdown.map((d) => (
+      {(r.criteriaBreakdown ?? []).map((d) => (
         <details key={d.name} className="jcard">
           <summary>
             <CriterionHeading {...d} />
@@ -182,12 +193,14 @@ export function PreFlightReport({
         </details>
       ))}
       <h3>{t("5 câu hỏi phản biện", "5 defense questions")}</h3>
-      {r.questions.map((q, i) => (
+      {(r.questions ?? []).map((q, i) => (
         <DefenseQuestion
-          key={i}
+          key={`${r.runId ?? "draft"}-${i}`}
           k={i + 1}
           q={t(stripQuestionNumber(q))}
           answer={answer}
+          initial={initialReplies?.[String(i + 1)]}
+          onAnswered={onAnswered}
         />
       ))}
     </div>

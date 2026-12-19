@@ -970,3 +970,34 @@
     padding: 14px;
   }
 }
+.judge .run-history {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--jline);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.judge .run-history-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.judge .run-history button {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+.judge .slot-pill {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--copper);
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--copper) 45%, transparent);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
