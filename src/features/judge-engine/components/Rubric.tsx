@@ -97,7 +97,14 @@ export function RubricEditor({
         write(result.round.briefText ?? "");
 
         set(2);
-        tell(result.reason ?? "");
+        tell(
+          result.reason
+            ? t(
+                "Đang dùng lưu ý có sẵn của vòng. Bạn có thể chỉnh sửa trước khi lưu.",
+                "Using the existing round notes. You can edit them before saving.",
+              )
+            : "",
+        );
       }
     } catch (e) {
       tell(errorText(e));
@@ -193,7 +200,7 @@ export function RubricEditor({
             onChange={(e) => write(e.target.value)}
           />
           <button disabled={busy} onClick={() => save(true)}>
-            {t("Nhờ AI gợi ý lưu ý từ Thể lệ", "Generate notes from rules")}
+            {t("Gợi ý từ thể lệ", "Generate notes from rules")}
           </button>
         </>
       )}

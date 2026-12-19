@@ -113,7 +113,9 @@ export default function Detail({ item }: { item: Item }) {
             <h2>
               <T s={"About this competition"} />
             </h2>
-            <p>{item.description}</p>
+            <p>
+              <T s={item.description} />
+            </p>
             <p>
               <T s={info.format} /> · <T s={info.sub} />
             </p>

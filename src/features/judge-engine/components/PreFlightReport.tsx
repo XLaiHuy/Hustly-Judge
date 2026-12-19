@@ -85,8 +85,8 @@ function DefenseQuestion({
             <div className={"finding " + (resolved ? "positive" : "caution")}>
               <strong>
                 {resolved
-                  ? t("✓ Đã bịt lỗ hổng", "✓ Gap closed")
-                  : t("! Còn hở — cần bổ sung", "! More evidence needed")}
+                  ? t("✓ Đã giải đáp", "✓ Answer verified")
+                  : t("Cần thêm dẫn chứng", "More evidence needed")}
               </strong>
               <p>{answered.aiFeedback}</p>
               <FallbackNote result={answered.ai} />
@@ -163,16 +163,17 @@ export function PreFlightReport({
     s = r.similarity;
   return (
     <div className="jstack">
-      <h2>{t("Báo cáo chuyên gia", "Expert review")}</h2>
-      <ExpertVerdict
-        details={r.criteriaBreakdown}
-        ai={r}
-        summary={r.executiveSummary}
-      />
+      <h2>{t("Báo cáo rà soát", "Review report")}</h2>
+      <ExpertVerdict details={r.criteriaBreakdown} ai={r} />
       <ProbeCard probe={r.probe} />
       {(r.vision ?? []).map((x, i) => (
         <p key={i}>
-          {t("Ảnh", "Image")} {i + 1} · {x.summary || t(x.reason ?? "—")}
+          {t("Ảnh", "Image")} {i + 1} ·{" "}
+          {x.summary ||
+            t(
+              "Chưa đọc được ảnh này. Hãy thử lại hoặc mô tả nội dung ảnh.",
+              "We couldn’t read this image. Try again or describe what it shows.",
+            )}
         </p>
       ))}
       <div className="jcard">

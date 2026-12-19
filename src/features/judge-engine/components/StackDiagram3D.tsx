@@ -100,8 +100,9 @@ export function StackDiagram3D({ layers }: { layers: Layer[] }) {
                 <circle cx="317" cy="3" r="8" fill={accent} opacity=".12" />
                 <circle cx="317" cy="3" r="3.3" fill={light} />
                 <g
-                  className="study-deck"
-                  style={{ animationDelay: i * 110 + "ms" }}
+                  className={
+                    selected === i ? "study-deck lifted" : "study-deck"
+                  }
                   filter={`url(#${id}shadow)`}
                 >
                   <path
@@ -153,7 +154,14 @@ export function StackDiagram3D({ layers }: { layers: Layer[] }) {
               >
                 <span style={{ color: palette[i][0] }}>{step}</span>
                 <span>
-                  <strong>{title}</strong>
+                  <strong>
+                    {i === 0
+                      ? t("Đầu vào", "Input")
+                      : i === layers.length - 1
+                        ? t("Kết quả", "Result")
+                        : t("Xử lý", "Processing")}{" "}
+                    · {title}
+                  </strong>
                   <span className="study-detail">{detail}</span>
                 </span>
               </button>

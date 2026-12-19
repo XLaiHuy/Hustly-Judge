@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ScanLine,
   ClipboardCheck,
   MousePointerClick,
   ShieldAlert,
@@ -30,6 +29,7 @@ type SavedRun = {
   repoUrl: string;
   slideOrDriveUrl: string;
   report: Report;
+  draft?: Draft;
   chat: string[];
   defenseReplies: Record<string, DefenseAnswer>;
 };
@@ -41,9 +41,9 @@ function runScore(report: Report) {
   const avg = rows.reduce((s, x) => s + x.score * x.weight, 0) / totalW;
   return avg.toFixed(1);
 }
-function formatRunTime(iso: string) {
+function formatRunTime(iso: string, locale: string) {
   try {
-    return new Intl.DateTimeFormat("vi-VN", {
+    return new Intl.DateTimeFormat(locale, {
       day: "2-digit",
       month: "2-digit",
       hour: "2-digit",
@@ -69,94 +69,145 @@ type Revision = {
     review: { showcaseSummaryJson: Profile };
   };
 };
+const roundCache = new Map<string, Round>();
+let lastLoadedRound: Round | undefined;
 type Props = {
+  authenticated: boolean;
   competitionId: string;
   real: { id: string; name: string; rules: string };
+  siblingRoundIds?: string[];
   status?: string;
   history: Revision[];
   active: boolean;
 };
 export function PreFlight({
+  authenticated,
   competitionId,
   real,
+  siblingRoundIds,
   status,
   history,
   active,
 }: Props) {
   const t = useCopy(),
-    [round, set] = useState<Round>(),
-    [draft, write] = useState(blank),
+    [round, set] = useState<Round | undefined>(() => roundCache.get(real.id)),
+    [loaded, setLoaded] = useState<boolean>(() => roundCache.has(real.id)),
+    [newDraft, setNewDraft] = useState(blank),
+    [followUp, setFollowUp] = useState(blank),
     [official, edit] = useState(blank),
-    [saved, save] = useState(blank),
     [open, show] = useState(false),
     [opt, consent] = useState(false);
-  const [result, report] = useState<Report>(),
-    [chat, append] = useState<string[]>([]),
-    [runs, setRuns] = useState<SavedRun[]>([]),
-    [activeRunId, setActiveRunId] = useState<string>(),
-    [defenseReplies, setDefenseReplies] = useState<
-      Record<string, DefenseAnswer>
-    >({}),
+  const [runs, setRuns] = useState<SavedRun[]>([]),
+    [selection, select] = useState<
+      | { mode: "new"; activeRunId?: never }
+      | { mode: "view"; activeRunId: string }
+    >({ mode: "new" }),
     [busy, wait] = useState(false),
     [error, err] = useState(""),
     [step, progress] = useState(-1);
+  const interacted = useRef(false);
+  const signedIn = useRef(authenticated);
+  const { mode, activeRunId } = selection;
+  const selected = runs.find((run) => run.id === activeRunId);
+  const result = selected?.report,
+    chat = selected?.chat ?? [];
+  const draft = mode === "new" ? newDraft : followUp;
+  const saved =
+    selected?.draft ??
+    (selected
+      ? {
+          ...blank,
+          draftText: selected.teamDraftText,
+          demoUrl: selected.demoUrl,
+          repoUrl: selected.repoUrl,
+          slideOrDriveUrl: selected.slideOrDriveUrl,
+        }
+      : blank);
+  function write(value: Draft) {
+    interacted.current = true;
+    if (mode === "new") setNewDraft(value);
+    else setFollowUp(value);
+  }
+  const displayRound = round ?? (!loaded ? lastLoadedRound : undefined);
   const can =
       status === "Approved" &&
       active &&
       history[0]?.revisionStatus !== "locked",
-    github = round?.allowedInputs.includes("github_repo") ?? false;
+    github = displayRound?.allowedInputs.includes("github_repo") ?? false;
   function selectRun(run: SavedRun) {
-    setActiveRunId(run.id);
-    report(run.report);
-    save({
-      ...blank,
-      draftText: run.teamDraftText,
-      demoUrl: run.demoUrl,
-      repoUrl: run.repoUrl,
-      slideOrDriveUrl: run.slideOrDriveUrl,
-    });
-    append(run.chat ?? []);
-    setDefenseReplies(run.defenseReplies ?? {});
-    write({ ...blank });
+    interacted.current = true;
+    setFollowUp(blank);
+    select({ mode: "view", activeRunId: run.id });
+    err("");
   }
   function startNewReview() {
-    setActiveRunId(undefined);
-    report(undefined);
-    append([]);
-    setDefenseReplies({});
-    save(blank);
-    write(blank);
+    interacted.current = true;
+    select({ mode: "new" });
+    setFollowUp(blank);
+    err("");
   }
   useEffect(() => {
-    let stop = false;
-    api<{ round: Round }>("judge/rounds?competitionRoundId=" + real.id)
-      .then((r) => {
-        if (stop) return;
-        set(r.round);
-        api<{ runs: SavedRun[] }>(
-          "judge/stress-test?roundId=" + encodeURIComponent(r.round.id),
-        )
-          .then((res) => {
-            if (stop || !res?.runs) return;
-            setRuns(res.runs);
-            if (res.runs.length > 0) {
-              const latest = res.runs[0];
-              setActiveRunId(latest.id);
-              report(latest.report);
-              save({
-                ...blank,
-                draftText: latest.teamDraftText,
-                demoUrl: latest.demoUrl,
-                repoUrl: latest.repoUrl,
-                slideOrDriveUrl: latest.slideOrDriveUrl,
-              });
-              append(latest.chat ?? []);
-              setDefenseReplies(latest.defenseReplies ?? {});
-            }
-          })
-          .catch(() => {});
-      })
-      .catch((e) => err(errorText(e)));
+    // Pool keys PreFlight by round. A late load may fill the list, never replace an edit.
+    const controller = new AbortController();
+    const { signal } = controller;
+    const siblingKey = (siblingRoundIds ?? []).join(",");
+    async function load() {
+      const { round: fetchedRound } = await api<{ round: Round }>(
+        "judge/rounds?competitionRoundId=" + encodeURIComponent(real.id),
+        undefined,
+        "GET",
+        signal,
+      );
+      if (signal.aborted) return;
+      roundCache.set(real.id, fetchedRound);
+      lastLoadedRound = fetchedRound;
+      set(fetchedRound);
+      setLoaded(true);
+      if (siblingKey) {
+        const others = siblingKey
+          .split(",")
+          .filter((id) => id && id !== real.id && !roundCache.has(id));
+        if (others.length) {
+          Promise.allSettled(
+            others.map((id) =>
+              api<{ round: Round }>(
+                "judge/rounds?competitionRoundId=" + encodeURIComponent(id),
+                undefined,
+                "GET",
+                signal,
+              ).then((res) => {
+                if (!signal.aborted && res?.round) {
+                  roundCache.set(id, res.round);
+                }
+              }),
+            ),
+          ).catch(() => {});
+        }
+      }
+      if (!signedIn.current) return;
+      const { runs: history } = await api<{ runs: SavedRun[] }>(
+        "judge/stress-test?roundId=" + encodeURIComponent(fetchedRound.id),
+        undefined,
+        "GET",
+        signal,
+      );
+      if (signal.aborted) return;
+      setRuns((current) => [
+        ...current,
+        ...history.filter((row) => !current.some((c) => c.id === row.id)),
+      ]);
+      if (!interacted.current && history.length)
+        select({ mode: "view", activeRunId: history[0].id });
+    }
+    load().catch((e) => {
+      if (!signal.aborted) {
+        setLoaded(true);
+        err(errorText(e));
+      }
+    });
+    return () => controller.abort();
+  }, [real.id]);
+  useEffect(() => {
     if (
       location.hash === "#consent" &&
       history.some(
@@ -164,10 +215,7 @@ export function PreFlight({
       )
     )
       show(true);
-    return () => {
-      stop = true;
-    };
-  }, [real.id, history]);
+  }, [history]);
   async function work(task: () => Promise<void>) {
     wait(true);
     err("");
@@ -202,10 +250,12 @@ export function PreFlight({
     return f;
   }
   function review(question = "") {
-    if (!round || busy) return;
-    const isFollowUp = Boolean(result && activeRunId);
-    const base = result ? { ...draft, draftText: saved.draftText } : draft;
-    const q = (result ? draft.draftText : question).trim().slice(0, 2000);
+    if (!round || busy || (mode === "view" && !followUp.draftText.trim()))
+      return;
+    interacted.current = true;
+    const isFollowUp = mode === "view" && !!activeRunId;
+    const base = isFollowUp ? { ...draft, draftText: saved.draftText } : draft;
+    const q = (isFollowUp ? draft.draftText : question).trim().slice(0, 2000);
     work(async () => {
       progress(0);
       const f = reviewForm(
@@ -237,41 +287,39 @@ export function PreFlight({
           if (name === "event: error") throw Error(data.reason);
           if (name === "event: result") {
             done = true;
-            if (result && q) {
-              const nextChat = [...chat, q, data.answer];
-              append(nextChat);
-              if (data.runId) {
-                setActiveRunId(data.runId);
-                setRuns((prev) =>
-                  prev.map((x) =>
-                    x.id === data.runId ? { ...x, chat: nextChat } : x,
+            if (isFollowUp) {
+              setRuns((prev) =>
+                prev.map((run) =>
+                  run.id === activeRunId
+                    ? { ...run, chat: [...run.chat, q, data.answer].slice(-24) }
+                    : run,
+                ),
+              );
+              setFollowUp(blank);
+            } else {
+              if (!data.runId)
+                throw Error(
+                  t(
+                    "Không lưu được lượt rà bài.",
+                    "Could not save the review.",
                   ),
                 );
-              }
-            } else {
-              report(data);
-              save(base);
-              append([]);
-              setDefenseReplies({});
-              if (data.runId) {
-                setActiveRunId(data.runId);
-                setRuns((prev) => [
-                  {
-                    id: data.runId,
-                    createdAt: new Date().toISOString(),
-                    teamDraftText: base.draftText,
-                    demoUrl: base.demoUrl,
-                    repoUrl: base.repoUrl,
-                    slideOrDriveUrl: base.slideOrDriveUrl,
-                    report: data,
-                    chat: [],
-                    defenseReplies: {},
-                  },
-                  ...prev.filter((x) => x.id !== data.runId),
-                ]);
-              }
+              const run: SavedRun = {
+                id: data.runId,
+                createdAt: new Date().toISOString(),
+                teamDraftText: base.draftText,
+                demoUrl: base.demoUrl,
+                repoUrl: base.repoUrl,
+                slideOrDriveUrl: base.slideOrDriveUrl,
+                report: data,
+                draft: base,
+                chat: q ? [q, data.answer] : [],
+                defenseReplies: {},
+              };
+              setRuns((prev) => [run, ...prev.filter((x) => x.id !== run.id)]);
+              setNewDraft(blank);
+              selectRun(run);
             }
-            write({ ...draft, draftText: "" });
           }
         }
       }
@@ -284,10 +332,10 @@ export function PreFlight({
     show(true);
   }
   const options = [
-    t("Soi đủ thang điểm BTC", "Review the full rubric"),
-    t("Kiểm tra bản chạy thử thật", "Test the live demo"),
-    t("Tìm tử huyệt dễ bị loại", "Identify critical gaps"),
-    t("Thử 5 câu hỏi phản biện chuyên gia", "Practice 5 defense questions"),
+    t("Rà theo thang điểm", "Review the full rubric"),
+    t("Kiểm tra bản chạy thử", "Test the live demo"),
+    t("Tìm điểm còn thiếu", "Identify critical gaps"),
+    t("Luyện 5 câu phản biện", "Practice 5 defense questions"),
   ];
   const stages = [
     t("Đọc tài liệu và ảnh", "Read files and images"),
@@ -299,7 +347,9 @@ export function PreFlight({
   return (
     <>
       <div className="jrow official">
-        <small>{t(real.rules)}</small>
+        <strong>
+          {t(real.name)} · {t("Rà soát trước khi nộp", "Pre-submission review")}
+        </strong>
         {history.length > 0 && (
           <button onClick={() => transfer(blank)}>
             {t("Lịch sử phiên bản", "Version history")} · v
@@ -317,7 +367,7 @@ export function PreFlight({
       {status === "Pending" && (
         <p>
           {t(
-            "Đơn đăng ký đang chờ BTC duyệt — đội vẫn có thể soi bài trước tại đây",
+            "Đơn đăng ký đang chờ duyệt. Đội vẫn có thể rà soát bản nháp tại đây.",
             "Your application is pending. You can still review your draft here.",
           )}
         </p>
@@ -327,12 +377,15 @@ export function PreFlight({
           {t("Xem lời mời lên thư viện", "Review nomination")}
         </button>
       )}
-      {round ? (
+      {displayRound ? (
         <div className={"preflight jstack " + (!result ? "welcome" : "")}>
           {runs.length > 0 && (
-            <div className="run-history" aria-label={t("Lịch sử lượt soi", "Review history")}>
+            <div
+              className="run-history"
+              aria-label={t("Lịch sử rà bài", "Review history")}
+            >
               <span className="run-history-label">
-                {t("Lượt soi trước", "Previous reviews")}
+                {t("Lượt rà trước", "Previous reviews")}
               </span>
               {runs.map((run) => {
                 const score = runScore(run.report);
@@ -340,11 +393,13 @@ export function PreFlight({
                 return (
                   <button
                     key={run.id}
+                    disabled={busy}
+                    aria-pressed={activeRunId === run.id}
                     type="button"
                     className={activeRunId === run.id ? "selected" : ""}
                     onClick={() => selectRun(run)}
                   >
-                    {formatRunTime(run.createdAt)}
+                    {formatRunTime(run.createdAt, t("vi-VN", "en-GB"))}
                     {score ? ` · ${score}/5` : ""}
                     {answered > 0
                       ? ` · ${answered}/5 ${t("phản biện", "answered")}`
@@ -352,24 +407,23 @@ export function PreFlight({
                   </button>
                 );
               })}
-              <button type="button" onClick={startNewReview}>
-                + {t("Lượt soi mới", "New review")}
+              <button type="button" disabled={busy} onClick={startNewReview}>
+                + {t("Rà bài mới", "New review")}
               </button>
             </div>
           )}
           {!result && (
             <div className="flight-intro">
-              <ScanLine size={35} />
               <h2>
                 {t(
-                  "Hôm nay, bạn muốn rà soát phần nào của bài thi?",
-                  "What would you like to review today?",
+                  "Bạn muốn kiểm chứng điều gì trước khi nộp?",
+                  "What would you like to verify before submitting?",
                 )}
               </h2>
               <p>
                 {[
-                  round.categoryType,
-                  ...round.quickPicksJson.map((n) => n.label),
+                  displayRound.categoryType,
+                  ...displayRound.quickPicksJson.map((n) => n.label),
                 ]
                   .map((x) => t(x))
                   .join(" · ")}
@@ -381,24 +435,27 @@ export function PreFlight({
               <PreFlightReport
                 key={activeRunId ?? "current"}
                 result={result}
-                initialReplies={defenseReplies}
+                initialReplies={selected?.defenseReplies}
                 onAnswered={(k, entry) => {
-                  const next = { ...defenseReplies, [String(k)]: entry };
-                  setDefenseReplies(next);
-                  if (activeRunId)
-                    setRuns((prev) =>
-                      prev.map((x) =>
-                        x.id === activeRunId
-                          ? { ...x, defenseReplies: next }
-                          : x,
-                      ),
-                    );
+                  setRuns((prev) =>
+                    prev.map((run) =>
+                      run.id === activeRunId
+                        ? {
+                            ...run,
+                            defenseReplies: {
+                              ...run.defenseReplies,
+                              [k]: entry,
+                            },
+                          }
+                        : run,
+                    ),
+                  );
                 }}
                 answer={(k, q, text) =>
                   api<Report>(
                     "judge/stress-test",
                     reviewForm(
-                      round.id,
+                      round?.id ?? displayRound.id,
                       saved,
                       `[Câu hỏi phản biện #${k}]: ${q}\n[Phản biện của đội]: ${text}`,
                       chat,
@@ -418,17 +475,15 @@ export function PreFlight({
                   onClick={() => transfer(saved)}
                 >
                   {t(
-                    "Đưa bản nháp & link sang Nộp bài chính thức →",
-                    "Transfer draft and links to official submission →",
+                    "Dùng bản nháp này để nộp bài",
+                    "Use this draft for submission",
                   )}
                 </button>
                 <button
+                  disabled={busy}
                   onClick={() => {
-                    setActiveRunId(undefined);
-                    report(undefined);
-                    write(saved);
-                    append([]);
-                    setDefenseReplies({});
+                    startNewReview();
+                    setNewDraft(saved);
                   }}
                 >
                   {t("Sửa bản nháp", "Edit draft")}
@@ -455,8 +510,9 @@ export function PreFlight({
             update={write}
             run={() => review()}
             github={github}
-            busy={busy}
-            chat={!!result}
+            busy={busy || !round}
+            key={activeRunId ?? "new"}
+            chat={mode === "view"}
           />
           {!result && (
             <div className="suggestions">
@@ -468,11 +524,13 @@ export function PreFlight({
               ].map((Icon, i) => (
                 <button
                   key={i}
-                  disabled={busy}
+                  disabled={busy || !round}
                   onClick={() => {
                     if (
                       draft.draftText ||
                       draft.demoUrl ||
+                      draft.repoUrl ||
+                      draft.slideOrDriveUrl ||
                       draft.file ||
                       draft.images.length
                     )
@@ -486,14 +544,29 @@ export function PreFlight({
               ))}
             </div>
           )}
+          <details className="review-rules">
+            <summary>{t("Yêu cầu của vòng thi", "Round requirements")}</summary>
+            <p>
+              {real.rules
+                .split(/\n/)
+                .map((rule) => t(rule))
+                .join("\n")}
+            </p>
+          </details>
         </div>
-      ) : (
+      ) : loaded ? (
         <p>
           {t(
             "Chưa có thang điểm cho vòng này.",
             "No rubric yet for this round.",
           )}
         </p>
+      ) : (
+        <div
+          className="preflight jstack welcome"
+          aria-busy="true"
+          style={{ minHeight: 420 }}
+        />
       )}
       {!open && error && <p role="alert">{t(error)}</p>}
       {open && (

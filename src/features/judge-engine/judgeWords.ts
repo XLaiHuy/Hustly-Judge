@@ -1,4 +1,9 @@
 export const judgeWords: Record<string, string[]> = {
+  "Build a working AI tool for a campus problem. Demonstrate a task with public or synthetic data.":
+    [
+      "Xây dựng một công cụ AI giải quyết vấn đề trong trường. Dùng dữ liệu công khai hoặc ví dụ mô phỏng để minh họa một tác vụ.",
+      "Build an AI tool that solves a campus problem. Show one task using public data or a made-up example.",
+    ],
   all_teams: ["Toàn bộ thí sinh", "All entrants"],
   approved_teams: ["Đội đã duyệt", "Approved teams"],
   advancing_teams: ["Đội vào vòng trong / Top N", "Advancing teams / Top N"],
@@ -89,7 +94,10 @@ export const judgeWords: Record<string, string[]> = {
       "Bài nộp vòng này đã được BTC chấm và khóa; hãy liên hệ BTC mở lại nộp bổ sung nếu cần",
       "Grading is locked. Ask the organizer to reopen submissions.",
     ],
-  "AI keys missing": ["Chưa cấu hình khóa AI", "AI keys missing"],
+  "AI keys missing": [
+    "Đang dùng nhận xét theo thang điểm.",
+    "Using rubric-based review notes.",
+  ],
   "Không thể kết nối": ["Không thể kết nối", "Unable to connect"],
   "Không đọc được PDF, DOCX hoặc TXT": [
     "Không đọc được PDF, DOCX hoặc TXT",
@@ -175,6 +183,36 @@ const phrases: Record<string, string> = {
     "Financials. Allocate up to VND 50 million over six weeks by channel and set a stopping threshold.",
   "Bằng chứng. Dùng nhóm đối chứng cùng mức giá, báo cáo tỷ lệ mua lại và giải thích sai lệch.":
     "Evidence. Use a control group at the same price, report repeat purchases and explain bias.",
+  "Thị trường. Chọn một phân khúc trả tiền, ước lượng quy mô từ dưới lên và so sánh với đối thủ cụ thể.":
+    "Market. Choose a paying segment, estimate market size from the bottom up and compare with a specific competitor.",
+  "Mô hình kinh doanh. Nộp pitch deck nêu giá bán, lãi gộp, cách tính CAC và LTV theo cùng kỳ.":
+    "Business model. Show your price, gross margin, acquisition costs and lifetime value over the same period in your pitch deck.",
+  "Sức kéo. Phân biệt doanh thu thực thu của pilot, đơn đặt trước và tỷ lệ gia hạn.":
+    "Traction. Separate paid pilot revenue, preorders and renewal rates.",
+  "Đội ngũ. Nêu vai trò người phụ trách bán hàng và vận hành, mốc thử cùng ngưỡng ngừng đầu tư.":
+    "Team. Name the sales and operations leads, pilot milestones and conditions for ending investment.",
+  "Giả thuyết. Đặt câu hỏi có thể bác bỏ về biến động đại dương, giới hạn theo vùng và thời gian.":
+    "Hypothesis. Ask a falsifiable question about ocean changes in a specific area and time period.",
+  "Phương pháp. Nêu đơn vị lấy mẫu, cách xử lý quan sát thiếu và nhiễu mùa vụ.":
+    "Methods. Describe the sampling unit and how you handle missing observations and seasonal variation.",
+  "Kết quả. Báo cáo độ lớn hiệu ứng, sai số và giới hạn suy luận của tập quan sát.":
+    "Results. Report effect size, uncertainty and the limits of the conclusions supported by the observations.",
+  "Khả năng tái lập. Dẫn kho dữ liệu mở, phiên bản và các bước tái tạo bảng kết quả.":
+    "Reproducibility. Link to the open dataset, its version and the steps to recreate the results table.",
+  "Lập luận. Nộp văn bản lập trường về một vấn đề đô thị, chỉ rõ thẩm quyền và ngân sách triển khai.":
+    "Argument. Submit a position paper on an urban issue, explaining who can act and how much implementation will cost.",
+  "Bằng chứng. Dẫn văn bản gốc và phân biệt mục tiêu quốc tế với số liệu địa phương mô phỏng.":
+    "Evidence. Cite original documents and distinguish international goals from simulated local figures.",
+  "Phản biện. Trả lời một phản đối từ nhóm chịu thiệt và đánh giá hệ quả ngoài dự kiến.":
+    "Rebuttal. Address an objection from an affected group and consider unintended consequences.",
+  "Đàm phán. Đề xuất liên minh, giới hạn nhượng bộ và điều khoản giám sát sau biểu quyết.":
+    "Negotiation. Propose a coalition, limits on concessions and provisions for oversight after the vote.",
+  "Kịch bản. Kể câu chuyện địa phương qua luồng trải nghiệm, bộ nhận diện hoặc phim ngắn có đối tượng rõ ràng.":
+    "Script. Use an experience, visual identity or short film to tell a local story for a defined audience.",
+  "Hình ảnh. Diễn giải lựa chọn bố cục, tương phản và khả năng tiếp cận bằng thử nghiệm với người xem.":
+    "Visuals. Explain your layout, contrast and accessibility decisions using audience tests.",
+  "Sản xuất. Nộp liên kết xem công khai, kê khai bản quyền tài nguyên, chi phí và lịch hậu kỳ.":
+    "Production. Provide a public viewing link, usage rights, costs and a post-production schedule.",
   "Chưa thấy ý tưởng gần": "No close matches",
   "Đụng hàng trực diện": "Strong overlap",
   "Cùng bài toán, hãy nhấn mạnh điểm khác biệt":
@@ -182,6 +220,16 @@ const phrases: Record<string, string> = {
   "Trang ảnh tĩnh": "Static preview",
   "Đã chặn URL nội bộ": "Private URL blocked",
   "Không thể truy cập": "Unreachable",
+  "Luồng hỏi đáp PDF dừng ở việc tìm câu trả lời. Chưa đo được người dùng tiết kiệm bao nhiêu bước so với tìm kiếm thông thường.":
+    "The PDF tool stops after answering a question. Measure how many steps it saves compared with a regular search.",
+  "Chưa có liên kết chạy thử công khai. Người chấm chưa thể tự hoàn thành tác vụ.":
+    "The demo has no public link. Reviewers cannot complete the task on their own.",
+  "Đường dẫn trả lỗi 404. Người chấm không thể thử quy trình đã mô tả.":
+    "The linked page was not found. Reviewers cannot try the steps described.",
+  "Đội yêu cầu quyền đọc Drive cá nhân. Phạm vi truy cập vượt quá dữ liệu cần thiết cho một lần thử.":
+    "The team requests access to a personal Drive. A single test needs access to fewer files.",
+  "Liên kết chỉ hiển thị ảnh tĩnh. Chưa kiểm tra được phản hồi khi nhập sai.":
+    "The link shows only a static image. Reviewers cannot test how the demo handles invalid input.",
   "Chưa có liên kết chạy thử công khai.": "No public demo link provided.",
   "Chưa chứng minh được luồng tương tác.":
     "The interactive flow has not been demonstrated.",
@@ -191,6 +239,9 @@ const phrases: Record<string, string> = {
   "Tệp quá lớn": "File too large",
   "Không có demo": "No demo",
   "Chưa có link bản chạy thử công khai": "Public demo link missing",
+  Đạt: "Pass",
+  "Cho đội tự chọn một tệp mẫu. Thu hồi quyền sau phiên thử và kiểm tra rằng tệp khác vẫn riêng tư.":
+    "Let the team select a single file. Revoke access after the test and verify other files stay private.",
   "Cần chỉnh": "Needs revision",
   "Cần làm rõ": "Needs clarity",
   "Thuyết phục": "Convincing",

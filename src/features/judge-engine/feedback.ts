@@ -44,9 +44,22 @@ const actions: Record<string, string> = {
   "Sản xuất":
     "Lập bảng quyền sử dụng cho từng đoạn nhạc, ảnh và phông chữ. Xuất bản có phụ đề và thử phát trên thiết bị cấu hình thấp.",
 };
+const englishActions: Record<string, string> = {
+  Feasibility:
+    "List the time and cost of a single task. Try it offline and record who takes over and how long it takes.",
+  Insight:
+    "Quote one anonymous interview and count how many participants reported the same issue. Compare their answers with those who dropped out.",
+  Vision:
+    "Set checkpoints for weeks two and six. Estimate costs if usage doubles and specify when to scale back the trial.",
+  Originality:
+    "Give two groups the same task with the old and new tools. Compare the steps remaining after the answer and how often each group finishes.",
+  Prototype:
+    "Open the link in a private window, enter sample data and verify the result. Include an invalid entry so reviewers can repeat the test.",
+};
 export function practicalFix(name: string, en = false) {
   return en
-    ? `Test “${name}” against a baseline using the same task. Record the sample size, result and a failure case so another team can repeat it.`
+    ? (englishActions[name] ??
+        `Test “${name}” against a baseline using the same task. Record the sample size, result and a failure case so another team can repeat it.`)
     : (actions[name] ??
         `Chọn một tình huống để kiểm tra “${name}” trước và sau thay đổi. Ghi cỡ mẫu, kết quả và một trường hợp thất bại để nhóm khác thử lại.`);
 }
@@ -58,6 +71,83 @@ type Finding = {
   fatalFlaws: string[];
   suggestedFix: string;
 };
+
+const verificationReasons: Record<string, string> = {
+  Insight:
+    "Cách chọn mẫu có thể khiến nhóm khảo sát bỏ sót người dùng gặp khó khăn nhất.",
+  "Thực tế":
+    "Nếu số lượt dùng tăng, chi phí mỗi lượt và thời gian chờ có thể thay đổi.",
+  "Tầm nhìn": "Kết quả thử nghiệm ngắn hạn có thể thay đổi khi tăng tải.",
+  "Sáng tạo":
+    "Chưa thể tách tác động của tính năng mới khỏi khác biệt giữa hai nhóm dùng thử.",
+  Prototype:
+    "Liên kết công khai chưa đủ để xác nhận người mới làm xong tác vụ.",
+};
+const englishReasons: Record<string, string> = {
+  Insight: "The sample may exclude the people who had the most difficulty.",
+  "Thực tế": "Costs and waiting times may change as usage grows.",
+  "Tầm nhìn": "The results of a short trial may change under heavier use.",
+  "Sáng tạo":
+    "The comparison does not isolate the effect of the new feature from differences between groups.",
+  Prototype:
+    "A public link alone does not show that a first-time user can complete the task.",
+};
+export function evidenceGap(
+  name: string,
+  label: string,
+  en: boolean,
+  quote?: string,
+) {
+  const subject = quote
+    ? "“" + quote + "”"
+    : en
+      ? "The available evidence"
+      : "Dữ kiện hiện có";
+  return en
+    ? subject +
+        " is insufficient to verify “" +
+        label +
+        "”. " +
+        (englishReasons[name] ??
+          "The result needs independent verification before it can be generalized.")
+    : subject +
+        " chưa đủ để xác minh tiêu chí “" +
+        label +
+        "”. " +
+        (verificationReasons[name] ??
+          "Kết quả cần được kiểm chứng độc lập trước khi có thể suy rộng.");
+}
+
+// Older reviews store formatted sentences. Only reconstruct our own templates.
+// Free-form feedback, team quotes and the original criterion key stay intact.
+export function localizeFinding(
+  item: Finding,
+  en: boolean,
+  translate: (value: string) => string,
+): Finding {
+  const name = item.name,
+    label = translate(name);
+  const localizeGap = (line: string) => {
+    const match = line.match(
+      /^(?:Dữ kiện hiện có|The available evidence|“(.+)”) (?:chưa đủ để xác minh tiêu chí|is insufficient to verify) “([^”]+)”\. (.+)$/su,
+    );
+    if (!match) return translate(line);
+    return evidenceGap(name, label, en, match[1]);
+  };
+  const fix = item.suggestedFix;
+  const standard =
+    fix === practicalFix(name) ||
+    fix === practicalFix(name, true) ||
+    Object.values(englishActions).includes(fix) ||
+    /^Test “[^”]+” against a baseline using the same task\./.test(fix);
+  return {
+    ...item,
+    name: label,
+    fatalFlaws: item.fatalFlaws.map(localizeGap),
+    suggestedFix: standard ? practicalFix(label, en) : translate(fix),
+  };
+}
+
 export function overview(details: Finding[], en = false) {
   const sorted = [...details].sort((a, b) => a.score - b.score);
   const positives = sorted

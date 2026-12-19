@@ -1,7 +1,7 @@
 "use client";
 import { T } from "@/ui/i18n";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useDemo, Tabs } from "./shell";
 import { judge } from "@/features/registry";
 import { useSearchParams } from "next/navigation";
@@ -51,6 +51,10 @@ export default function Pool({
     category: "Rules Q&A",
   });
   const [roundId, selectRound] = useState(c.rounds[0]?.id);
+  const roundHistory = useMemo(
+    () => submissions.filter((s: any) => s.roundId === roundId),
+    [submissions, roundId],
+  );
   useEffect(() => {
     if (location.hash === "#consent") {
       const pending = submissions.find(
@@ -329,12 +333,14 @@ export default function Pool({
             .filter((r: any) => r.id === roundId)
             .map((r: any) => (
               <judge.PreFlight
-                key={r.id}
+                key={r.id + ":" + (user?.id ?? "guest")}
+                authenticated={!!user}
                 competitionId={c.id}
                 real={r}
+                siblingRoundIds={c.rounds.map((x: any) => x.id)}
                 active={phase(r) === "Ongoing"}
                 status={mine?.application?.status}
-                history={submissions.filter((s: any) => s.roundId === r.id)}
+                history={roundHistory}
               />
             ))}
         </section>

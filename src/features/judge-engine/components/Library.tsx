@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BookOpen, CodeXml, ChartNoAxesCombined } from "lucide-react";
+import { ProjectCoverArt } from "./ProjectCoverArt";
 import { api, Modal, errorText, BadgeSelect, type Round } from "./common";
 import { sectionText } from "../caseStudy";
 import { SummarySections, type Profile } from "./SummarySections";
@@ -26,6 +26,12 @@ type Item = {
     promotedProjectId?: string;
   };
 };
+const featuredBadges = ["winner", "runner_up", "top_n", "highlight"];
+function entryTitle(s: Item, t: ReturnType<typeof useCopy>) {
+  return s.redacted
+    ? t(s.title)
+    : t(s.title, s.summary?.en?.title ?? t(s.title));
+}
 export function Library({
   competitionId,
   round,
@@ -38,38 +44,99 @@ export function Library({
   update?: (r: Round) => void;
 }) {
   const t = useCopy(),
-    [items, set] = useState<Item[]>([]),
+    [entries, set] = useState<Item[]>(),
     [id, select] = useState(""),
     [filter, choose] = useState(""),
     [search, query] = useState(""),
     [error, err] = useState(""),
-    [rev, reload] = useState(0);
+    [rev, reload] = useState(0),
+    [intro, setIntro] = useState(true);
+  const roundId = round?.id;
   useEffect(() => {
     let active = true;
     api<{ items: Item[] }>(
       "judge/showcase?competitionId=" +
         competitionId +
-        (round ? "&roundId=" + round.id : ""),
+        (roundId ? "&roundId=" + roundId : ""),
     )
       .then((x) => {
         if (active) set(x.items);
       })
-      .catch((e) => err(errorText(e)));
+      .catch((e) => {
+        if (active) err(errorText(e));
+      });
     return () => {
       active = false;
     };
-  }, [competitionId, round, rev]);
+  }, [competitionId, roundId, rev]);
+  const items = entries ?? [];
   const current = items.find((s) => s.id === id),
-    post = current?.postEventUpdateJson;
+    post = current?.redacted ? undefined : current?.postEventUpdateJson;
   const visible = items.filter(
     (s) =>
       (!filter || s.badge === filter) &&
-      (s.teamName + " " + t(s.title, s.summary?.en?.title ?? t(s.title)))
+      (s.teamName + " " + entryTitle(s, t))
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+  const featured = featuredBadges.flatMap((badge) =>
+    visible.filter((s) => s.badge === badge),
+  );
+  const others = visible.filter((s) => !featuredBadges.includes(s.badge));
+  const lead = featured.length ? [...featured, ...others].slice(0, 3) : [];
+  const rest = visible.filter((s) => !lead.includes(s));
   const label = (s: Item) =>
     s.badge === "top_n" ? "Top " + s.round.topN : t(s.badge);
+  function card(s: Item) {
+    const solution =
+      !s.redacted && s.summary
+        ? t(
+            sectionText(s.summary.solution),
+            sectionText(s.summary.en?.solution ?? s.summary.solution),
+          )
+        : "";
+    return (
+      <button
+        className="libitem"
+        key={s.id}
+        onClick={(e) => {
+          e.currentTarget.focus({ preventScroll: true });
+          select(s.id);
+        }}
+      >
+        <span className="cover-art">
+          {!s.redacted && s.screenshot ? (
+            <img alt="" src={s.screenshot} />
+          ) : (
+            <ProjectCoverArt item={s} />
+          )}
+        </span>
+        <small className="entry-badge">
+          {label(s)} · {t(s.round.categoryType)}
+        </small>
+        <strong>{entryTitle(s, t)}</strong>
+        <span className="team-name">{s.teamName}</span>
+        {solution && (
+          <span className="teaser">
+            {solution.length > 110
+              ? solution.slice(0, 109).replace(/\s+\S*$/, "") + "…"
+              : solution}
+          </span>
+        )}
+        <small className="accent">
+          {s.redacted
+            ? t("Đang thi", "In progress")
+            : s.demoUrl
+              ? t("Có bản chạy thử", "Live demo")
+              : s.slideOrDriveUrl
+                ? t("Có tài liệu", "Slides available")
+                : s.repoUrl
+                  ? t("Có mã nguồn", "Source available")
+                  : t("Xem chi tiết", "View details")}
+        </small>
+      </button>
+    );
+  }
   async function change(data: object, method = "PATCH", path = "showcase") {
     try {
       err("");
@@ -85,7 +152,19 @@ export function Library({
     }
   }
   return (
-    <section className="judge jstack">
+    <section className="judge jstack project-library">
+      <div className="library-intro">
+        <img src="/judge-art/library-banner.jpg" alt="" />
+        <div>
+          <h2>{t("Thư viện bài làm", "Project library")}</h2>
+          <p>
+            {t(
+              "Khám phá cách các đội đặt vấn đề, thử nghiệm và hoàn thiện giải pháp.",
+              "See how teams defined the problem, tested their ideas and refined their work.",
+            )}
+          </p>
+        </div>
+      </div>
       <div className="jrow">
         {manage && round && (
           <button
@@ -106,14 +185,21 @@ export function Library({
         )}
         <input
           type="search"
-          placeholder={t("Tìm bài hoặc tên đội", "Search projects or teams")}
+          placeholder={t("Tìm bài hoặc đội", "Find a project")}
           value={search}
-          onChange={(e) => query(e.target.value)}
+          aria-label={t("Tìm bài hoặc tên đội", "Search projects or teams")}
+          onChange={(e) => {
+            setIntro(false);
+            query(e.target.value);
+          }}
         />
         <select
           aria-label={t("Lọc nhãn", "Filter badge")}
           value={filter}
-          onChange={(e) => choose(e.target.value)}
+          onChange={(e) => {
+            setIntro(false);
+            choose(e.target.value);
+          }}
         >
           <option value="">{t("Tất cả nhãn", "All badges")}</option>
           {["top_n", "highlight", "reference", "winner", "runner_up"].map(
@@ -125,69 +211,28 @@ export function Library({
           )}
         </select>
       </div>
-      {!visible.length && (
+      {entries && !visible.length && (
         <p>{t("Chưa có bài phù hợp.", "No matching entries.")}</p>
       )}
       {!current && error && <p role="alert">{t(error)}</p>}
-      <div className="library">
-        {visible.map((s) => {
-          const solution = s.summary
-            ? t(
-                sectionText(s.summary.solution),
-                sectionText(s.summary.en?.solution ?? s.summary.solution),
+      <div
+        className={"gallery" + (intro ? " entering" : "")}
+        onAnimationEnd={(event) => {
+          if (
+            event.animationName === "cover-enter" &&
+            event.target ===
+              event.currentTarget.querySelector(
+                ".libitem:nth-child(" + Math.min(3, visible.length) + ")",
               )
-            : "";
-          const Icon =
-            s.round.categoryType === "Hackathon"
-              ? CodeXml
-              : s.round.categoryType === "Case Competition"
-                ? ChartNoAxesCombined
-                : BookOpen;
-          return (
-            <button className="libitem" key={s.id} onClick={() => select(s.id)}>
-              {s.screenshot ? (
-                <img
-                  alt={t(s.title, s.summary?.en?.title ?? t(s.title))}
-                  src={s.screenshot}
-                />
-              ) : (
-                <div className={"art " + (Icon === CodeXml ? "code" : "")}>
-                  <Icon size={56} />
-                </div>
-              )}
-              <small>
-                {label(s)} · {t(s.round.categoryType)}
-              </small>
-              <strong>{t(s.title, s.summary?.en?.title ?? t(s.title))}</strong>
-              <span>{s.teamName}</span>
-              {solution && (
-                <span className="teaser">
-                  {solution.length > 110
-                    ? solution.slice(0, 109).replace(/\s+\S*$/, "") + "…"
-                    : solution}
-                </span>
-              )}
-              <small className="accent">
-                {s.redacted
-                  ? t("Đang thi", "In progress")
-                  : s.demoUrl
-                    ? t("Có bản chạy thử", "Live demo")
-                    : s.slideOrDriveUrl
-                      ? t("Có Slide/Tài liệu", "Slides available")
-                      : ""}
-              </small>
-            </button>
-          );
-        })}
+          )
+            setIntro(false);
+        }}
+      >
+        {lead.length > 0 && <div className="showcase">{lead.map(card)}</div>}
+        {rest.length > 0 && <div className="library">{rest.map(card)}</div>}
       </div>
       {current && (
-        <Modal
-          title={t(
-            current.title,
-            current.summary?.en?.title ?? t(current.title),
-          )}
-          close={() => select("")}
-        >
+        <Modal title={entryTitle(current, t)} close={() => select("")}>
           <div className="study-actions jrow">
             <b>
               {current.teamName} · {label(current)}

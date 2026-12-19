@@ -218,13 +218,18 @@ export function PreFlightComposer({
             if (!busy && !e.repeat) e.currentTarget.form?.requestSubmit();
           }
         }}
-        aria-label={t("Bản nháp", "Draft")}
+        disabled={busy}
+        aria-label={
+          chat
+            ? t("Câu hỏi tiếp theo", "Follow-up question")
+            : t("Bản nháp", "Draft")
+        }
         placeholder={
           chat
             ? t("Trả lời hoặc đặt câu hỏi tiếp…", "Answer or ask a follow-up…")
             : t(
-                "Dán tóm tắt, thả tài liệu hoặc đặt câu hỏi…",
-                "Paste a summary, drop files or ask a question…",
+                "Dán bản tóm tắt hoặc kéo tài liệu vào đây…",
+                "Paste a summary or drop your files here…",
               )
         }
         onPaste={(e) => {
@@ -256,12 +261,12 @@ export function PreFlightComposer({
         </button>
         <button type="button" aria-expanded={links} onClick={() => set(!links)}>
           <Link2 size={16} />
-          {links ? t("Xong", "Done") : t("Gắn link", "Add links")}
+          {links ? t("Xong", "Done") : t("Thêm liên kết", "Add links")}
         </button>
         <button
           className="primary send"
           aria-label={t("Gửi", "Send")}
-          disabled={busy}
+          disabled={busy || (chat && !v.draftText.trim())}
         >
           <ArrowUp size={19} />
         </button>

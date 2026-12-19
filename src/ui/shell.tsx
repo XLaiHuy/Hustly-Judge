@@ -1,7 +1,7 @@
 "use client";
 import { T } from "@/ui/i18n";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Trophy, FolderPlus } from "lucide-react";
@@ -22,6 +22,17 @@ export function Shell({
 }: any) {
   const [notes, setNotes] = useState<any[]>(initialNotes);
   const path = usePathname();
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      document.documentElement.style.setProperty(
+        "--header-height",
+        entry.borderBoxSize[0].blockSize + "px",
+      );
+    });
+    if (header.current) observer.observe(header.current);
+    return () => observer.disconnect();
+  }, []);
   const [menu, open] = useState("");
   const [tab, index] = useState(0);
   const { v, field, multi, run, alert, change } = useForm({
@@ -126,7 +137,7 @@ export function Shell({
     <Language.Provider value={vi}>
       <Demo.Provider value={{ vi, role, user, demo, t }}>
         <div>
-          <header className="platform-header">
+          <header className="platform-header" ref={header}>
             <Link className="logo row" href="/">
               <svg
                 viewBox="0 0 48 36"
@@ -158,35 +169,35 @@ export function Shell({
                 </Link>
               ))}
               {deskIds.length > 0 && (
-                <a href="/organizer/judge-desk">{t("Judge Desk")}</a>
+                <Link href="/organizer/judge-desk">{t("Judge Desk")}</Link>
               )}
             </nav>
             <div className="row controls">
               {selected && deskIds.includes(selected) && (
                 <div className="switch-role">
-                  <a
+                  <Link
                     aria-current={
                       path.startsWith("/organizer/") ? "page" : undefined
                     }
                     href={"/organizer/judge-desk?competitionId=" + selected}
                   >
                     {vi ? "BTC" : "Host"}
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     aria-current={
                       !path.startsWith("/organizer/") ? "page" : undefined
                     }
                     href={"/competition/" + selected + "/pool?tab=rounds"}
                   >
                     {vi ? "Thí sinh" : "Student"}
-                  </a>
+                  </Link>
                 </div>
               )}
               {user && (
-                <a className="host-btn row" href="/create-competition">
+                <Link className="host-btn row" href="/create-competition">
                   <Trophy size={16} />
                   {t("Post a competition")}
-                </a>
+                </Link>
               )}
               <button className="white-btn row" onClick={() => open("create")}>
                 <FolderPlus size={16} />
@@ -214,14 +225,12 @@ export function Shell({
               <button
                 aria-label="EN/VI"
                 className="lang"
-                onClick={() =>
-                  run(async () => {
-                    const lang = vi ? "EN" : "VI";
-                    if (user) await send("settings", { ...v, lang }, "PATCH");
-                    localStorage.lang = lang.toLowerCase();
-                    change("lang", lang);
-                  })
-                }
+                onClick={() => {
+                  const lang = vi ? "EN" : "VI";
+                  localStorage.lang = lang.toLowerCase();
+                  change("lang", lang);
+                  if (user) send("settings", { ...v, lang }, "PATCH").catch(() => {});
+                }}
               >
                 {vi ? "VI / EN" : "EN / VI"}
               </button>
@@ -423,11 +432,31 @@ export function Tabs({
   onChange: (i: number) => void;
 }) {
   const { vi } = useDemo();
+  const current = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const button = current.current;
+    if (!button) return;
+    const bar = button.parentElement!;
+    if (bar.scrollWidth <= bar.clientWidth) return;
+    const reduced =
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.classList.contains("reduce");
+    // Only scroll the tab strip, including when the page is already scrolled.
+    const options = {
+      inline: "nearest",
+      block: "nearest",
+      behavior: reduced ? "auto" : "smooth",
+      container: "nearest",
+    } as const;
+    button.scrollIntoView(options);
+  }, [index, vi]);
   return (
     <nav className="tabs">
       {names.map((name, i) => (
         <button
           key={name}
+          ref={i === index ? current : null}
+          aria-current={i === index ? "page" : undefined}
           className={i === index ? "active" : ""}
           onClick={() => onChange(i)}
         >

@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 :root {
+  scroll-padding-top: var(--header-height, 64px);
   color-scheme: dark;
   --line: #323439;
   --card: #1c1e22;

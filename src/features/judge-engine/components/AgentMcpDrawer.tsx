@@ -14,7 +14,9 @@ export function AgentMcpDrawer({
     [q, write] = useState(""),
     [busy, wait] = useState(false),
     [chat, add] = useState<string[]>([]),
-    [trace, log] = useState<unknown[]>([]),
+    [checks, addCheck] = useState<
+      Pick<Probe, "httpStatus" | "interactiveCount" | "isStaticShell">[]
+    >([]),
     [probe, set] = useState<Probe>(),
     [mode, badge] = useState<{
       mode: string;
@@ -42,7 +44,12 @@ export function AgentMcpDrawer({
           request,
         );
         set(r.result.structuredContent);
-        log((x) => [...x, { request, response: r }]);
+        const { httpStatus, interactiveCount, isStaticShell } =
+          r.result.structuredContent;
+        addCheck((prev) => [
+          ...prev,
+          { httpStatus, interactiveCount, isStaticShell },
+        ]);
       } else if (intent === "compare")
         add((c) => [
           ...c,
@@ -111,25 +118,25 @@ export function AgentMcpDrawer({
         />
         <button disabled={busy}>{t("Gửi", "Send")}</button>
       </form>
-      <details>
-        <summary>
-          {t(
-            "Chế độ kỹ thuật · Nhật ký công cụ MCP",
-            "Technical mode · MCP tool log",
-          )}{" "}
-          (/api/mcp)
-        </summary>
-        <pre>
-          {JSON.stringify(
-            trace,
-            (k, v) =>
-              typeof v === "string" && v.length > 2000
-                ? v.slice(0, 2000) + "…"
-                : v,
-            2,
-          )}
-        </pre>
-      </details>
+      {checks.length > 0 && (
+        <details>
+          <summary>
+            {t("Lịch sử kiểm tra bản chạy thử", "Demo check history")} ·{" "}
+            {checks.length}
+          </summary>
+          <ol>
+            {checks.map((c, i) => (
+              <li key={i}>
+                {!c.httpStatus || c.httpStatus >= 400
+                  ? t("Không truy cập được", "Demo unavailable")
+                  : c.isStaticShell
+                    ? t("Bản xem trước tĩnh", "Static preview")
+                    : c.interactiveCount + " " + t("thao tác", "controls")}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
     </div>
   );
 }

@@ -139,6 +139,9 @@ export function Desk({
       sync();
     }
   }
+  const selectedCount = entries.filter(
+    (x) => x.review.decision === "selected_top_n",
+  ).length;
   const results = entries.filter(
     (s) =>
       !tab ||
@@ -152,8 +155,8 @@ export function Desk({
   );
   const current = results.find((s) => s.id === id) ?? results[0];
   const titles: Record<string, string> = {
-    rubric: t("Thang điểm, Đề bài & Lưu ý", "Rubric, Brief & Notes"),
-    heat: t("Lỗi hay gặp cả giải", "Common issues"),
+    rubric: t("Thang điểm, đề bài và lưu ý", "Rubric, Brief & Notes"),
+    heat: t("Vấn đề thường gặp", "Common issues"),
     library: t("Thư viện bài làm", "Project library"),
     assistant: t("Trợ lý giám khảo", "Judge assistant"),
     upload: t("Nhập bài từ ngoài", "Import entries"),
@@ -264,19 +267,28 @@ export function Desk({
           </div>
           <div className="jgrid" inert={!!preview} aria-busy={!!preview}>
             <aside className="jcard jstack">
-              <div className="between">
+              <div className="between queue-head">
                 <h3>
                   {t("Danh sách chấm", "Review queue")} · {entries.length}
                 </h3>
-                <span className="slot-pill">
+                <span
+                  className="slot-pill"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
                   Top {round.topN}:{" "}
-                  {
-                    entries.filter(
-                      (x) => x.review.decision === "selected_top_n",
-                    ).length
-                  }
-                  /{round.topN}
+                  <b>
+                    {selectedCount}/{round.topN}
+                  </b>
                 </span>
+                {manage && selectedCount >= round.topN && (
+                  <small className="slot-warning" aria-live="polite">
+                    {t(
+                      "Đã đủ suất. Bỏ chọn một đội để thêm đội khác.",
+                      "All slots are filled. Remove a team to add another.",
+                    )}
+                  </small>
+                )}
               </div>
               <div className="jrow">
                 {grade && (
@@ -307,7 +319,7 @@ export function Desk({
                   t("Tất cả", "All"),
                   t("Cần chú ý", "Needs attention"),
                   t("Sát Top ", "Near Top ") + round.topN,
-                  t("Ý tương tự", "Similar ideas"),
+                  t("Ý tưởng tương tự", "Similar ideas"),
                 ].map((x, i) => (
                   <button
                     key={x}
@@ -352,10 +364,7 @@ export function Desk({
                 round={round}
                 grade={grade}
                 manage={manage}
-                selectedCount={
-                  entries.filter((x) => x.review.decision === "selected_top_n")
-                    .length
-                }
+                selectedCount={selectedCount}
                 refresh={sync}
               />
             ) : (
@@ -520,13 +529,13 @@ function Review({
             <b>
               {t(selected.name)} · {t(selected.verdict)}
             </b>
-            <p>{t(selected.evidenceQuote) || t("Thiếu dẫn chứng")}</p>
+            <p>{selected.evidenceQuote || t("Thiếu dẫn chứng")}</p>
           </div>
         )}
         {[
-          t("Bài toán & Insight", "Problem & insight"),
-          t("Giải pháp & Điểm khác biệt", "Solution & differentiation"),
-          t("Dẫn chứng & Kế hoạch", "Evidence & plan"),
+          t("Vấn đề và nhu cầu", "Problem & insight"),
+          t("Giải pháp và điểm khác biệt", "Solution & differentiation"),
+          t("Dẫn chứng và kế hoạch", "Evidence & plan"),
           t("Tài liệu đính kèm", "Attachments"),
         ].map((title, i) => (
           <div key={i}>
@@ -590,7 +599,11 @@ function Review({
           <b className="score-num">{total(criteria, scores)}/100</b>
         </div>
         {details?.length ? (
-          <ExpertVerdict details={details} ai={ai} compact />
+          <ExpertVerdict
+            details={details}
+            ai={ai ?? { mode: r.aiMode, reason: r.aiModeReason }}
+            compact
+          />
         ) : null}
         {criteria.map((c, i) => {
           const detail = details?.find((x) => x.name === c.name);
@@ -632,7 +645,10 @@ function Review({
                     <>
                       <input
                         value={hint}
-                        placeholder={t("Ghi chú cho AI", "Review instruction")}
+                        placeholder={t(
+                          "Nội dung cần kiểm tra",
+                          "Review instruction",
+                        )}
                         onChange={(e) => note(e.target.value)}
                       />
                       <button
@@ -645,10 +661,7 @@ function Review({
                           })
                         }
                       >
-                        {t(
-                          "Nhờ AI rà lại tiêu chí này",
-                          "Recheck this criterion",
-                        )}
+                        {t("Rà lại tiêu chí này", "Recheck this criterion")}
                       </button>
                     </>
                   )}
@@ -679,9 +692,7 @@ function Review({
             <div className="jrow">
               <button
                 disabled={busy}
-                onClick={() =>
-                  save(advancing ? "pending" : "selected_top_n")
-                }
+                onClick={() => save(advancing ? "pending" : "selected_top_n")}
                 className={advancing ? "" : "primary"}
               >
                 {advancing
@@ -693,7 +704,7 @@ function Review({
               </button>
             </div>
             {selectedCount >= round.topN && !advancing && (
-              <small className="muted">
+              <small className="slot-warning" aria-live="polite">
                 {t(
                   `Đã đủ ${round.topN}/${round.topN} suất — bỏ chọn 1 đội trước khi thêm.`,
                   `All ${round.topN}/${round.topN} slots are filled — remove one team first.`,

@@ -166,9 +166,14 @@ try {
   const action = async (data) => api(org, manage, data);
   await org.getByText("Applicants & Teams").click();
   const entry = org.locator("section").filter({ hasText: team }).first();
-  await entry.getByText("Approve", { exact: true }).click();
+  await Promise.all([
+    org.waitForEvent("load"),
+    entry.getByText("Approve", { exact: true }).click(),
+  ]);
+  await org.getByRole("button", { name: /^Approved ·/ }).click();
   await entry.getByText(team + " · Approved", { exact: true }).waitFor();
   await page.reload();
+  await checkReviewHistory(page);
   await click("Official submission");
   await field("Summary", team + " revision");
   await field("Public slides / Drive", "https://example.org/work");
@@ -291,7 +296,10 @@ try {
   console.log("autofill TXT OK");
   const notes = page.getByRole("button", { name: "Notifications" });
   await notes.click();
-  await page.locator(".popover .notice").first().click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator(".popover .notice").first().click(),
+  ]);
   await page.waitForLoadState("networkidle");
   await go("/welcome");
   await see("Where students");
@@ -318,7 +326,7 @@ try {
   }
   await guest.goto("/feature-demo");
   await guest.waitForURL("**/competition/demo-1/pool?tab=rounds");
-  await guest.locator(".stu-split").waitFor();
+  await guest.locator(".preflight .composer").waitFor();
   for (const route of [
     "/",
     "/?c=demo-1",
@@ -336,7 +344,7 @@ try {
   await guest.goto("/c/demo-1");
   await guest.getByRole("link", { name: "Review your draft →" }).click();
   await guest.waitForURL("**/competition/demo-1/pool?tab=rounds");
-  await guest.locator(".stu-split").waitFor();
+  await guest.locator(".preflight .composer").waitFor();
   const health = await api(guest, "feature/health", undefined, "GET");
   assert.ok(health.ok && health.modules.includes("feature-slot"));
   await guest.goto("/c/demo-1");
@@ -479,4 +487,83 @@ try {
 } finally {
   await browser?.close();
   server.kill();
+}
+
+async function checkReviewHistory(page) {
+  const path = "/api/judge/stress-test";
+  const input = page.locator(".preflight .composer textarea");
+  const previous = page.locator(".run-history button");
+  const button = (name) =>
+    page.getByRole("button", { name, exact: true }).first();
+  const history = async () => {
+    const response = await page.request.get(path + "?roundId=hack-2026");
+    assert.equal(response.status(), 200);
+    return (await response.json()).runs;
+  };
+  async function submit(text) {
+    await input.fill(text);
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().endsWith(path) && r.request().method() === "POST",
+        { timeout: 60000 },
+      ),
+      button("Send").click(),
+    ]);
+    assert.equal(response.status(), 200);
+    await response.finished();
+    await page.locator(".run-history .selected").waitFor();
+  }
+  const a = "Trial A: 14 of 21 students scheduled a study session.";
+  const b = "Trial B: 12 volunteers verified accessible routes on campus.";
+  const c = "Trial C: We collected 68 books for reuse in the library.";
+  const answer = "14 students confirmed their session in our September survey.";
+  const question = "Which evidence would help explain the remaining 7 cases?";
+  await input.waitFor();
+  assert.equal((await history()).length, 0);
+  await submit(a);
+  await button("Answer this").click();
+  await page.locator(".defense textarea").fill(answer);
+  await button("Send defense").click();
+  await page
+    .locator(".defense .team-answer")
+    .filter({ hasText: answer })
+    .waitFor({ timeout: 60000 });
+  await submit(question);
+  await page.getByText(question, { exact: true }).waitFor();
+  await button("+ New review").click();
+  await submit(b);
+  await previous.nth(1).click();
+  let reads = 0;
+  const track = (r) => {
+    if (r.method() === "GET" && new URL(r.url()).pathname === path) reads++;
+  };
+  page.on("request", track);
+  await page.waitForTimeout(10000);
+  page.off("request", track);
+  assert.equal(reads, 0, "history must stay idle across clock ticks");
+  assert.equal(await previous.nth(1).getAttribute("class"), "selected");
+  await page
+    .locator(".defense .team-answer")
+    .filter({ hasText: answer })
+    .waitFor();
+  await page.getByText(question, { exact: true }).waitFor();
+  await button("+ New review").click();
+  await input.pressSequentially(c, { delay: 70 });
+  assert.equal(await input.inputValue(), c);
+  assert.equal(await page.locator(".run-history .selected").count(), 0);
+  await button("Send").click();
+  await page.locator(".run-history button").nth(3).waitFor({ timeout: 60000 });
+  await page.reload();
+  await previous.nth(3).waitFor();
+  const runs = await history();
+  assert.equal(new Set(runs.map((r) => r.id)).size, 3);
+  assert.deepEqual(
+    runs.map((r) => r.teamDraftText),
+    [c, b, a],
+  );
+  assert.deepEqual(runs[0].chat, []);
+  assert.deepEqual(runs[1].chat, []);
+  assert.equal(runs[2].chat[0], question);
+  assert.equal(runs[2].defenseReplies["1"].userReply, answer);
+  console.log("Three independent reviews and 10 seconds idle OK");
 }

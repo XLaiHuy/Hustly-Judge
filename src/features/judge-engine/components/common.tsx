@@ -6,7 +6,12 @@ import {
   type PickList,
   type Assessment,
 } from "../contracts";
-import { overview, practicalFix, repeatsRule } from "../feedback";
+import {
+  localizeFinding,
+  overview,
+  practicalFix,
+  repeatsRule,
+} from "../feedback";
 import { FallbackNote } from "./FallbackNote";
 import { useCopy } from "../i18n";
 import type { aiJudgeEvaluate } from "../judgeOrchestrator";
@@ -74,10 +79,12 @@ export async function api<T>(
   path: string,
   data?: unknown,
   method = data ? "POST" : "GET",
+  signal?: AbortSignal,
 ): Promise<T> {
   const form = data instanceof FormData;
   const r = await fetch("/api/" + path, {
     method,
+    signal,
     cache: "no-store",
     headers: data && !form ? { "Content-Type": "application/json" } : {},
     body: form ? data : JSON.stringify(data),
@@ -105,7 +112,14 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null),
     id = useId();
   useEffect(() => {
-    ref.current?.showModal();
+    const dialog = ref.current!;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -113,9 +127,11 @@ export function Modal({
       aria-labelledby={id}
       className={(drawer ? "drawer-backdrop" : "modal-backdrop") + " open"}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      onClose={close}
+      onClose={(e) => {
+        if (!e.currentTarget.open) close();
+      }}
     >
       {drawer ? (
         <aside className={drawer} id="drawerEl">
@@ -130,7 +146,10 @@ export function Modal({
             </div>
             <div className="row">
               {tools}
-              <button className="btn btn-ghost btn-sm" onClick={close}>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => ref.current?.close()}
+              >
                 {t("Đóng", "Close")}
               </button>
             </div>
@@ -143,7 +162,10 @@ export function Modal({
             <h2 id={id} style={{ margin: 0, fontSize: 17 }}>
               {title}
             </h2>
-            <button className="btn btn-ghost btn-sm" onClick={close}>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => ref.current?.close()}
+            >
               {t("Đóng", "Close")}
             </button>
           </div>
@@ -190,16 +212,18 @@ export function CriterionHeading({
 export function ExpertVerdict({
   details,
   ai,
-  summary,
   compact = false,
 }: {
   details: Detail[];
   ai?: { mode: string; reason?: string | null };
-  summary?: ReturnType<typeof overview>;
   compact?: boolean;
 }) {
   const t = useCopy();
-  const report = summary ?? overview(details, t("vi", "en") === "en");
+  const en = t("vi", "en") === "en";
+  const report = overview(
+    details.map((item) => localizeFinding(item, en, t)),
+    en,
+  );
   const total = details.reduce((n, d) => n + (d.weight || 1), 0);
   const avg =
     details.reduce((n, d) => n + d.score * (d.weight || 1), 0) / total;
@@ -212,7 +236,7 @@ export function ExpertVerdict({
     <section
       className={"expert-verdict jcard jstack " + (compact ? "compact" : "")}
     >
-      <h3>{t("Kết luận chuyên gia", "Expert verdict")}</h3>
+      <h3>{t("Nhận xét tổng quan", "Review summary")}</h3>
       <div className="jrow">
         <span className={"score-pill " + level}>
           {level === "risk"
@@ -224,7 +248,16 @@ export function ExpertVerdict({
         <b>
           {t("Ước tính", "Estimate")} {avg.toFixed(1)}/5
         </b>
-        <FallbackNote result={ai} />
+        {ai?.mode === "live" ? (
+          <small className="review-source">
+            {t(
+              "Có nhận xét riêng cho bài này",
+              "Includes feedback tailored to this entry",
+            )}
+          </small>
+        ) : (
+          <FallbackNote result={ai} />
+        )}
       </div>
       <p>{report.conclusion}</p>
       <div className="verdict-grid">
@@ -232,7 +265,7 @@ export function ExpertVerdict({
           <div key={i} className={"finding " + (i ? "risk" : "positive")}>
             <strong>
               {i
-                ? t("Tử huyệt cần xử lý ngay", "Priority risks")
+                ? t("Điểm cần kiểm tra trước", "Priority risks")
                 : t("Điểm sáng nổi bật", "Key strengths")}
             </strong>
             <ul>
@@ -247,9 +280,10 @@ export function ExpertVerdict({
   );
 }
 
-export function Analysis({ item: d }: { item: Detail }) {
+export function Analysis({ item }: { item: Detail }) {
   const t = useCopy();
-  const fix = repeatsRule(d.suggestedFix, d.ruleCitation)
+  const d = localizeFinding(item, t("vi", "en") === "en", t);
+  const fix = repeatsRule(d.suggestedFix, item.ruleCitation)
     ? practicalFix(d.name, t("vi", "en") === "en")
     : d.suggestedFix;
   return (
@@ -257,7 +291,7 @@ export function Analysis({ item: d }: { item: Detail }) {
       <div className="finding positive">
         <strong>✓ {t("Điểm mạnh", "Strengths")}</strong>
         <p className={d.strengths.length ? "" : "muted"}>
-          {d.strengths.map((x) => t(x)).join(" ") ||
+          {d.strengths.join(" ") ||
             t(
               "Chưa thấy dẫn chứng cụ thể cho tiêu chí này trong bản nháp",
               "No specific evidence for this criterion in the draft yet.",
@@ -265,9 +299,9 @@ export function Analysis({ item: d }: { item: Detail }) {
         </p>
       </div>
       <div className={"finding " + (d.fatalFlaws.length ? "risk" : "neutral")}>
-        <strong>! {t("Tử huyệt / Thiếu sót", "Critical gaps")}</strong>
+        <strong>! {t("Điểm còn thiếu", "Critical gaps")}</strong>
         <p>
-          {d.fatalFlaws.map((x) => t(x)).join(" ") ||
+          {d.fatalFlaws.join(" ") ||
             t(
               "Chưa phát hiện thiếu sót cụ thể. Cần kiểm chứng kết quả độc lập.",
               "No specific gap identified. Verify the result independently.",
@@ -275,12 +309,14 @@ export function Analysis({ item: d }: { item: Detail }) {
         </p>
       </div>
       <div className="finding action">
-        <strong>→ {t("Gợi ý sửa thực chiến", "Practical fix")}</strong>
-        <p>{t(fix)}</p>
+        <strong>→ {t("Cách cải thiện", "Practical fix")}</strong>
+        <p>{fix}</p>
       </div>
       <small>
         {t("Đối chiếu thể lệ", "Rule reference")}:{" "}
-        {d.ruleCitation
+        {item.ruleCitation
+          .replace("Rules · Section", "Thể lệ · Mục")
+          .replace("Rubric · ", "Thang điểm · ")
           .split(" — ")
           .map((x) => t(x))
           .join(" — ")
@@ -302,7 +338,7 @@ export function ProbeCard({ probe: p }: { probe?: Probe | null }) {
           : p.isStaticShell
             ? t("Chỉ là ảnh tĩnh", "Static preview")
             : t(
-                "Bản chạy thử hoạt động · Tương tác được",
+                "Có thể tương tác với bản chạy thử",
                 "Working demo · Interactive",
               ) +
               " (" +
@@ -314,7 +350,7 @@ export function ProbeCard({ probe: p }: { probe?: Probe | null }) {
       <p>{p.visionSummary}</p>
       {p.screenshotDataUrl && (
         <details>
-          <summary>{t("Xem ảnh Chromium", "View Chromium screenshot")}</summary>
+          <summary>{t("Xem ảnh chụp", "View screenshot")}</summary>
           <img
             src={p.screenshotDataUrl}
             alt={t("Ảnh chụp demo", "Demo screenshot")}
