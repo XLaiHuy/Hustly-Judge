@@ -50,7 +50,7 @@ Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngo
 
 ## 2. Trải nghiệm trực tuyến cho Ban Giám khảo
 
-**Prototype** · Link web
+**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me)
 
 Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai hồ sơ trình duyệt khác nhau để xem cả hai phía. Thanh trên cùng chuyển BTC / Thí sinh và VI / EN. Đổi góc nhìn vẫn giữ quyền của tài khoản đang đăng nhập.
 

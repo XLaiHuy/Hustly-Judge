@@ -1,4 +1,4 @@
-Prototype: <https://hustly-judge.example.com> · Repo: <https://github.com/XLaiHuy/Hustly-Judge>
+Prototype: <https://fincopilot-tht.me> · Repo: <https://github.com/XLaiHuy/Hustly-Judge>
 
 # Hustly Judge Engine
 
@@ -56,5 +56,4 @@ HustlySpace giúp sinh viên tìm cuộc thi và ghép đội khá thuận tiệ
 
 ---
 
-Prototype: <https://hustly-judge.example.com> · Repo: <https://github.com/XLaiHuy/Hustly-Judge>
-*Địa chỉ prototype tạm, sẽ thay bằng tên miền chính thức trước khi nộp.*
+Prototype: <https://fincopilot-tht.me> · Repo: <https://github.com/XLaiHuy/Hustly-Judge>

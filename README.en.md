@@ -37,7 +37,7 @@ In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fel
 
 ## 2. Try the prototype as a judge
 
-**Prototype** · Web link
+**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me)
 
 Open `/auth/login` on the demo and use a quick login button. Use separate browser profiles to see both sides. The shared header switches organizer/student views and Vietnamese/English. Switching views preserves the signed-in account's permissions.
 
