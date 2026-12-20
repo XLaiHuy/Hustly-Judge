@@ -1,4 +1,4 @@
-[Tiếng Việt](README.md) · [English](README.en.md) &nbsp; / &nbsp; [Founder Memo (one-page A4 PDF, Vietnamese)](docs/submission/FounderMemo.pdf) · [Technical QA report](docs/submission/TECHNICAL_QA_REPORT.md)
+[Tiếng Việt](README.md) · [English](README.en.md) &nbsp; / &nbsp; [Founder Memo (one-page A4 PDF, Vietnamese)](docs/submission/FounderMemo.pdf) · [Demo Video (02:57 · 1080p 60fps)](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Technical QA report](docs/submission/TECHNICAL_QA_REPORT.md)
 
 # Hustly Judge Engine
 
@@ -37,7 +37,15 @@ In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fel
 
 ## 2. Try the prototype as a judge
 
-**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me)
+**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me) &nbsp;·&nbsp; **Demo Video** · [Release page](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Direct download `Video.mp4` (132 MiB)](https://github.com/XLaiHuy/Hustly-Judge/releases/download/DemoHustLy/Video.mp4)
+
+<p align="center">
+  <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">
+    <img src="assets/readme/demo-video-cover.jpg" alt="Watch Hustly Judge Engine Demo Video (02:57 · 1080p 60fps)" width="760">
+  </a>
+  <br>
+  <sub><em>Click the cover to open the <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">GitHub Release (DemoHustLy)</a> and download the original 1080p 60fps clip.</em></sub>
+</p>
 
 Open `/auth/login` on the demo and use a quick login button. Use separate browser profiles to see both sides. The shared header switches organizer/student views and Vietnamese/English. Switching views preserves the signed-in account's permissions.
 

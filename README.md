@@ -6,7 +6,7 @@
   <img src="assets/readme/winter-banner-light.gif" alt="Hustly Judge Engine — Soi bài, chấm có dẫn chứng và tiếp nối sau cuộc thi giữa phong cảnh núi rừng mùa đông" width="1200">
 </picture>
 
-[Tiếng Việt](README.md) · [English](README.en.md) &nbsp; / &nbsp; [Founder Memo (1 trang A4 PDF)](docs/submission/FounderMemo.pdf) · [Báo cáo kiểm thử kỹ thuật](docs/submission/TECHNICAL_QA_REPORT.md)
+[Tiếng Việt](README.md) · [English](README.en.md) &nbsp; / &nbsp; [Founder Memo (1 trang A4 PDF)](docs/submission/FounderMemo.pdf) · [Video Demo (02:57 · 1080p 60fps)](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Báo cáo kiểm thử kỹ thuật](docs/submission/TECHNICAL_QA_REPORT.md)
 
 # Hustly Judge Engine
 
@@ -50,7 +50,15 @@ Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngo
 
 ## 2. Trải nghiệm trực tuyến cho Ban Giám khảo
 
-**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me)
+**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me) &nbsp;·&nbsp; **Video Demo** · [Trang Release](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Tải trực tiếp `Video.mp4` (132 MiB)](https://github.com/XLaiHuy/Hustly-Judge/releases/download/DemoHustLy/Video.mp4)
+
+<p align="center">
+  <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">
+    <img src="assets/readme/demo-video-cover.jpg" alt="Xem Video Demo Hustly Judge Engine (02:57 · 1080p 60fps)" width="760">
+  </a>
+  <br>
+  <sub><em>Bấm ảnh để mở trang <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">GitHub Release (DemoHustLy)</a> và xem/tải bản gốc 1080p 60fps.</em></sub>
+</p>
 
 Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai hồ sơ trình duyệt khác nhau để xem cả hai phía. Thanh trên cùng chuyển BTC / Thí sinh và VI / EN. Đổi góc nhìn vẫn giữ quyền của tài khoản đang đăng nhập.
 
