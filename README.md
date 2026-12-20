@@ -50,15 +50,11 @@ Theo phân loại trên trang Discover, **145/212 cuộc thi (68,4%)** nằm ngo
 
 ## 2. Trải nghiệm trực tuyến cho Ban Giám khảo
 
-**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me) &nbsp;·&nbsp; **Video Demo** · [Trang Release](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Tải trực tiếp `Video.mp4` (132 MiB)](https://github.com/XLaiHuy/Hustly-Judge/releases/download/DemoHustLy/Video.mp4)
+**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me) &nbsp;·&nbsp; **Video Demo** · [Trang Release](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Tải bản gốc 1080p 60fps (`Video.mp4`, 132 MiB)](https://github.com/XLaiHuy/Hustly-Judge/releases/download/DemoHustLy/Video.mp4)
 
-<p align="center">
-  <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">
-    <img src="assets/readme/demo-video-cover.jpg" alt="Xem Video Demo Hustly Judge Engine (02:57 · 1080p 60fps)" width="760">
-  </a>
-  <br>
-  <sub><em>Bấm ảnh để mở trang <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">GitHub Release (DemoHustLy)</a> và xem/tải bản gốc 1080p 60fps.</em></sub>
-</p>
+https://github.com/user-attachments/assets/3b060c8f-2d21-4905-9706-e13953ce1051
+
+<sub><em>Bản xem trực tiếp nén 720p (9 MiB) · Muốn xem nét tối đa hãy tải bản gốc 1080p 60fps ở <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">GitHub Release (DemoHustLy)</a>.</em></sub>
 
 Mở `/auth/login` trên bản demo, chọn nút đăng nhập nhanh. Dùng hai hồ sơ trình duyệt khác nhau để xem cả hai phía. Thanh trên cùng chuyển BTC / Thí sinh và VI / EN. Đổi góc nhìn vẫn giữ quyền của tài khoản đang đăng nhập.
 

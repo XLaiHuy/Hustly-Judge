@@ -37,15 +37,11 @@ In our snapshot of HustlySpace Discover, **145 of 212 competitions (68.4%)** fel
 
 ## 2. Try the prototype as a judge
 
-**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me) &nbsp;·&nbsp; **Demo Video** · [Release page](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Direct download `Video.mp4` (132 MiB)](https://github.com/XLaiHuy/Hustly-Judge/releases/download/DemoHustLy/Video.mp4)
+**Prototype** · [https://fincopilot-tht.me](https://fincopilot-tht.me) &nbsp;·&nbsp; **Demo Video** · [Release page](https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy) · [Download original 1080p 60fps (`Video.mp4`, 132 MiB)](https://github.com/XLaiHuy/Hustly-Judge/releases/download/DemoHustLy/Video.mp4)
 
-<p align="center">
-  <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">
-    <img src="assets/readme/demo-video-cover.jpg" alt="Watch Hustly Judge Engine Demo Video (02:57 · 1080p 60fps)" width="760">
-  </a>
-  <br>
-  <sub><em>Click the cover to open the <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">GitHub Release (DemoHustLy)</a> and download the original 1080p 60fps clip.</em></sub>
-</p>
+https://github.com/user-attachments/assets/3b060c8f-2d21-4905-9706-e13953ce1051
+
+<sub><em>Inline 720p stream (9 MiB) · For full 1080p 60fps quality, download the original from the <a href="https://github.com/XLaiHuy/Hustly-Judge/releases/tag/DemoHustLy">GitHub Release (DemoHustLy)</a>.</em></sub>
 
 Open `/auth/login` on the demo and use a quick login button. Use separate browser profiles to see both sides. The shared header switches organizer/student views and Vietnamese/English. Switching views preserves the signed-in account's permissions.
 
